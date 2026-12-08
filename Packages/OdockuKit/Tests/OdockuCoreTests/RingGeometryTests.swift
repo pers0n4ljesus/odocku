@@ -42,6 +42,29 @@ import Testing
         #expect(g.dividerOuterRadius < g.platterRadius)
     }
 
+    @Test func glassBandsLeaveSeeThroughGaps() {
+        for hasInner in [true, false] {
+            let g = RingGeometry(units: 3, slotSize: 48, hasInnerRing: hasInner)
+            let edges = g.glassEdges
+            #expect(edges.first == 1)
+            #expect(edges.count == (hasInner ? 5 : 3))
+            #expect(edges == edges.sorted(by: >))  // strictly nested, outermost first
+            #expect(zip(edges, edges.dropFirst()).allSatisfy { $0 > $1 })
+            // Gaps between bands (inner edge of one → outer edge of the next) are the band gap.
+            let gap = RingGeometry.bandGap / g.platterRadius
+            for i in stride(from: 1, to: edges.count - 1, by: 2) {
+                #expect(abs(edges[i] - edges[i + 1] - gap) < 1e-9)
+            }
+        }
+    }
+
+    @Test func outerBandHugsTheTrack() {
+        let g = RingGeometry(units: 30, slotSize: 48, hasInnerRing: true)
+        #expect(abs((g.platterRadius - g.trackRadius) - (g.trackRadius - g.outerBandInnerRadius)) < 1e-9)
+        #expect(g.innerItemRadius - g.innerItemDiameter / 2 > g.innerBandInnerRadius)
+        #expect(g.innerItemRadius + g.innerItemDiameter / 2 < g.innerBandOuterRadius)
+    }
+
     @Test func layoutUnitsCountsDividerSpans() {
         let e: [RingEntry] = [.item(id: "a"), .divider(span: 0.5), .item(id: "b"), .divider(span: 0)]
         #expect(RingLayout.units(e) == 2.5)

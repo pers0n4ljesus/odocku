@@ -33,12 +33,12 @@ struct RingOverlayView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                     .padding(.bottom, shown ? H.bottomMargin : -(H.height + H.bottomMargin))
             }
-            // The platter grows by animating its real size and position. Glass is never scaled, rotated or
+            // The bands grow by animating their real size and position. Glass is never scaled, rotated or
             // faded: transformed glass renders differently and visibly pops when the animation settles.
-            // `.clear` = the see-through Liquid Glass variant (less frosting than `.regular`), like the native Dock.
+            // `.clear` is the fully see-through Liquid Glass variant: no tint, no frosting, like the native Dock.
             Color.clear
                 .frame(width: diameter * scale, height: diameter * scale)
-                .glassEffect(.clear, in: .circle)
+                .glassEffect(.clear, in: RingGlassShape(edges: model.geometry.glassEdges))
                 .position(x: pointer.x + scale * (ringCenter.x - pointer.x), y: pointer.y + scale * (ringCenter.y - pointer.y))
             // The content (no glass in it) can use cheap transforms, matched to the platter.
             RingView(model: model, onOpen: onOpen, onDismiss: onDismiss)

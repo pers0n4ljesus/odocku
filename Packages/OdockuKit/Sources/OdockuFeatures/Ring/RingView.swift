@@ -4,8 +4,8 @@ import OdockuDesign
 import OdockuSystem
 import SwiftUI
 
-/// The ring's content (well, dividers, slots, inner items, hub). `RingOverlayView` positions it and draws
-/// the glass platter behind it.
+/// The ring's content (dividers, slots, inner items, hub). `RingOverlayView` positions it and draws
+/// the glass bands behind it.
 struct RingView: View {
     @Bindable var model: RingViewModel
     /// Apps and inner items; the Bin handles its own taps (later task).
@@ -18,14 +18,8 @@ struct RingView: View {
     private var slotSize: CGFloat { g.slotSize }
 
     var body: some View {
-        // Crisp content on the one glass platter (no glass inside glass).
+        // Crisp content on the glass bands (no glass inside glass).
         ZStack {
-            Circle()
-                .fill(GlassTokens.Color.well)
-                .overlay(Circle().strokeBorder(.white.opacity(R.wellStroke), lineWidth: 1))
-                .frame(width: g.wellDiameter, height: g.wellDiameter)
-                .opacity(g.hasInnerRing ? 1 : 0)
-
             let offsets = model.hoverOffsets
             ForEach(Array(model.placements.enumerated()), id: \.element) { index, placement in
                 let offset = offsets.indices.contains(index) ? offsets[index] : 0

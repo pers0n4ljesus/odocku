@@ -3,7 +3,7 @@ import OdockuDesign
 import SwiftUI
 
 /// Centre hub: search prompt + quick buttons when idle, hovered item name + subtitle otherwise.
-/// A plain fill (not glass) so it never stacks glass on the platter's glass.
+/// Its glass disc is part of `RingGlassShape`; this view only draws the content on top.
 struct RingHubView: View {
     let title: String?
     let subtitle: String?
@@ -35,8 +35,6 @@ struct RingHubView: View {
         }
         .padding(R.hubSpacing * 3 * scale)
         .frame(width: geometry.hubDiameter, height: geometry.hubDiameter)
-        .background(Circle().fill(.white.opacity(R.chipFill)))
-        .overlay(Circle().strokeBorder(.white.opacity(R.chipStroke), lineWidth: 1))
     }
 
     private func hubButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {

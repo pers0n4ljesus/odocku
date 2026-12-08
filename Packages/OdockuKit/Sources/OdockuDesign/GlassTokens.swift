@@ -6,7 +6,6 @@ public enum GlassTokens {
         public static let labelPrimary = SwiftUI.Color(red: 0x1D / 255, green: 0x1D / 255, blue: 0x1F / 255)
         public static let labelSecondary = SwiftUI.Color(red: 0x6E / 255, green: 0x6E / 255, blue: 0x73 / 255)
         public static let separator = SwiftUI.Color.white.opacity(0.40)
-        public static let well = SwiftUI.Color(red: 0x0B / 255, green: 0x08 / 255, blue: 0x20 / 255).opacity(0.16)
         public static let danger = SwiftUI.Color(red: 1, green: 0x3B / 255, blue: 0x30 / 255)
         public static let success = SwiftUI.Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
         /// Desktop dim behind the open ring.
@@ -44,8 +43,7 @@ public enum GlassTokens {
         public static let dividerSpan: Double = 0.5
         public static let dividerWidth: CGFloat = 1.5
 
-        public static let wellStroke: Double = 0.12
-        /// Hub and inner items are plain fills (never glass-on-glass).
+        /// Hub buttons and inner items are plain fills on the bands (never glass-on-glass).
         public static let chipFill: Double = 0.12
         public static let chipStroke: Double = 0.20
         public static let innerGlyphRatio: CGFloat = 0.42
