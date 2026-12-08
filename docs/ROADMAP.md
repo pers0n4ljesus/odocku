@@ -10,7 +10,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] `RingLayout` angular layout + tests
 
 ## M1 · Ring core
-- [ ] `RingModel` in Core: entries (pinned, recent, inner items, Bin) built from inputs; unit tests
+- [x] `RingModel` in Core: entries (pinned, recent, inner items, Bin) built from inputs; unit tests
 - [ ] `DockPrefs.readItems()` — import pinned + recent apps from `com.apple.dock`; feed `RingModel`
 - [ ] [ui] Ring visuals to spec: platter, inner well, hub, dividers, slot sizes, running dots, recent fade (compare `01-ring-invoked.png`)
 - [ ] [ui] Open/close animation (scale-and-spin; fade when Reduce Motion) + desktop dim scrim
