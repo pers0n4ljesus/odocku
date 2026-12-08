@@ -30,9 +30,21 @@ targets:
     platform: macOS
     sources:
       - path: App
+        excludes:
+          - LaunchAgents
+      - path: App/LaunchAgents
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchAgents
     dependencies:
       - package: OdockuKit
         product: OdockuFeatures
+      - target: DockGuard
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
     info:
       path: App/Info.plist
       properties:
@@ -54,11 +66,25 @@ targets:
         PRODUCT_NAME: Odocku
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_PREVIEWS: YES
+  DockGuard:
+    type: tool
+    platform: macOS
+    sources:
+      - path: DockGuard
+    dependencies:
+      - package: OdockuKit
+        product: OdockuSystem
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.odocku.Odocku.DockGuard
+        PRODUCT_NAME: DockGuard
+        SKIP_INSTALL: YES
 schemes:
   Odocku:
     build:
       targets:
         Odocku: all
+        DockGuard: all
     run:
       config: Debug
     archive:

@@ -15,7 +15,11 @@
 ## Process model
 ```
 Odocku.app (LSUIElement agent: no Dock icon, menu bar extra only)
- └─ DockGuard (M5, SMAppService LaunchAgent, ~1 MB): watches the app pid; restores the native Dock if Odocku dies
+ └─ DockGuard (M3, SMAppService LaunchAgent, ~1 MB, Contents/MacOS/DockGuard): on-demand via MachServices
+    `app.odocku.Odocku.DockGuard` (peers must be Odocku signed by our team). The app says hello; the guard arms a
+    kqueue exit watch on the peer pid, then replies, and only then does the app hide the Dock. When the last watched
+    pid exits (or at startup with no Odocku running) it restores from `dockOriginals` and exits (`DockGuardPolicy`).
+    Hide is refused, and the Dock restored, if the agent isn't approved in Login Items or the connection goes invalid.
 ```
 
 ## Modules (`Packages/OdockuKit`)
@@ -76,7 +80,7 @@ Single `@Observable SettingsStore` (OdockuDesign/Features) backed by `UserDefaul
   - System Events `dock preferences` AppleScript also has no delay property, and it needs Automation consent. Rejected. The `com.apple.dock.prefchanged` notification is unconfirmed, so don't rely on it.
   - ⌥⌘D: synthetic key events didn't toggle autohide in the test (inconclusive; synthetic hotkeys may not reach WindowServer). If a real ⌥⌘D flips `autohide`, "Keep in sync" must notice and re-hide or update the saved originals.
   - `DockController` (M3) persists originals as JSON in Odocku's defaults (`dockOriginals`) before writing; prefs are read from the same layer they're written to (current user, any host), and hide is skipped when a profile forces the keys. Quit (incl. SIGTERM) restores and restarts the Dock even at logout: skipping the restart would leave the Dock hidden if the logout is cancelled after Odocku quit.
-  - DockGuard restores from the persisted originals if Odocku dies. Until it lands, a crash leaves the Dock hidden until Odocku relaunches (the toggle defaults off).
+  - DockGuard restores from the persisted originals if Odocku dies (see Process model).
 - **Middle-click consumption** breaks browser middle-click; respect "Disable in these apps".
 - **Hold-to-peek** uses Carbon `kEventHotKeyReleased` for the shortcut (no permission) and the middle-click tap's `otherMouseUp` for the mouse; a quick tap (< 0.3 s) in hold mode leaves the ring open. A held button sends drags, not hovers, so NSEvent drag monitors (installed only while the button is held, never in the blocking tap) feed `RingHitTest`, and SwiftUI hover stands aside meanwhile. A press whose up can't be seen (tap disabled mid-hold) is reported as `.cancelled`.
 - **Hot corner** uses NSEvent mouse-moved monitors (no permission), installed only when a corner is chosen; costs a wake per mouse move then, 0 when idle or set to None.

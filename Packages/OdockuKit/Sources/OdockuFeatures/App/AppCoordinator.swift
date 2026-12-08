@@ -12,9 +12,11 @@ public final class AppCoordinator {
 
     public let ring = RingPanelController()
     public let permissions = LivePermissions()
-    private let dock = DockController()
+    private let dock = DockHidingCoordinator()
     /// Mirrors `dock.isHidden` so the menu bar checkmark updates (DockController isn't observable).
     public private(set) var dockHidden = false
+    /// True when hiding was refused until the user allows Odocku's helper in Login Items.
+    public private(set) var dockGuardNeedsApproval = false
     private let terminationSignal = TerminationSignalHandler()
     /// False when another app already owns the shortcut; the menu bar says so.
     public private(set) var hotkeyAvailable = true
@@ -43,8 +45,8 @@ public final class AppCoordinator {
 
         terminationSignal.start { NSApp.terminate(nil) } // before hide(), so SIGTERM can't skip the restore
         // Restore (setting off) also repairs a Dock left hidden by a previous crash.
+        dock.onChange = { [weak self] in self?.syncDockState() }
         if UserDefaults.standard.bool(forKey: SettingsKey.hideNativeDock) { dock.hide() } else { dock.restore() }
-        dockHidden = dock.isHidden
 
         hotCorner.start()
         updateMouseTrigger()
@@ -68,8 +70,14 @@ public final class AppCoordinator {
     public func setDockHidden(_ on: Bool) {
         UserDefaults.standard.set(on, forKey: SettingsKey.hideNativeDock)
         if on { dock.hide() } else { dock.restore() }
-        dockHidden = dock.isHidden
     }
+
+    private func syncDockState() {
+        dockHidden = dock.isHidden
+        dockGuardNeedsApproval = dock.needsApproval
+    }
+
+    public func openLoginItemsSettings() { dock.openLoginItemsSettings() }
 
     /// Validates, conflict-checks and registers `combo` (nil clears). A failed attempt keeps the previous shortcut.
     public func setShortcut(_ combo: KeyCombo?) -> ShortcutResult {

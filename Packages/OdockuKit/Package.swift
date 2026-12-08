@@ -7,7 +7,8 @@ let package = Package(
     name: "OdockuKit",
     platforms: [.macOS(.v26)],
     products: [
-        .library(name: "OdockuFeatures", targets: ["OdockuFeatures"])
+        .library(name: "OdockuFeatures", targets: ["OdockuFeatures"]),
+        .library(name: "OdockuSystem", targets: ["OdockuSystem"]) // also used by the DockGuard helper
     ],
     targets: [
         .target(name: "OdockuCore"),

@@ -18,6 +18,9 @@ public struct MenuBarContent: View {
         Toggle("Hide macOS Dock", isOn: Binding(
             get: { AppCoordinator.shared.dockHidden },
             set: { AppCoordinator.shared.setDockHidden($0) }))
+        if AppCoordinator.shared.dockGuardNeedsApproval {
+            Button("Allow Odocku in Login Items…") { AppCoordinator.shared.openLoginItemsSettings() }
+        }
         if !AppCoordinator.shared.permissions.accessibilityGranted {
             Button("Grant Accessibility Access…") { AppCoordinator.shared.permissions.request(.accessibility) }
         }
