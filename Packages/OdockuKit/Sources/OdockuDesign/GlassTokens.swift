@@ -56,4 +56,18 @@ public enum GlassTokens {
         public static let hubButtonGlyphSize: CGFloat = 10
         public static let hubButtonSpacing: CGFloat = 6
     }
+
+    /// Hint pill at the bottom of the screen (`01-ring-invoked.png`).
+    public enum Hint {
+        public static let bottomMargin: CGFloat = 46
+        public static let height: CGFloat = 40
+        public static let horizontalPadding: CGFloat = 18
+        public static let groupSpacing: CGFloat = 16
+        public static let keyToLabel: CGFloat = 6
+        public static let keyPaddingH: CGFloat = 6
+        public static let keyPaddingV: CGFloat = 2
+        public static let keyCorner: CGFloat = 5
+        /// Gap the ring must leave above the pill; closer than this and the pill is not shown.
+        public static let ringClearance: CGFloat = 8
+    }
 }

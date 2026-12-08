@@ -64,6 +64,7 @@ public final class RingPanelController {
                 model: model,
                 ringCenter: CGPoint(x: x, y: y),
                 pointer: CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y),
+                screenHeight: frame.height,
                 onOpen: { [weak self] app in self?.open(app) },
                 onDismiss: { [weak self] in self?.hide() }))
         panel.ignoresMouseEvents = false

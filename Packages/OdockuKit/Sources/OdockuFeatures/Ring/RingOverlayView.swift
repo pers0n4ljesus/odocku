@@ -11,10 +11,13 @@ struct RingOverlayView: View {
     let ringCenter: CGPoint
     /// Where the pointer was; differs from `ringCenter` when the ring is clamped near a screen edge.
     let pointer: CGPoint
+    /// Height of the screen the overlay covers, to keep the hint pill clear of a ring opened near the bottom.
+    let screenHeight: CGFloat
     let onOpen: (AppItem) -> Void
     let onDismiss: () -> Void
 
     private typealias M = GlassTokens.Motion
+    private typealias H = GlassTokens.Hint
 
     var body: some View {
         let shown = model.isPresented
@@ -24,6 +27,12 @@ struct RingOverlayView: View {
                 .opacity(shown ? 1 : 0)
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onDismiss)
+            // Slides up from below the screen edge by animating its real position (glass is never transformed).
+            if showsHint {
+                RingHintPill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, shown ? H.bottomMargin : -(H.height + H.bottomMargin))
+            }
             // The platter grows by animating its real size and position. Glass is never scaled, rotated or
             // faded: transformed glass renders differently and visibly pops when the animation settles.
             // `.clear` = the see-through Liquid Glass variant (less frosting than `.regular`), like the native Dock.
@@ -44,6 +53,11 @@ struct RingOverlayView: View {
     }
 
     private var diameter: CGFloat { model.geometry.platterDiameter }
+
+    /// Hidden when the ring would overlap it (opened near the bottom edge): glass never stacks on glass.
+    private var showsHint: Bool {
+        ringCenter.y + diameter / 2 + H.ringClearance <= screenHeight - H.bottomMargin - H.height
+    }
 
     /// The pointer as a unit point inside the ring's frame, so the content grows out of the cursor.
     private var growAnchor: UnitPoint {

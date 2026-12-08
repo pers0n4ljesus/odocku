@@ -16,7 +16,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] [ui] Open/close animation (scale-and-spin; fade when Reduce Motion) + desktop dim scrim
 - [x] Click slot → launch/activate app (NSWorkspace); ring closes after opening
 - [x] Hover slot: magnify + ease neighbours along arc + hub shows name/subtitle
-- [ ] Hint pill at bottom of screen
+- [x] Hint pill at bottom of screen
 - [ ] Inner ring items: Launchpad, Downloads, Documents, Minimised windows (open in Finder for now)
 - [ ] Inner-ring-off single-ring layout (`wire-01b-inner-ring-off.png`)
 
