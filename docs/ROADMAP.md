@@ -14,7 +14,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] `DockPrefs.readItems()` — import pinned + recent apps from `com.apple.dock`; feed `RingModel`
 - [x] [ui] Ring visuals to spec: platter, inner well, hub, dividers, slot sizes, running dots, recent fade (compare `01-ring-invoked.png`)
 - [x] [ui] Open/close animation (scale-and-spin; fade when Reduce Motion) + desktop dim scrim
-- [x] Click slot → launch/activate app (NSWorkspace) + "Close after opening an app"
+- [x] Click slot → launch/activate app (NSWorkspace); ring closes after opening
 - [ ] Hover slot: magnify + ease neighbours along arc + hub shows name/subtitle
 - [ ] Hint pill at bottom of screen
 - [ ] Inner ring items: Launchpad, Downloads, Documents, Minimised windows (open in Finder for now)

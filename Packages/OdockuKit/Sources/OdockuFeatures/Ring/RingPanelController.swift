@@ -8,13 +8,12 @@ import os
 /// Borderless panel that can take key focus (for Esc / type-to-search) without activating Odocku.
 final class RingPanel: NSPanel {
     var onCancel: (() -> Void)?
-    var onResignKey: (() -> Void)?
 
     override var canBecomeKey: Bool { true }
     override func cancelOperation(_ sender: Any?) { onCancel?() }
     override func resignKey() {
         super.resignKey()
-        onResignKey?()
+        onCancel?()
     }
 }
 
@@ -30,13 +29,9 @@ public final class RingPanelController {
     private var generation = 0
 
     private let launcher: any AppLauncher
-    private let defaults: UserDefaults
-    /// Set when the ring stays open after launching an app, so the resulting focus loss doesn't dismiss it.
-    private var keepOpenOnNextResign = false
 
-    public init(launcher: any AppLauncher = LiveAppLauncher(), defaults: UserDefaults = .standard) {
+    public init(launcher: any AppLauncher = LiveAppLauncher()) {
         self.launcher = launcher
-        self.defaults = defaults
     }
 
     public var isVisible: Bool { isOpen }
@@ -52,7 +47,6 @@ public final class RingPanelController {
         // Normal: RingOverlayView animates it in on appear. Reduce Motion: start presented, fade the window.
         model.isPresented = reduceMotion
         isOpen = true
-        keepOpenOnNextResign = false
         generation &+= 1
 
         let panel = self.panel ?? makePanel()
@@ -82,7 +76,6 @@ public final class RingPanelController {
     public func hide() {
         guard isOpen, let panel else { return }
         isOpen = false
-        keepOpenOnNextResign = false
         generation &+= 1
         let token = generation
         panel.ignoresMouseEvents = true  // clicks during the close animation go to what's underneath
@@ -98,23 +91,10 @@ public final class RingPanelController {
         }
     }
 
+    /// The ring always closes once an app is opened.
     private func open(_ app: AppItem) {
-        if defaults.value(.closeAfterOpeningApp) {
-            hide()
-        } else {
-            keepOpenOnNextResign = true
-        }
+        hide()
         launcher.open(app)
-    }
-
-    private func handleResignKey() {
-        guard keepOpenOnNextResign else { return hide() }
-        keepOpenOnNextResign = false
-        // Next turn of the run loop: re-taking key from inside resignKey would fight the ongoing focus change.
-        Task { @MainActor [weak self] in
-            guard let self, self.isOpen else { return }
-            self.panel?.makeKey()
-        }
     }
 
     private func finishHide(_ token: Int) {
@@ -146,7 +126,6 @@ public final class RingPanelController {
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false
         panel.onCancel = { [weak self] in self?.hide() }
-        panel.onResignKey = { [weak self] in self?.handleResignKey() }
         return panel
     }
 }
