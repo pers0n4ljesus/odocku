@@ -8,15 +8,18 @@ public struct RingModel: Sendable, Equatable {
         public var innerItems: [InnerItem]
         public var showRecent: Bool
         public var recentLimit: Int
+        /// Slot units a pinned│recent / recent│inner divider occupies.
+        public var dividerSpan: Double
 
         public init(
             showInnerRing: Bool = true, innerItems: [InnerItem] = InnerItem.defaultEnabled,
-            showRecent: Bool = true, recentLimit: Int = 3
+            showRecent: Bool = true, recentLimit: Int = 3, dividerSpan: Double = 1
         ) {
             self.showInnerRing = showInnerRing
             self.innerItems = innerItems
             self.showRecent = showRecent
             self.recentLimit = recentLimit
+            self.dividerSpan = dividerSpan
         }
     }
 
@@ -60,14 +63,14 @@ public struct RingModel: Sendable, Equatable {
 
         var outer: [RingEntry] = pinnedApps.map { .item(id: $0.id) }
         if !recentApps.isEmpty {
-            if !outer.isEmpty { outer.append(.divider(span: 1)) }
+            if !outer.isEmpty { outer.append(.divider(span: options.dividerSpan)) }
             outer += recentApps.map { .item(id: $0.id) }
         }
         var inner: [RingEntry] = []
         if options.showInnerRing {
             inner = innerList.map { .item(id: $0.id) }
         } else if !innerList.isEmpty {
-            if !outer.isEmpty { outer.append(.divider(span: 1)) }
+            if !outer.isEmpty { outer.append(.divider(span: options.dividerSpan)) }
             outer += innerList.map { .item(id: $0.id) }
         }
         if !outer.isEmpty { outer.append(.divider(span: 0)) }

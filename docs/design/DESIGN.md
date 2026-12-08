@@ -41,10 +41,12 @@ Theme: System / Light / Dark (General › Appearance). Glass must read well in b
 | Separator | white @ 40% |
 
 ### Ring geometry (default "Ring size", points)
+Ring is content-fitted (user decision 2026-12-08): see `OdockuCore.RingGeometry`; icon size follows the Dock's `tilesize`; dividers 0.5 slot; native glass on the platter only. The table below is the old hi-fi reference, not the rule.
+
 | Part | Spec |
 |---|---|
-| Outer platter | Ø576 circle, Tint/Regular, 1pt stroke white 35%, shadow y24 r60 black 25%, glass (refraction .7, depth 34) |
-| Outer slot track | slot centres on radius **240** |
+| Outer platter | (old hi-fi: Ø576) circle, Tint/Regular, 1pt stroke white 35%, shadow y24 r60 black 25%, glass (refraction .7, depth 34) |
+| Outer slot track | slot centres on radius **240** (old hi-fi reference) |
 | App slot | 58×58 icon, corner 15 (continuous), + 5pt gap + running dot (4pt white) below |
 | Inner well | Ø384, fill `#0B0820` @ 16%, stroke white 20%, inner shadow y6 r18 |
 | Inner items | Ø48 glass circles on radius ≈122 at 45°/135°/225°/315° |

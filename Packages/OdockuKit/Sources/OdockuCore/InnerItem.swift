@@ -8,4 +8,15 @@ public enum InnerItem: String, CaseIterable, Hashable, Sendable {
     public static let defaultEnabled: [InnerItem] = [.launchpad, .downloads, .documents, .minimisedWindows]
 
     public var id: String { "inner.\(rawValue)" }
+
+    /// Name shown in the hub and to VoiceOver (design copy, British spelling).
+    public var displayName: String {
+        switch self {
+        case .launchpad: "Launchpad"
+        case .downloads: "Downloads"
+        case .documents: "Documents"
+        case .minimisedWindows: "Minimised windows"
+        case .applications: "Applications"
+        }
+    }
 }

@@ -25,12 +25,7 @@ public enum RingLayout {
     /// Items take one unit each; dividers take their `span`. A zero-span divider sits
     /// halfway between its neighbours.
     public static func place(_ entries: [RingEntry], startAngle: Double = 0) -> [RingPlacement] {
-        let units = entries.reduce(0.0) { total, entry in
-            switch entry {
-            case .item: total + 1
-            case .divider(let span): total + span
-            }
-        }
+        let units = Self.units(entries)
         guard units > 0 else { return [] }
         let step = 360.0 / units
 
@@ -50,6 +45,16 @@ public enum RingLayout {
             }
         }
         return placements
+    }
+
+    /// Track length in slot units (items 1, dividers their span).
+    public static func units(_ entries: [RingEntry]) -> Double {
+        entries.reduce(0.0) { total, entry in
+            switch entry {
+            case .item: total + 1
+            case .divider(let span): total + span
+            }
+        }
     }
 
     /// Centre point of a placement on a circle of `radius` around `center` (y-down space).

@@ -30,7 +30,7 @@ public enum DockTileParser {
         return result
     }
 
-    public static func items(persistentApps: Any?, recentApps: Any?, showRecents: Any?) -> DockItems {
+    public static func items(persistentApps: Any?, recentApps: Any?, showRecents: Any?, tileSize: Any? = nil) -> DockItems {
         var pinned = apps(fromTiles: persistentApps)
         if let index = pinned.firstIndex(where: { $0.id == finderID }) {
             pinned.insert(pinned.remove(at: index), at: 0)
@@ -39,6 +39,13 @@ public enum DockTileParser {
         }
         let show: Bool
         if let flag = showRecents as? Bool { show = flag } else { show = true }
-        return DockItems(pinned: pinned, recent: apps(fromTiles: recentApps), showRecents: show)
+        return DockItems(pinned: pinned, recent: apps(fromTiles: recentApps), showRecents: show, tileSize: slotSize(from: tileSize))
+    }
+
+    /// `tilesize` as NSNumber/Double/Int; missing or garbage → Dock default; clamped to the ring's range.
+    public static func slotSize(from value: Any?) -> Double {
+        guard let number = value as? NSNumber, !(value is Bool) else { return RingGeometry.defaultSlot }
+        let d = number.doubleValue
+        return d.isFinite ? RingGeometry.clampedSlot(d) : RingGeometry.defaultSlot
     }
 }

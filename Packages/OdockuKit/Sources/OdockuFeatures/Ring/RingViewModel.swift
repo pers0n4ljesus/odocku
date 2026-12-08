@@ -1,5 +1,6 @@
 import Observation
 import OdockuCore
+import OdockuDesign
 import OdockuSystem
 
 @MainActor
@@ -7,6 +8,8 @@ import OdockuSystem
 final class RingViewModel {
     private(set) var model = RingModel(pinned: [], recent: [], running: [])
     private(set) var placements: [RingPlacement] = []
+    private(set) var innerPlacements: [RingPlacement] = []
+    private(set) var geometry = RingGeometry(units: 0, slotSize: RingGeometry.defaultSlot, hasInnerRing: false)
     var hoveredID: String?
 
     private let dockPrefs: any DockPrefsReading
@@ -22,8 +25,12 @@ final class RingViewModel {
         let items = dockPrefs.readItems()
         model = RingModel(
             pinned: items.pinned, recent: items.recent, running: AppMonitor.runningApps(),
-            options: .init(showRecent: items.showRecents))
+            options: .init(showRecent: items.showRecents, dividerSpan: GlassTokens.Ring.dividerSpan))
         placements = RingLayout.place(model.outerEntries)
+        geometry = RingGeometry(
+            units: RingLayout.units(model.outerEntries), slotSize: items.tileSize,
+            hasInnerRing: !model.innerEntries.isEmpty)
+        innerPlacements = RingLayout.place(model.innerEntries, startAngle: GlassTokens.Ring.innerStartAngle)
     }
 
     func item(for placement: RingPlacement) -> RingItem? {
@@ -31,15 +38,18 @@ final class RingViewModel {
         return model.item(id: id)
     }
 
+    /// "Running" for running apps; nothing for everything else (counts for stacks/windows come later).
+    var hubSubtitle: String? {
+        guard let id = hoveredID, case .app(let app, _)? = model.item(id: id), app.isRunning else { return nil }
+        return "Running"
+    }
+
     var hubTitle: String? {
         guard let id = hoveredID, let item = model.item(id: id) else { return nil }
         switch item {
         case .app(let app, _): return app.name
         case .bin: return "Bin"
-        case .inner(let inner):
-            let raw = inner.rawValue
-            let spaced = raw.reduce(into: "") { $0 += ($1.isUppercase ? " " : "") + String($1) }
-            return spaced.prefix(1).uppercased() + spaced.dropFirst().lowercased()
+        case .inner(let inner): return inner.displayName
         }
     }
 }

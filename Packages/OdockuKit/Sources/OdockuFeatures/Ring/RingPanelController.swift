@@ -41,7 +41,7 @@ public final class RingPanelController {
         panel.setFrame(screen.frame, display: false)
 
         // Clamp so the whole ring stays on screen; convert to the panel's y-down SwiftUI space.
-        let half = GlassTokens.Ring.diameter / 2
+        let half = model.geometry.platterRadius
         let frame = screen.frame
         let x = min(max(mouse.x, frame.minX + half), frame.maxX - half) - frame.minX
         let y = frame.maxY - min(max(mouse.y, frame.minY + half), frame.maxY - half)

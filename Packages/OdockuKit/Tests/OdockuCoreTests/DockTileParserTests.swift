@@ -85,3 +85,17 @@ struct DockTileParserTests {
         #expect(DockTileParser.items(persistentApps: nil, recentApps: nil, showRecents: "no").showRecents)
     }
 }
+
+@Suite struct TileSizeTests {
+    @Test func readsNumbersAndClamps() {
+        #expect(DockTileParser.slotSize(from: NSNumber(value: 64.0)) == 64)
+        #expect(DockTileParser.slotSize(from: 50 as Int) == 50)
+        #expect(DockTileParser.slotSize(from: NSNumber(value: 10)) == RingGeometry.minSlot)
+        #expect(DockTileParser.slotSize(from: NSNumber(value: 500)) == RingGeometry.maxSlot)
+    }
+    @Test func missingOrGarbageIsDefault() {
+        #expect(DockTileParser.slotSize(from: nil) == 48)
+        #expect(DockTileParser.slotSize(from: "big") == 48)
+        #expect(DockTileParser.items(persistentApps: nil, recentApps: nil, showRecents: nil, tileSize: 60).tileSize == 60)
+    }
+}

@@ -12,6 +12,7 @@ public struct LiveDockPrefs: DockPrefsReading {
         return DockTileParser.items(
             persistentApps: value("persistent-apps"),
             recentApps: value("recent-apps"),
-            showRecents: value("show-recents"))
+            showRecents: value("show-recents"),
+            tileSize: value("tilesize"))
     }
 }
