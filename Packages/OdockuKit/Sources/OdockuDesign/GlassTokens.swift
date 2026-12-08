@@ -68,4 +68,15 @@ public enum GlassTokens {
         /// Gap the ring must leave above the pill; closer than this and the pill is not shown.
         public static let ringClearance: CGFloat = 8
     }
+
+    /// Shortcut recorder pill (`glass-ui-kit.png`, `wire-05` "Shortcut recorder — states").
+    public enum Recorder {
+        public static let minWidth: CGFloat = 132
+        public static let height: CGFloat = 28
+        public static let horizontalPadding: CGFloat = 10
+        public static let clearButtonSpacing: CGFloat = 6
+        public static let captionSpacing: CGFloat = 4
+        public static let borderWidth: CGFloat = 1.5
+        public static let restFill = SwiftUI.Color.primary.opacity(0.08)
+    }
 }

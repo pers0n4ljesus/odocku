@@ -50,6 +50,12 @@ public final class HotkeyService {
         return true
     }
 
+    /// Registers `combo`; false when another app owns it.
+    @discardableResult
+    public func register(_ combo: KeyCombo, action: @escaping @MainActor () -> Void) -> Bool {
+        register(keyCode: combo.keyCode, modifiers: combo.modifiers.rawValue, action: action)
+    }
+
     public func unregister() {
         if let hotKeyRef { UnregisterEventHotKey(hotKeyRef) }
         if let handlerRef { RemoveEventHandler(handlerRef) }

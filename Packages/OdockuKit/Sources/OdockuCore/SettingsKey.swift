@@ -9,4 +9,7 @@ public enum SettingsKey {
     public static let middleClickTrigger = "middleClickTrigger"
     /// [String] of bundle IDs, default empty. Mouse triggers pass through untouched while one of these is frontmost.
     public static let disabledApps = "disabledApps"
+
+    /// JSON-encoded `KeyCombo?`. Absent → ⌥Space; `null` → no shortcut. Use `ShortcutStore`.
+    public static let shortcut = "shortcut"
 }

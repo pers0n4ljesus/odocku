@@ -5,10 +5,15 @@ public struct MenuBarContent: View {
     public init() {}
 
     public var body: some View {
-        Button("Open Ring") { AppCoordinator.shared.ring.show() }
-            .keyboardShortcut(.space, modifiers: .option)
-        if !AppCoordinator.shared.hotkeyAvailable {
-            Text("⌥Space is taken by another app")
+        let shortcut = AppCoordinator.shared.shortcut
+        if let key = shortcut.flatMap(\.keyEquivalent) {
+            Button("Open Ring") { AppCoordinator.shared.ring.show() }
+                .keyboardShortcut(key, modifiers: shortcut?.eventModifiers ?? [])
+        } else {
+            Button("Open Ring") { AppCoordinator.shared.ring.show() }
+        }
+        if let shortcut, !AppCoordinator.shared.hotkeyAvailable {
+            Text("\(shortcut.displayString) is taken by another app")
         }
         if !AppCoordinator.shared.permissions.accessibilityGranted {
             Button("Grant Accessibility Access…") { AppCoordinator.shared.permissions.request(.accessibility) }
