@@ -25,7 +25,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Middle-click trigger via CGEventTap (consume event; skip "Disable in these apps")
 - [x] Shortcut recorder control + persistence + conflict detection (Spotlight ⌘Space)
 - [x] Shortcut behaviour: Toggle vs Hold-to-peek
-- [ ] Placement: pointer / screen centre / fixed; multi-display correctness
+- [x] Placement: pointer / screen centre; multi-display correctness
 - [ ] Other mouse button, hot corner triggers
 
 ## M3 · Native Dock replacement

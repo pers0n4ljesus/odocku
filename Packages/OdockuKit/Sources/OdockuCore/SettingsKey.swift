@@ -15,4 +15,7 @@ public enum SettingsKey {
 
     /// String (`ShortcutBehaviour` raw value), default "toggle". Whether the shortcut toggles the ring or peeks while held.
     public static let shortcutBehaviour = "shortcutBehaviour"
+
+    /// String (`RingAnchor` raw value), default "pointer". Where the ring opens: at the pointer or the screen centre.
+    public static let ringAnchor = "ringAnchor"
 }

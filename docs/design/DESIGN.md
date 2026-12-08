@@ -63,7 +63,7 @@ Slot states: Rest · Hover (enlarged ~1.3×, white 2pt focus ring, neighbours ea
 Menu open (accent ring) · Drop target (gap marker) · Faded (recent / minimised).
 
 ## Behaviour (from wireframe annotations)
-1. **Invoke**: custom shortcut (default ⌥Space) or middle-click. Ring opens **centred on the pointer** (setting: pointer / screen centre / fixed). Desktop dims behind it.
+1. **Invoke**: custom shortcut (default ⌥Space) or middle-click. Ring opens **centred on the pointer** (setting: pointer / screen centre; Fixed dropped — user decision 2026-12-08). Desktop dims behind it.
 2. **Outer ring** = Dock's app section: pinned apps from 12 o'clock clockwise with running dots; recent apps faded between two dividers (9→12 o'clock).
 3. **Inner ring** = Dock's right section: Launchpad, Downloads & Documents stacks, Minimised windows. **Bin** is the last slot of the main ring (like Trash ends the Dock).
 4. **Hub**: type-to-search across apps, Settings button, quick toggle to show/hide native Dock. Hovering a slot shows its full name in the hub.
@@ -85,7 +85,7 @@ Esc / click outside / trigger again → close.
 
 ## Settings (sidebar window, macOS System Settings style)
 - **General** — Startup: Launch at login, Show in menu bar (off ⇒ open Settings by pressing shortcut twice). Appearance: Theme (System/Light/Dark segmented), Liquid Glass ring (off = solid, faster), Reduce motion (Use system setting / On / Off; fade instead of scale-and-spin). Updates & Data: auto-check updates (daily), Export…/Import… config (JSON), Reset… (destructive; restores Dock, keeps pinned items).
-- **Activation** — Keyboard: Shortcut (recorder; states Rest / Recording / Conflict e.g. "Used by Spotlight — choose another"), Shortcut behaviour (Toggle | Hold to peek: release launches hovered app). Mouse & trackpad: Middle mouse button, Other mouse button (None/4/5), Trackpad gesture (Off/…), Hot corner (None/corners). Placement: Open ring at (Pointer position / Screen centre / Fixed), Disable in these apps (list).
+- **Activation** — Keyboard: Shortcut (recorder; states Rest / Recording / Conflict e.g. "Used by Spotlight — choose another"), Shortcut behaviour (Toggle | Hold to peek: release launches hovered app). Mouse & trackpad: Middle mouse button, Other mouse button (None/4/5), Trackpad gesture (Off/…), Hot corner (None/corners). Placement: Open ring at (Pointer position / Screen centre), Disable in these apps (list).
 - **Ring** — Layout: Ring size slider, Icon size slider, Magnification toggle + amount, When ring is full (Second ring | Pages). Contents: Show inner ring + item checkboxes (Launchpad, Downloads, Documents, Minimised windows, Applications folder), Show recent apps (N apps pop-up + toggle), Minimise windows into app icon, Stacks view as (Fan | Grid | List), Edit ring items…. Indicators: running dots, Animate opening apps (pulse), Notification badges.
 - **Window Previews** — Show thumbnails on hover, Hover delay slider, Thumbnail size slider, Show window titles; Which windows: include minimised, other Spaces, hidden apps; Actions: clicking an app with windows (Bring all forward / Cycle / App Exposé), Close windows from preview (× on hover), Screen Recording permission status.
 - **Native Dock** — Hide the macOS Dock, Fallback if Odocku stops (always on, locked), Import from macOS Dock…, Keep in sync with macOS Dock, Dock options applied system-wide (Minimise using Genie/Scale, Double-click title bar: Zoom/Minimise/Nothing, Suggested & recent apps), Restore native Dock now.

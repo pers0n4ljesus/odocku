@@ -34,6 +34,12 @@ public final class RingPanelController {
 
     public init(launcher: any AppLauncher = LiveAppLauncher()) {
         self.launcher = launcher
+        // Event-driven: a display change while open would leave the ring on a stale frame.
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.hide() }
+        }
     }
 
     public var isVisible: Bool { isOpen }
@@ -42,7 +48,9 @@ public final class RingPanelController {
 
     public func show() {
         let mouse = NSEvent.mouseLocation
-        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
+        let screens = NSScreen.screens
+        guard let index = RingPosition.screenIndex(for: mouse, in: screens.map(\.frame)) else { return }
+        let screen = screens[index]
         model.reload()
         model.hoveredID = nil
         model.pointerDrivesHover = false
@@ -56,12 +64,12 @@ public final class RingPanelController {
         self.panel = panel
         panel.setFrame(screen.frame, display: false)
 
-        // Clamp so the whole ring stays on screen; convert to the panel's y-down SwiftUI space.
-        let half = model.geometry.platterRadius
+        // Keep the ring out of the camera notch; the panel itself still covers the full frame.
         let frame = screen.frame
-        let center = NSPoint(
-            x: min(max(mouse.x, frame.minX + half), frame.maxX - half),
-            y: min(max(mouse.y, frame.minY + half), frame.maxY - half))
+        var usable = frame
+        usable.size.height -= screen.safeAreaInsets.top
+        let center = RingPosition.centre(
+            anchor: RingAnchor.load(), pointer: mouse, usable: usable, radius: model.geometry.platterRadius)
         ringCenter = center
         let x = center.x - frame.minX
         let y = frame.maxY - center.y
