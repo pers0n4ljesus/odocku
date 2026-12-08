@@ -3,6 +3,7 @@ import OdockuCore
 import OdockuDesign
 import OdockuSystem
 import SwiftUI
+import os
 
 /// Borderless panel that can take key focus (for Esc / type-to-search) without activating Odocku.
 final class RingPanel: NSPanel {
@@ -21,6 +22,7 @@ final class RingPanel: NSPanel {
 public final class RingPanelController {
     private var panel: RingPanel?
     private let model = RingViewModel()
+    private let log = Logger(subsystem: "app.odocku", category: "ring")
 
     public init() {}
 
@@ -54,11 +56,13 @@ public final class RingPanelController {
                 },
                 onDismiss: { [weak self] in self?.hide() }))
         panel.makeKeyAndOrderFront(nil)
+        log.info("Ring shown with \(self.model.apps.count) apps")
     }
 
     public func hide() {
         guard let panel, panel.isVisible else { return }
         panel.orderOut(nil)
+        log.info("Ring hidden")
         panel.contentView = nil  // release the SwiftUI tree + icons while closed
     }
 

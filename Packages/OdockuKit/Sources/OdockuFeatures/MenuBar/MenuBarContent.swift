@@ -7,6 +7,9 @@ public struct MenuBarContent: View {
     public var body: some View {
         Button("Open Ring") { AppCoordinator.shared.ring.show() }
             .keyboardShortcut(.space, modifiers: .option)
+        if !AppCoordinator.shared.hotkeyAvailable {
+            Text("⌥Space is taken by another app")
+        }
         Divider()
         SettingsLink { Text("Settings…") }
             .keyboardShortcut(",", modifiers: .command)
