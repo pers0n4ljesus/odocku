@@ -29,7 +29,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Other mouse button, hot corner triggers
 
 ## M3 · Native Dock replacement
-- [ ] [spike] Confirm Dock hide/restore approach on macOS 26/27; document exact defaults keys
+- [x] [spike] Confirm Dock hide/restore approach on macOS 26/27; document exact defaults keys
 - [ ] `DockController.hide()/restore()` saving user originals; restore on quit
 - [ ] DockGuard LaunchAgent helper (SMAppService) restoring Dock on crash
 - [ ] Dock options applied system-wide (minimise effect, double-click title bar, recents)

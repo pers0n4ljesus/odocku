@@ -36,7 +36,7 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
 | `HotkeyService` | Carbon `RegisterEventHotKey` | none |
 | `MouseTriggerService` | `CGEventTap` (session, active) for middle/other button | Accessibility |
 | `AppMonitor` | `NSWorkspace` notifications (launch/terminate/activate/hide) | none |
-| `DockPrefs` | read `com.apple.dock` (persistent-apps, recent-apps); hide via autohide + huge delay, restore originals | none |
+| `DockPrefs` | read `com.apple.dock` (persistent-apps, recent-apps); hide via autohide + `autohide-delay 1000` + `killall Dock`, restore originals (absent keys deleted) | none |
 | `WindowService` | `CGWindowListCopyWindowInfo` + AX (`AXUIElement`) for focus/minimise/close | Accessibility |
 | `ThumbnailService` | ScreenCaptureKit `SCScreenshotManager` single-frame captures, sized to thumbnail | Screen Recording |
 | `IconCache` | `NSWorkspace.icon(forFile:)` rasterised at slot size, `NSCache` | none |
@@ -62,7 +62,20 @@ Single `@Observable SettingsStore` (OdockuDesign/Features) backed by `UserDefaul
 
 ## Risks / research spikes
 - **Notification badges**: no public API (Dock reads LaunchServices status labels). Spike before committing.
-- **Hiding the Dock**: no public API; autohide + `autohide-delay 1000` is the accepted approach. Must save and restore user's originals; DockGuard covers crashes.
+- **Hiding the Dock** (spike, macOS 27.2.1): no public API.
+  - Keys (`com.apple.dock`): `autohide` (bool), `autohide-delay` (float, seconds), `autohide-time-modifier` (float). Hide = `autohide true` + `autohide-delay 1000` (+ `autohide-time-modifier 0` so a reveal isn't animated). No report of the delay being clamped on 15/26/27.
+  - Originals are tri-state per key: value or **absent** (the default here: autohide is set, both delay keys are absent). Restore writes saved values and **deletes** keys that were absent; never write Apple's defaults back. Persist originals in Odocku's own defaults before the first write. Never overwrite them while hidden (after a crash, the live prefs are Odocku's values).
+  - **Decision: write prefs (CFPreferences on `com.apple.dock`), then `killall Dock`, once per hide and once per restore.** On-device test (27.2.1, Dock frame read via AX `AXList` position while posting edge mouse moves):
+    | Method after writing delay 1000 | Dock reveals at bottom edge? |
+    |---|---|
+    | prefs write only | yes, delay ignored |
+    | private `CoreDockSetAutoHideEnabled` off→on | yes, delay ignored (autohide itself toggles live) |
+    | private `CoreDockSetPreferences(["autohide-delay":1000,…])` | yes, ignored |
+    | `killall Dock` | **no, fully hidden** |
+  - So no private API is needed or used. `killall Dock` resets Mission Control and loses minimised-window state, and the wallpaper/Spaces redraw briefly, so only do it when the target state differs from the live prefs (never on a launch or quit that changes nothing). For ~1 s after a restart the Dock's AX list reports a zero frame.
+  - System Events `dock preferences` AppleScript also has no delay property, and it needs Automation consent. Rejected. The `com.apple.dock.prefchanged` notification is unconfirmed, so don't rely on it.
+  - ⌥⌘D: synthetic key events didn't toggle autohide in the test (inconclusive; synthetic hotkeys may not reach WindowServer). If a real ⌥⌘D flips `autohide`, "Keep in sync" must notice and re-hide or update the saved originals.
+  - DockGuard restores from the persisted originals if Odocku dies.
 - **Middle-click consumption** breaks browser middle-click; respect "Disable in these apps".
 - **Hold-to-peek** uses Carbon `kEventHotKeyReleased` for the shortcut (no permission) and the middle-click tap's `otherMouseUp` for the mouse; a quick tap (< 0.3 s) in hold mode leaves the ring open. A held button sends drags, not hovers, so NSEvent drag monitors (installed only while the button is held, never in the blocking tap) feed `RingHitTest`, and SwiftUI hover stands aside meanwhile. A press whose up can't be seen (tap disabled mid-hold) is reported as `.cancelled`.
 - **Hot corner** uses NSEvent mouse-moved monitors (no permission), installed only when a corner is chosen; costs a wake per mouse move then, 0 when idle or set to None.
