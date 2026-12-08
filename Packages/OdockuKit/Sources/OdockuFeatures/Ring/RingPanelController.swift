@@ -56,7 +56,7 @@ public final class RingPanelController {
                 },
                 onDismiss: { [weak self] in self?.hide() }))
         panel.makeKeyAndOrderFront(nil)
-        log.info("Ring shown with \(self.model.apps.count) apps")
+        log.info("Ring shown with \(self.model.appCount) apps")
     }
 
     public func hide() {

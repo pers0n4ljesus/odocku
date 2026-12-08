@@ -1,5 +1,6 @@
 import OdockuCore
 import OdockuDesign
+import AppKit
 import OdockuSystem
 import SwiftUI
 
@@ -25,9 +26,20 @@ struct RingView: View {
                     .frame(width: R.wellDiameter, height: R.wellDiameter)
 
                 ForEach(model.placements, id: \.self) { placement in
-                    if let app = model.app(for: placement) {
-                        slot(app)
-                            .position(point(placement))
+                    if let item = model.item(for: placement) {
+                        switch item {
+                        case .app(let app, _):
+                            slot(id: app.id, name: app.name, isRunning: app.isRunning,
+                                 icon: IconCache.shared.icon(for: app, pointSize: R.slotSize)) { onOpen(app) }
+                                .position(point(placement))
+                        case .bin:
+                            // Bin actions come in a later task; tapping does nothing yet.
+                            slot(id: item.id, name: "Bin", isRunning: false,
+                                 icon: NSImage(named: NSImage.trashEmptyName) ?? NSImage()) {}
+                                .position(point(placement))
+                        case .inner:
+                            EmptyView() // Inner ring rendering is the next [ui] task.
+                        }
                     }
                 }
 
@@ -42,21 +54,23 @@ struct RingView: View {
         return CGPoint(x: p.x, y: p.y)
     }
 
-    private func slot(_ app: AppItem) -> some View {
-        let hovered = model.hoveredID == app.id
-        return Image(nsImage: IconCache.shared.icon(for: app, pointSize: R.slotSize))
+    private func slot(
+        id: String, name: String, isRunning: Bool, icon: NSImage, action: @escaping () -> Void
+    ) -> some View {
+        let hovered = model.hoveredID == id
+        return Image(nsImage: icon)
             .resizable()
             .frame(width: R.slotSize, height: R.slotSize)
             .overlay(alignment: .bottom) {
                 Circle().fill(.white).frame(width: R.runningDot, height: R.runningDot)
                     .offset(y: R.runningDot + 5)
-                    .opacity(app.isRunning ? 1 : 0)
+                    .opacity(isRunning ? 1 : 0)
             }
             .scaleEffect(hovered ? R.hoverScale : 1)
             .animation(.spring(duration: 0.25), value: hovered)
-            .onHover { model.hoveredID = $0 ? app.id : (model.hoveredID == app.id ? nil : model.hoveredID) }
-            .onTapGesture { onOpen(app) }
-            .accessibilityLabel(app.name)
+            .onHover { model.hoveredID = $0 ? id : (model.hoveredID == id ? nil : model.hoveredID) }
+            .onTapGesture(perform: action)
+            .accessibilityLabel(name)
             .accessibilityAddTraits(.isButton)
     }
 

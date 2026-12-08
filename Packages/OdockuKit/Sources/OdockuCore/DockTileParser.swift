@@ -1,0 +1,44 @@
+import Foundation
+
+/// Turns raw `com.apple.dock` preference values into `AppItem`s. Pure; no AppKit.
+public enum DockTileParser {
+    static let finderID = "com.apple.finder"
+
+    static var finder: AppItem {
+        AppItem(
+            id: finderID, name: "Finder",
+            url: URL(string: "file:///System/Library/CoreServices/Finder.app"), isRunning: false)
+    }
+
+    public static func apps(fromTiles tiles: Any?) -> [AppItem] {
+        guard let tiles = tiles as? [Any] else { return [] }
+        var seen = Set<String>()
+        var result: [AppItem] = []
+        for case let tile as [String: Any] in tiles {
+            if let type = tile["tile-type"] as? String, type != "file-tile" { continue }
+            guard let data = tile["tile-data"] as? [String: Any],
+                  let fileData = data["file-data"] as? [String: Any],
+                  let urlString = fileData["_CFURLString"] as? String,
+                  let url = URL(string: urlString), url.isFileURL, !url.path.isEmpty
+            else { continue }
+            let id = (data["bundle-identifier"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? url.path
+            let label = (data["file-label"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            let name = label ?? url.deletingPathExtension().lastPathComponent
+            guard seen.insert(id).inserted else { continue }
+            result.append(AppItem(id: id, name: name, url: url, isRunning: false))
+        }
+        return result
+    }
+
+    public static func items(persistentApps: Any?, recentApps: Any?, showRecents: Any?) -> DockItems {
+        var pinned = apps(fromTiles: persistentApps)
+        if let index = pinned.firstIndex(where: { $0.id == finderID }) {
+            pinned.insert(pinned.remove(at: index), at: 0)
+        } else {
+            pinned.insert(finder, at: 0)
+        }
+        let show: Bool
+        if let flag = showRecents as? Bool { show = flag } else { show = true }
+        return DockItems(pinned: pinned, recent: apps(fromTiles: recentApps), showRecents: show)
+    }
+}
