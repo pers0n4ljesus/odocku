@@ -12,6 +12,10 @@ public final class AppCoordinator {
 
     public let ring = RingPanelController()
     public let permissions = LivePermissions()
+    private let dock = DockController()
+    /// Mirrors `dock.isHidden` so the menu bar checkmark updates (DockController isn't observable).
+    public private(set) var dockHidden = false
+    private let terminationSignal = TerminationSignalHandler()
     /// False when another app already owns the shortcut; the menu bar says so.
     public private(set) var hotkeyAvailable = true
 
@@ -37,6 +41,11 @@ public final class AppCoordinator {
         shortcut = ShortcutStore.load()
         resumeShortcut()
 
+        terminationSignal.start { NSApp.terminate(nil) } // before hide(), so SIGTERM can't skip the restore
+        // Restore (setting off) also repairs a Dock left hidden by a previous crash.
+        if UserDefaults.standard.bool(forKey: SettingsKey.hideNativeDock) { dock.hide() } else { dock.restore() }
+        dockHidden = dock.isHidden
+
         hotCorner.start()
         updateMouseTrigger()
         permissions.onRefresh = { [weak self] in self?.updateMouseTrigger() }
@@ -49,10 +58,17 @@ public final class AppCoordinator {
     }
 
     public func stop() {
+        dock.restore() // first: quitting must always bring the native Dock back
         mouseTrigger.stop()
         hotCorner.stop()
         HotkeyService.shared.unregister()
-        // M3: DockController.restore() — quitting must always bring the native Dock back.
+    }
+
+    /// Persists the "Hide macOS Dock" setting and applies it now.
+    public func setDockHidden(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: SettingsKey.hideNativeDock)
+        if on { dock.hide() } else { dock.restore() }
+        dockHidden = dock.isHidden
     }
 
     /// Validates, conflict-checks and registers `combo` (nil clears). A failed attempt keeps the previous shortcut.

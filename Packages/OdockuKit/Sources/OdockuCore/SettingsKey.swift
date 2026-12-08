@@ -24,4 +24,7 @@ public enum SettingsKey {
 
     /// String (`HotCorner` raw value), default "none". Screen corner that opens the ring.
     public static let hotCorner = "hotCorner"
+
+    /// Bool, default false. Hide the native macOS Dock while Odocku runs (see `DockController`).
+    public static let hideNativeDock = "hideNativeDock"
 }

@@ -15,6 +15,9 @@ public struct MenuBarContent: View {
         if let shortcut, !AppCoordinator.shared.hotkeyAvailable {
             Text("\(shortcut.displayString) is taken by another app")
         }
+        Toggle("Hide macOS Dock", isOn: Binding(
+            get: { AppCoordinator.shared.dockHidden },
+            set: { AppCoordinator.shared.setDockHidden($0) }))
         if !AppCoordinator.shared.permissions.accessibilityGranted {
             Button("Grant Accessibility Access…") { AppCoordinator.shared.permissions.request(.accessibility) }
         }

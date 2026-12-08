@@ -30,7 +30,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 
 ## M3 · Native Dock replacement
 - [x] [spike] Confirm Dock hide/restore approach on macOS 26/27; document exact defaults keys
-- [ ] `DockController.hide()/restore()` saving user originals; restore on quit
+- [x] `DockController.hide()/restore()` saving user originals; restore on quit
 - [ ] DockGuard LaunchAgent helper (SMAppService) restoring Dock on crash
 - [ ] Dock options applied system-wide (minimise effect, double-click title bar, recents)
 - [ ] Keep in sync with macOS Dock
