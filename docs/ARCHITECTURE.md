@@ -64,4 +64,4 @@ Single `@Observable SettingsStore` (OdockuDesign/Features) backed by `UserDefaul
 - **Notification badges**: no public API (Dock reads LaunchServices status labels). Spike before committing.
 - **Hiding the Dock**: no public API; autohide + `autohide-delay 1000` is the accepted approach. Must save and restore user's originals; DockGuard covers crashes.
 - **Middle-click consumption** breaks browser middle-click; respect "Disable in these apps".
-- **Hold-to-peek** needs key-up detection → event tap, not Carbon.
+- **Hold-to-peek** uses Carbon `kEventHotKeyReleased` (no permission); a quick tap (< 0.3 s) in hold mode leaves the ring open.

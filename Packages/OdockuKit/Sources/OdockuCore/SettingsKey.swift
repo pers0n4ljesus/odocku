@@ -12,4 +12,7 @@ public enum SettingsKey {
 
     /// JSON-encoded `KeyCombo?`. Absent → ⌥Space; `null` → no shortcut. Use `ShortcutStore`.
     public static let shortcut = "shortcut"
+
+    /// String (`ShortcutBehaviour` raw value), default "toggle". Whether the shortcut toggles the ring or peeks while held.
+    public static let shortcutBehaviour = "shortcutBehaviour"
 }

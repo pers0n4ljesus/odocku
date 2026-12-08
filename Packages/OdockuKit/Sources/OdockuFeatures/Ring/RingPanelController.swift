@@ -92,6 +92,13 @@ public final class RingPanelController {
         }
     }
 
+    /// Hold-to-peek release: launches the hovered item (if any) and always closes the ring.
+    public func commitHovered() {
+        guard isOpen else { return }
+        if let item = model.hoveredItem { open(item) }
+        hide()
+    }
+
     /// The ring always closes once something is opened; items with nothing to open leave it up.
     private func open(_ item: RingItem) {
         switch item {

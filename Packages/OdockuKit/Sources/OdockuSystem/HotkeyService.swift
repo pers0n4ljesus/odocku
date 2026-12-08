@@ -3,14 +3,15 @@ import OdockuCore
 import os
 
 /// Global hotkey via Carbon `RegisterEventHotKey` — needs no permission.
-/// One hotkey for now (open ring); extend with an id → action map when more are needed.
+/// Reports both press and release (`kEventHotKeyReleased`), which hold-to-peek needs.
+/// One hotkey for now; extend with an id → action map when more are needed.
 @MainActor
 public final class HotkeyService {
     public static let shared = HotkeyService()
 
     private var hotKeyRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
-    private var action: (@MainActor () -> Void)?
+    private var handler: (@MainActor (HotkeyPhase) -> Void)?
 
     private init() {}
 
@@ -22,21 +23,25 @@ public final class HotkeyService {
     public func register(
         keyCode: UInt32 = UInt32(kVK_Space),
         modifiers: UInt32 = UInt32(optionKey),
-        action: @escaping @MainActor () -> Void
+        handler: @escaping @MainActor (HotkeyPhase) -> Void
     ) -> Bool {
         unregister()
-        self.action = action
+        self.handler = handler
 
-        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        var specs = [
+            EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed)),
+            EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyReleased)),
+        ]
         // Carbon delivers hotkey events on the main thread; the C callback can't capture context,
         // so it trampolines through the shared instance.
         let installStatus = InstallEventHandler(
             GetApplicationEventTarget(),
-            { _, _, _ in
-                MainActor.assumeIsolated { HotkeyService.shared.action?() }
+            { _, event, _ in
+                let phase: HotkeyPhase = GetEventKind(event) == UInt32(kEventHotKeyReleased) ? .released : .pressed
+                MainActor.assumeIsolated { HotkeyService.shared.handler?(phase) }
                 return noErr
             },
-            1, &spec, nil, &handlerRef)
+            specs.count, &specs, nil, &handlerRef)
 
         let id = EventHotKeyID(signature: OSType(0x4F44_4B55), id: 1)  // 'ODKU'
         let registerStatus = RegisterEventHotKey(keyCode, modifiers, id, GetApplicationEventTarget(), 0, &hotKeyRef)
@@ -52,8 +57,8 @@ public final class HotkeyService {
 
     /// Registers `combo`; false when another app owns it.
     @discardableResult
-    public func register(_ combo: KeyCombo, action: @escaping @MainActor () -> Void) -> Bool {
-        register(keyCode: combo.keyCode, modifiers: combo.modifiers.rawValue, action: action)
+    public func register(_ combo: KeyCombo, handler: @escaping @MainActor (HotkeyPhase) -> Void) -> Bool {
+        register(keyCode: combo.keyCode, modifiers: combo.modifiers.rawValue, handler: handler)
     }
 
     public func unregister() {
@@ -61,6 +66,6 @@ public final class HotkeyService {
         if let handlerRef { RemoveEventHandler(handlerRef) }
         hotKeyRef = nil
         handlerRef = nil
-        action = nil
+        handler = nil
     }
 }

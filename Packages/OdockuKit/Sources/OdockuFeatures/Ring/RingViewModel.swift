@@ -12,6 +12,7 @@ final class RingViewModel {
     private(set) var innerPlacements: [RingPlacement] = []
     private(set) var geometry = RingGeometry(units: 0, slotSize: RingGeometry.defaultSlot, hasInnerRing: false)
     var hoveredID: String?
+    var hoveredItem: RingItem? { hoveredID.flatMap { model.item(id: $0) } }
     /// Drives the open/close animation; false while the overlay animates in or out.
     var isPresented = false
 

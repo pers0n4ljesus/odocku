@@ -18,6 +18,7 @@ public final class AppCoordinator {
     /// The active global shortcut; nil when the user cleared it.
     public private(set) var shortcut: KeyCombo?
 
+    private var gesture = ShortcutGesture()
     private let mouseTrigger = LiveMouseTriggerService()
     private let systemShortcuts: SystemShortcutsReader = LiveSystemShortcutsReader()
     /// Used by the shortcut recorder so system shortcuts (Spotlight ⌘Space) reach it instead of firing.
@@ -50,6 +51,7 @@ public final class AppCoordinator {
     public func setShortcut(_ combo: KeyCombo?) -> ShortcutResult {
         guard let combo else {
             HotkeyService.shared.unregister()
+            gesture.reset()
             shortcut = nil
             hotkeyAvailable = true
             ShortcutStore.save(nil)
@@ -59,7 +61,8 @@ public final class AppCoordinator {
         if combo != shortcut, let owner = ShortcutConflicts.owner(of: combo, in: systemShortcuts.read()) {
             return .conflict("Used by \(owner) — choose another")
         }
-        if HotkeyService.shared.register(combo, action: { [weak self] in self?.ring.toggle() }) {
+        gesture.reset()
+        if HotkeyService.shared.register(combo, handler: { [weak self] in self?.handleHotkey($0) }) {
             shortcut = combo
             hotkeyAvailable = true
             ShortcutStore.save(combo)
@@ -70,12 +73,32 @@ public final class AppCoordinator {
     }
 
     /// Unregisters the hotkey while the recorder listens, so pressing the current combo is captured.
-    public func suspendShortcut() { HotkeyService.shared.unregister() }
+    public func suspendShortcut() {
+        HotkeyService.shared.unregister()
+        gesture.reset()
+    }
 
     /// Re-registers the stored shortcut after recording ends.
     public func resumeShortcut() {
         guard let shortcut else { return }
-        hotkeyAvailable = HotkeyService.shared.register(shortcut) { [weak self] in self?.ring.toggle() }
+        gesture.reset()
+        hotkeyAvailable = HotkeyService.shared.register(shortcut) { [weak self] in self?.handleHotkey($0) }
+    }
+
+    /// Behaviour is read per press so a settings change applies live without re-registering.
+    private func handleHotkey(_ phase: HotkeyPhase) {
+        let now = ProcessInfo.processInfo.systemUptime
+        let action: ShortcutGesture.Action
+        switch phase {
+        case .pressed: action = gesture.press(behaviour: ShortcutBehaviour.load(), ringOpen: ring.isVisible, at: now)
+        case .released: action = gesture.release(at: now)
+        }
+        switch action {
+        case .open: ring.show()
+        case .close: ring.hide()
+        case .commit: ring.commitHovered()
+        case .none: break
+        }
     }
 
     /// Starts or stops the middle-click tap to match the Accessibility grant. Runs at launch and after every
