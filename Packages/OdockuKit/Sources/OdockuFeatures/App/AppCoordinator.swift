@@ -20,6 +20,8 @@ public final class AppCoordinator {
 
     private let mouseTrigger = LiveMouseTriggerService()
     private let systemShortcuts: SystemShortcutsReader = LiveSystemShortcutsReader()
+    /// Used by the shortcut recorder so system shortcuts (Spotlight ⌘Space) reach it instead of firing.
+    let keyCapture: KeyCaptureService = LiveKeyCaptureService()
 
     private init() {}
 

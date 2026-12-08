@@ -12,6 +12,8 @@ struct ShortcutRecorder: View {
 
     @State private var phase: Phase = .rest
     @State private var monitor: Any?
+    /// The Settings window the recording started in; keys are captured only while it is key.
+    @State private var window: NSWindow?
     /// Combo shown in the Conflict state (the rejected one).
     @State private var rejected: KeyCombo?
 
@@ -37,7 +39,14 @@ struct ShortcutRecorder: View {
                 Text(message).font(.caption).foregroundStyle(GlassTokens.Color.danger)
             }
         }
-        .onDisappear { stopRecording(resume: true) }
+        .onDisappear { cancelRecording() }
+        // Never keep listening once the user has moved to another app.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            cancelRecording()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { note in
+            if let window, note.object as? NSWindow === window { cancelRecording() }
+        }
     }
 
     @ViewBuilder private var pillLabel: some View {
@@ -70,34 +79,50 @@ struct ShortcutRecorder: View {
         guard phase != .recording else { return }
         phase = .recording
         rejected = nil
+        NSApp.activate()  // a first-mouse click from another app would otherwise record nothing
+        window = NSApp.keyWindow
         coordinator.suspendShortcut()
+        // With Accessibility, an event tap sees keys before macOS handles system shortcuts (Spotlight's ⌘Space),
+        // so they can be recorded and rejected. Without it, a local monitor only sees what macOS lets through.
+        let window = self.window
+        let captures = { @MainActor in window.map { NSApp.keyWindow === $0 } ?? true }
+        if coordinator.keyCapture.start(shouldCapture: captures, { handle($0) }) { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            MainActor.assumeIsolated { handle(event) } ? nil : event
+            let combo = KeyCombo(keyCode: UInt32(event.keyCode), modifiers: Self.modifiers(from: event.modifierFlags))
+            let consumed = MainActor.assumeIsolated {
+                guard phase == .recording else { return false }
+                handle(combo)
+                return true
+            }
+            return consumed ? nil : event
         }
     }
 
-    /// Returns true when the event was consumed.
-    private func handle(_ event: NSEvent) -> Bool {
-        guard phase == .recording else { return false }
-        if event.keyCode == 53 {  // Esc
-            stopRecording(resume: true)
-            phase = .rest
-            return true
+    private func cancelRecording() {
+        guard phase == .recording else { return }
+        stopRecording(resume: true)
+        phase = .rest
+    }
+
+    private func handle(_ combo: KeyCombo) {
+        guard phase == .recording else { return }
+        if combo.keyCode == 53 {  // Esc
+            cancelRecording()
+            return
         }
-        let combo = KeyCombo(keyCode: UInt32(event.keyCode), modifiers: Self.modifiers(from: event.modifierFlags))
         stopRecording(resume: false)
         switch coordinator.setShortcut(combo) {
         case .ok:
             phase = .rest
         case .invalid:
             NSSound.beep()
+            phase = .rest  // startRecording() ignores a call while already recording
             startRecording()
         case .conflict(let message):
             rejected = combo
             coordinator.resumeShortcut()
             phase = .conflict(message)
         }
-        return true
     }
 
     private func clear() {
@@ -106,8 +131,10 @@ struct ShortcutRecorder: View {
     }
 
     private func stopRecording(resume: Bool) {
+        coordinator.keyCapture.stop()
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
+        window = nil
         if resume, phase == .recording { coordinator.resumeShortcut() }
     }
 
