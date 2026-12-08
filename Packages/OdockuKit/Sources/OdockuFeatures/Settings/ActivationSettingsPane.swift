@@ -4,6 +4,9 @@ import SwiftUI
 /// Settings › Activation (DESIGN.md › Settings › Activation).
 struct ActivationSettingsPane: View {
     @AppStorage(SettingsKey.shortcutBehaviour) private var behaviour: ShortcutBehaviour = .default
+    @AppStorage(SettingsKey.middleClickTrigger) private var middleClick = true
+    @AppStorage(SettingsKey.otherMouseButton) private var otherButton: OtherMouseButton = .default
+    @AppStorage(SettingsKey.hotCorner) private var hotCorner: HotCorner = .default
     @AppStorage(SettingsKey.ringAnchor) private var anchor: RingAnchor = .default
 
     var body: some View {
@@ -25,6 +28,35 @@ struct ActivationSettingsPane: View {
                 } label: {
                     Text("Shortcut behaviour")
                     Text("Toggle: press to open, press again to close. Hold: ring shows while held; releasing launches the hovered app.")
+                }
+            }
+            Section("Mouse & trackpad") {
+                LabeledContent {
+                    Toggle("Middle mouse button", isOn: $middleClick)
+                        .labelsHidden()
+                } label: {
+                    Text("Middle mouse button")
+                    Text("Clicking the scroll wheel anywhere opens the ring at the pointer. Needs Accessibility permission.")
+                }
+                LabeledContent {
+                    Picker("Other mouse button", selection: $otherButton) {
+                        ForEach(OtherMouseButton.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                } label: {
+                    Text("Other mouse button")
+                    Text("Use mouse button 4 or 5 instead, for mice without a middle click.")
+                }
+                LabeledContent {
+                    Picker("Hot corner", selection: $hotCorner) {
+                        ForEach(HotCorner.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                } label: {
+                    Text("Hot corner")
+                    Text("Moving the pointer into a screen corner opens the ring.")
                 }
             }
             Section("Placement") {

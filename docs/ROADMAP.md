@@ -26,7 +26,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Shortcut recorder control + persistence + conflict detection (Spotlight ⌘Space)
 - [x] Shortcut behaviour: Toggle vs Hold-to-peek
 - [x] Placement: pointer / screen centre; multi-display correctness
-- [ ] Other mouse button, hot corner triggers
+- [x] Other mouse button, hot corner triggers
 
 ## M3 · Native Dock replacement
 - [ ] [spike] Confirm Dock hide/restore approach on macOS 26/27; document exact defaults keys

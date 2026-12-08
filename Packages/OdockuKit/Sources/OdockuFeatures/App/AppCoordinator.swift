@@ -26,6 +26,10 @@ public final class AppCoordinator {
     /// Used by the shortcut recorder so system shortcuts (Spotlight ⌘Space) reach it instead of firing.
     let keyCapture: KeyCaptureService = LiveKeyCaptureService()
 
+    @ObservationIgnored private lazy var hotCorner = HotCornerTrigger(
+        open: { [weak self] in self?.ring.show() },
+        isRingVisible: { [weak self] in self?.ring.isVisible ?? true })
+
     private init() {}
 
     public func start() {
@@ -33,6 +37,7 @@ public final class AppCoordinator {
         shortcut = ShortcutStore.load()
         resumeShortcut()
 
+        hotCorner.start()
         updateMouseTrigger()
         permissions.onRefresh = { [weak self] in self?.updateMouseTrigger() }
 
@@ -45,6 +50,7 @@ public final class AppCoordinator {
 
     public func stop() {
         mouseTrigger.stop()
+        hotCorner.stop()
         HotkeyService.shared.unregister()
         // M3: DockController.restore() — quitting must always bring the native Dock back.
     }

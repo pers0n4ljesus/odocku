@@ -39,4 +39,31 @@ struct MouseTriggerPolicyTests {
         #expect(p.enabledButtons == [2])
         #expect(p.disabledBundleIDs == ["a.b"])
     }
+
+    private func suite() -> UserDefaults {
+        let name = "MouseTriggerPolicyTests.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    @Test func otherButtonAddsItsNumber() {
+        let d = suite()
+        d.set(OtherMouseButton.button4.rawValue, forKey: SettingsKey.otherMouseButton)
+        #expect(MouseTriggerPolicy(defaults: d).enabledButtons == [2, 3])
+        d.set(OtherMouseButton.button5.rawValue, forKey: SettingsKey.otherMouseButton)
+        #expect(MouseTriggerPolicy(defaults: d).enabledButtons == [2, 4])
+    }
+
+    @Test func otherButtonWorksWithMiddleOff() {
+        let d = suite()
+        d.set(false, forKey: SettingsKey.middleClickTrigger)
+        d.set(OtherMouseButton.button5.rawValue, forKey: SettingsKey.otherMouseButton)
+        #expect(MouseTriggerPolicy(defaults: d).enabledButtons == [4])
+    }
+
+    @Test func otherButtonNoneByDefault() {
+        #expect(OtherMouseButton.load(from: suite()) == .none)
+        #expect(OtherMouseButton.none.cgButtonNumber == nil)
+    }
 }

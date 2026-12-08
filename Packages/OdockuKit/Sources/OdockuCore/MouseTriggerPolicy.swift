@@ -13,11 +13,13 @@ public struct MouseTriggerPolicy: Sendable, Equatable {
         self.disabledBundleIDs = disabledBundleIDs
     }
 
-    /// Reads `middleClickTrigger` (default on) and `disabledApps` (default empty).
+    /// Reads `middleClickTrigger` (default on), `otherMouseButton` (default none) and `disabledApps` (default empty).
     public init(defaults: UserDefaults) {
         let middleOn = defaults.object(forKey: SettingsKey.middleClickTrigger) as? Bool ?? true
+        var buttons: Set<Int64> = middleOn ? [Self.middleButton] : []
+        if let other = OtherMouseButton.load(from: defaults).cgButtonNumber { buttons.insert(other) }
         self.init(
-            enabledButtons: middleOn ? [Self.middleButton] : [],
+            enabledButtons: buttons,
             disabledBundleIDs: Set(defaults.stringArray(forKey: SettingsKey.disabledApps) ?? []))
     }
 

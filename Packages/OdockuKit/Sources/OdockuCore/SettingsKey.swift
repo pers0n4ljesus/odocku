@@ -18,4 +18,10 @@ public enum SettingsKey {
 
     /// String (`RingAnchor` raw value), default "pointer". Where the ring opens: at the pointer or the screen centre.
     public static let ringAnchor = "ringAnchor"
+
+    /// String (`OtherMouseButton` raw value), default "none". An extra mouse button (4 or 5) that opens the ring.
+    public static let otherMouseButton = "otherMouseButton"
+
+    /// String (`HotCorner` raw value), default "none". Screen corner that opens the ring.
+    public static let hotCorner = "hotCorner"
 }
