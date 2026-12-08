@@ -17,6 +17,11 @@ public struct RingPlacement: Hashable, Sendable {
         let radians = angle * .pi / 180
         return (sin(radians), -cos(radians))
     }
+
+    /// The same entry moved `degrees` clockwise along the track.
+    public func rotated(by degrees: Double) -> RingPlacement {
+        RingPlacement(entry: entry, angle: RingLayout.normalized(angle + degrees))
+    }
 }
 
 /// Pure angular layout for a ring track. See docs/design/DESIGN.md › Ring geometry.

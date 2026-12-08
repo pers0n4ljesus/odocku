@@ -25,11 +25,19 @@ struct RingView: View {
                 .frame(width: g.wellDiameter, height: g.wellDiameter)
                 .opacity(g.hasInnerRing ? 1 : 0)
 
-            ForEach(model.placements, id: \.self) { placement in
-                switch placement.entry {
-                case .divider: RingDividerView(placement: placement, geometry: g)
-                case .item: if let item = model.item(for: placement) { outerSlot(item, placement) }
+            let offsets = model.hoverOffsets
+            ForEach(Array(model.placements.enumerated()), id: \.element) { index, placement in
+                let offset = offsets.indices.contains(index) ? offsets[index] : 0
+                Group {
+                    switch placement.entry {
+                    case .divider:
+                        // Rotating the full-platter frame swings the line along the arc about the centre.
+                        RingDividerView(placement: placement, geometry: g).rotationEffect(.degrees(offset))
+                    case .item:
+                        if let item = model.item(for: placement) { outerSlot(item, placement.rotated(by: offset)) }
+                    }
                 }
+                .animation(R.hoverSpring, value: offset)
             }
 
             ForEach(model.innerPlacements, id: \.self) { placement in
@@ -105,7 +113,7 @@ struct RingView: View {
             }
             .scaleEffect(hovered ? R.popScale : 1)
             .offset(x: outward.x * lift, y: outward.y * lift)
-            .animation(.spring(duration: 0.25, bounce: 0.2), value: hovered)
+            .animation(R.hoverSpring, value: hovered)
             .onHover { model.hoveredID = $0 ? id : (model.hoveredID == id ? nil : model.hoveredID) }
             .onTapGesture(perform: action)
             .accessibilityLabel(name)

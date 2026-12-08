@@ -40,6 +40,15 @@ final class RingViewModel {
         return model.item(id: id)
     }
 
+    /// Per-placement angle offsets (degrees) that ease the hovered slot's neighbours aside along the arc.
+    /// The push is the popped icon's growth on each side, so the gap beside it stays the resting gap.
+    var hoverOffsets: [Double] {
+        let hoveredIndex = hoveredID.flatMap { id in placements.firstIndex { $0.entry == .item(id: id) } }
+        let push = geometry.angle(forArc: geometry.slotSize * (GlassTokens.Ring.popScale - 1) / 2)
+        return RingHover.offsets(
+            for: placements, hoveredIndex: hoveredIndex, step: geometry.stepAngle, push: push)
+    }
+
     /// "Running" for running apps; nothing for everything else (counts for stacks/windows come later).
     var hubSubtitle: String? {
         guard let id = hoveredID, case .app(let app, _)? = model.item(id: id), app.isRunning else { return nil }

@@ -53,4 +53,11 @@ public struct RingGeometry: Sendable, Equatable {
     public var dividerInnerRadius: Double { trackRadius - slotSize * Self.dividerReachInSlots }
     public var dividerOuterRadius: Double { trackRadius + slotSize * Self.dividerReachInSlots }
     public var center: (x: Double, y: Double) { (platterRadius, platterRadius) }
+    /// Angle of one slot unit on the track (0 when empty).
+    public var stepAngle: Double { units > 0 ? 360 / units : 0 }
+
+    /// Degrees subtended on the track by an arc of `length` points.
+    public func angle(forArc length: Double) -> Double {
+        trackRadius > 0 ? length / trackRadius * 180 / .pi : 0
+    }
 }
