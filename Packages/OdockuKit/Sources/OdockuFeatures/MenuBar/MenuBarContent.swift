@@ -10,6 +10,9 @@ public struct MenuBarContent: View {
         if !AppCoordinator.shared.hotkeyAvailable {
             Text("⌥Space is taken by another app")
         }
+        if !AppCoordinator.shared.permissions.accessibilityGranted {
+            Button("Grant Accessibility Access…") { AppCoordinator.shared.permissions.request(.accessibility) }
+        }
         Divider()
         SettingsLink { Text("Settings…") }
             .keyboardShortcut(",", modifiers: .command)

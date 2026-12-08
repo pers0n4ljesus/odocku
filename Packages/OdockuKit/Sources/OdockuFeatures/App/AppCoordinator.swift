@@ -10,6 +10,7 @@ public final class AppCoordinator {
     public static let shared = AppCoordinator()
 
     public let ring = RingPanelController()
+    public let permissions = LivePermissions()
     /// False when another app already owns the shortcut; the menu bar says so.
     public private(set) var hotkeyAvailable = true
 

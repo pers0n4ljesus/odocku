@@ -1,0 +1,80 @@
+import AppKit
+import ApplicationServices
+import CoreGraphics
+import Observation
+import OSLog
+import OdockuCore
+
+/// Live TCC status. Event-driven: refreshes on the AX trust-change distributed notification and on app activation.
+@MainActor
+@Observable
+public final class LivePermissions: Permissions {
+    public private(set) var accessibilityGranted: Bool
+    public private(set) var screenRecordingGranted: Bool
+
+    private let log = Logger(subsystem: "app.odocku", category: "permissions")
+    /// Observer tokens live for the app lifetime (this object is owned by the coordinator singleton).
+    @ObservationIgnored private var tokens: [(center: NotificationCenter, token: NSObjectProtocol)] = []
+
+    public init() {
+        accessibilityGranted = AXIsProcessTrusted()
+        screenRecordingGranted = CGPreflightScreenCaptureAccess()
+        let distributed = DistributedNotificationCenter.default()
+        observe(distributed, name: Notification.Name("com.apple.accessibility.api")) { [weak self] in
+            self?.refresh()
+            // The trust value lags the notification slightly; one-shot re-check, not a loop.
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(250))
+                self?.refresh()
+            }
+        }
+        observe(NotificationCenter.default, name: NSApplication.didBecomeActiveNotification) { [weak self] in
+            self?.refresh()
+        }
+    }
+
+    public func isGranted(_ kind: PermissionKind) -> Bool {
+        switch kind {
+        case .accessibility: accessibilityGranted
+        case .screenRecording: screenRecordingGranted
+        }
+    }
+
+    public func request(_ kind: PermissionKind) {
+        let key = kind == .accessibility ? "OdockuRequestedAccessibility" : "OdockuRequestedScreenRecording"
+        let askedBefore = UserDefaults.standard.bool(forKey: key)
+        UserDefaults.standard.set(true, forKey: key)
+        guard !askedBefore else { return openSettings(for: kind) }
+        switch kind {
+        case .accessibility:
+            _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+        case .screenRecording:
+            if !CGRequestScreenCaptureAccess() { openSettings(for: kind) }
+        }
+        refresh()
+    }
+
+    public func openSettings(for kind: PermissionKind) {
+        NSWorkspace.shared.open(kind.settingsURL)
+    }
+
+    private func refresh() {
+        let ax = AXIsProcessTrusted()
+        let sr = CGPreflightScreenCaptureAccess()
+        if ax != accessibilityGranted {
+            log.info("Accessibility granted: \(ax)")
+            accessibilityGranted = ax
+        }
+        if sr != screenRecordingGranted {
+            log.info("Screen Recording granted: \(sr)")
+            screenRecordingGranted = sr
+        }
+    }
+
+    private func observe(_ center: NotificationCenter, name: Notification.Name, _ handler: @escaping @MainActor () -> Void) {
+        let token = center.addObserver(forName: name, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { handler() }
+        }
+        tokens.append((center, token))
+    }
+}

@@ -21,7 +21,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Inner-ring-off single-ring layout (`wire-01b-inner-ring-off.png`)
 
 ## M2 · Activation
-- [ ] `Permissions` service + Accessibility prompt
+- [x] `Permissions` service + Accessibility prompt
 - [ ] Middle-click trigger via CGEventTap (consume event; skip "Disable in these apps")
 - [ ] Shortcut recorder control + persistence + conflict detection (Spotlight ⌘Space)
 - [ ] Shortcut behaviour: Toggle vs Hold-to-peek

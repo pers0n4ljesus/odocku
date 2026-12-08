@@ -41,7 +41,7 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
 | `ThumbnailService` | ScreenCaptureKit `SCScreenshotManager` single-frame captures, sized to thumbnail | Screen Recording |
 | `IconCache` | `NSWorkspace.icon(forFile:)` rasterised at slot size, `NSCache` | none |
 | `BinService` | `~/.Trash` contents/size, empty via Finder AppleEvent | Automation (Finder) |
-| `Permissions` | `AXIsProcessTrusted`, `CGPreflightScreenCaptureAccess` | — |
+| `Permissions` | `AXIsProcessTrustedWithOptions`, `CGRequestScreenCaptureAccess`; refreshed on `com.apple.accessibility.api` distributed notification + app activation | — |
 
 ## Performance & memory budget (enforced in review)
 - Idle: **0% CPU**, **≤ 40 MB** RSS. Ring open: ≤ 90 MB, first frame **< 50 ms** after trigger.
