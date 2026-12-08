@@ -67,13 +67,16 @@ public struct RingModel: Sendable, Equatable {
             outer += recentApps.map { .item(id: $0.id) }
         }
         var inner: [RingEntry] = []
-        if options.showInnerRing {
+        if options.showInnerRing || innerList.isEmpty {
             inner = innerList.map { .item(id: $0.id) }
-        } else if !innerList.isEmpty {
+            // Apps end, then a hairline divider before the Bin.
+            if !outer.isEmpty { outer.append(.divider(span: 0)) }
+        } else {
+            // Inner ring off: the Dock's right section (Launchpad, stacks, minimised) joins the ring,
+            // and the Bin follows it with no divider, like Trash after the Dock's stacks.
             if !outer.isEmpty { outer.append(.divider(span: options.dividerSpan)) }
             outer += innerList.map { .item(id: $0.id) }
         }
-        if !outer.isEmpty { outer.append(.divider(span: 0)) }
         outer.append(.item(id: "bin"))
 
         self.pinned = pinnedApps

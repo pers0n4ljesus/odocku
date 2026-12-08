@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import OdockuCore
 import OdockuDesign
@@ -27,7 +28,9 @@ final class RingViewModel {
         let items = dockPrefs.readItems()
         model = RingModel(
             pinned: items.pinned, recent: items.recent, running: AppMonitor.runningApps(),
-            options: .init(showRecent: items.showRecents, dividerSpan: GlassTokens.Ring.dividerSpan))
+            options: .init(
+                showInnerRing: UserDefaults.standard.object(forKey: SettingsKey.showInnerRing) as? Bool ?? true,
+                showRecent: items.showRecents, dividerSpan: GlassTokens.Ring.dividerSpan))
         placements = RingLayout.place(model.outerEntries)
         geometry = RingGeometry(
             units: RingLayout.units(model.outerEntries), slotSize: items.tileSize,

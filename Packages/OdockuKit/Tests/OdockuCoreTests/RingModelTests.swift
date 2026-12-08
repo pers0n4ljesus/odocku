@@ -95,15 +95,21 @@ struct RingModelTests {
         #expect(
             ids(model.outerEntries) == [
                 "p", "|1", "r", "|1", "inner.launchpad", "inner.downloads", "inner.documents",
-                "inner.minimisedWindows", "|0", "bin",
+                "inner.minimisedWindows", "bin",
             ])
+    }
+
+    @Test func innerRingOffWithNoInnerItemsKeepsBinDivider() {
+        let model = RingModel(
+            pinned: [app("p")], recent: [], running: [], options: .init(showInnerRing: false, innerItems: []))
+        #expect(ids(model.outerEntries) == ["p", "|0", "bin"])
     }
 
     @Test func innerRingOffWithNoAppsHasNoLeadingDivider() {
         let model = RingModel(pinned: [], recent: [], running: [], options: .init(showInnerRing: false))
         #expect(
             ids(model.outerEntries) == [
-                "inner.launchpad", "inner.downloads", "inner.documents", "inner.minimisedWindows", "|0", "bin",
+                "inner.launchpad", "inner.downloads", "inner.documents", "inner.minimisedWindows", "bin",
             ])
     }
 

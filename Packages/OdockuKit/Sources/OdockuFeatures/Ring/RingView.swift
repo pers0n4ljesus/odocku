@@ -65,20 +65,31 @@ struct RingView: View {
         Group {
             switch item {
             case .app(let app, let section):
-                slot(
-                    id: app.id, name: app.name, isRunning: app.isRunning, outward: outward,
-                    // Rasterised at the popped size so magnified icons stay sharp.
-                    icon: IconCache.shared.icon(for: app, pointSize: slotSize * R.popScale)
-                ) { onOpen(item) }
+                // Rasterised at the popped size so magnified icons stay sharp.
+                slot(id: app.id, name: app.name, isRunning: app.isRunning, outward: outward) {
+                    Image(nsImage: IconCache.shared.icon(for: app, pointSize: slotSize * R.popScale)).resizable()
+                } action: {
+                    onOpen(item)
+                }
                 .opacity(section == .recent ? R.recentOpacity : 1)
             case .bin:
                 // Bin actions come in a later task; tapping does nothing yet.
-                slot(
-                    id: item.id, name: "Bin", isRunning: false, outward: outward,
-                    icon: NSImage(named: NSImage.trashEmptyName) ?? NSImage()
-                ) {}
+                slot(id: item.id, name: "Bin", isRunning: false, outward: outward) {
+                    Image(nsImage: NSImage(named: NSImage.trashEmptyName) ?? NSImage()).resizable()
+                } action: {}
             case .inner(let inner):
-                innerItem(inner, diameter: slotSize)  // Inner ring off: items sit on the outer track.
+                // Inner ring off: items are regular Dock-style slots, with Finder's icon where there is a file.
+                slot(id: inner.id, name: inner.displayName, isRunning: false, outward: outward) {
+                    switch inner.target() {
+                    case .app(let url), .folder(let url):
+                        Image(nsImage: IconCache.shared.icon(forFileAt: url, pointSize: slotSize * R.popScale))
+                            .resizable()
+                    case .unavailable:
+                        RingSymbolChip(item: inner, diameter: slotSize)
+                    }
+                } action: {
+                    onOpen(item)
+                }
             }
         }
         .position(point(placement, radius: g.trackRadius))
@@ -98,15 +109,14 @@ struct RingView: View {
         return CGPoint(x: p.x, y: p.y)
     }
 
-    private func slot(
-        id: String, name: String, isRunning: Bool, outward: (x: Double, y: Double), icon: NSImage,
-        action: @escaping () -> Void
+    private func slot<Icon: View>(
+        id: String, name: String, isRunning: Bool, outward: (x: Double, y: Double),
+        @ViewBuilder icon: () -> Icon, action: @escaping () -> Void
     ) -> some View {
         let hovered = model.hoveredID == id
         // Dock-style magnification: grow, keeping the inner edge on the track, so the icon pops past the rim.
         let lift = hovered ? slotSize * (R.popScale - 1) / 2 + R.popLift : 0
-        return Image(nsImage: icon)
-            .resizable()
+        return icon()
             .frame(width: slotSize, height: slotSize)
             .overlay(alignment: .bottom) {
                 Circle().fill(.white).frame(width: R.runningDot, height: R.runningDot)
