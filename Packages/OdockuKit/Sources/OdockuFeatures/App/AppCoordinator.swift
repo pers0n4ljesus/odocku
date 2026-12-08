@@ -18,7 +18,9 @@ public final class AppCoordinator {
     /// The active global shortcut; nil when the user cleared it.
     public private(set) var shortcut: KeyCombo?
 
-    private var gesture = ShortcutGesture()
+    /// One gesture per trigger, so a held key and a held mouse button never confuse each other.
+    private var keyGesture = ShortcutGesture()
+    private var mouseGesture = ShortcutGesture()
     private let mouseTrigger = LiveMouseTriggerService()
     private let systemShortcuts: SystemShortcutsReader = LiveSystemShortcutsReader()
     /// Used by the shortcut recorder so system shortcuts (Spotlight ⌘Space) reach it instead of firing.
@@ -51,7 +53,7 @@ public final class AppCoordinator {
     public func setShortcut(_ combo: KeyCombo?) -> ShortcutResult {
         guard let combo else {
             HotkeyService.shared.unregister()
-            gesture.reset()
+            keyGesture.reset()
             shortcut = nil
             hotkeyAvailable = true
             ShortcutStore.save(nil)
@@ -61,7 +63,7 @@ public final class AppCoordinator {
         if combo != shortcut, let owner = ShortcutConflicts.owner(of: combo, in: systemShortcuts.read()) {
             return .conflict("Used by \(owner) — choose another")
         }
-        gesture.reset()
+        keyGesture.reset()
         if HotkeyService.shared.register(combo, handler: { [weak self] in self?.handleHotkey($0) }) {
             shortcut = combo
             hotkeyAvailable = true
@@ -75,24 +77,35 @@ public final class AppCoordinator {
     /// Unregisters the hotkey while the recorder listens, so pressing the current combo is captured.
     public func suspendShortcut() {
         HotkeyService.shared.unregister()
-        gesture.reset()
+        keyGesture.reset()
     }
 
     /// Re-registers the stored shortcut after recording ends.
     public func resumeShortcut() {
         guard let shortcut else { return }
-        gesture.reset()
+        keyGesture.reset()
         hotkeyAvailable = HotkeyService.shared.register(shortcut) { [weak self] in self?.handleHotkey($0) }
     }
 
-    /// Behaviour is read per press so a settings change applies live without re-registering.
-    private func handleHotkey(_ phase: HotkeyPhase) {
-        let now = ProcessInfo.processInfo.systemUptime
-        let action: ShortcutGesture.Action
-        switch phase {
-        case .pressed: action = gesture.press(behaviour: ShortcutBehaviour.load(), ringOpen: ring.isVisible, at: now)
-        case .released: action = gesture.release(at: now)
-        }
+    private func handleHotkey(_ phase: TriggerPhase) {
+        perform(keyGesture.handle(phase, behaviour: ShortcutBehaviour.load(), ringOpen: ring.isVisible, at: now))
+    }
+
+    private func handleMouse(_ phase: TriggerPhase) {
+        if phase != .pressed { ring.endPointerHover() }
+        perform(mouseGesture.handle(phase, behaviour: ShortcutBehaviour.load(), ringOpen: ring.isVisible, at: now))
+    }
+
+    /// Behaviour is read per event so a settings change applies live without re-registering.
+    private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
+    /// Drags of the held button: while peeking, the item under the pointer is the one a release opens.
+    private func handleMouseDrag() {
+        guard mouseGesture.isPeeking else { return }
+        ring.hover(at: NSEvent.mouseLocation)
+    }
+
+    private func perform(_ action: ShortcutGesture.Action) {
         switch action {
         case .open: ring.show()
         case .close: ring.hide()
@@ -106,11 +119,14 @@ public final class AppCoordinator {
     private func updateMouseTrigger() {
         if permissions.accessibilityGranted {
             guard !mouseTrigger.isRunning else { return }
+            mouseGesture.reset()
             mouseTrigger.start(
                 policy: { MouseTriggerPolicy(defaults: .standard) },
-                action: { [weak self] in self?.ring.toggle() })
+                handler: { [weak self] in self?.handleMouse($0) },
+                onDrag: { [weak self] in self?.handleMouseDrag() })
         } else {
             mouseTrigger.stop()
+            mouseGesture.reset()
         }
     }
 }

@@ -33,6 +33,22 @@ public struct ShortcutGesture: Sendable {
         return .commit
     }
 
+    /// Routes a trigger event to `press` or `release`; `.cancelled` forgets the current press.
+    public mutating func handle(
+        _ phase: TriggerPhase, behaviour: ShortcutBehaviour, ringOpen: Bool, at time: TimeInterval
+    ) -> Action {
+        switch phase {
+        case .pressed: return press(behaviour: behaviour, ringOpen: ringOpen, at: time)
+        case .released: return release(at: time)
+        case .cancelled:
+            reset()
+            return .none
+        }
+    }
+
+    /// True while a hold-to-peek press that opened the ring is still held; the pointer then picks the item.
+    public var isPeeking: Bool { held && pressOpened && behaviour == .holdToPeek }
+
     public mutating func reset() {
         held = false
         pressOpened = false

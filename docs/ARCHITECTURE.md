@@ -64,4 +64,4 @@ Single `@Observable SettingsStore` (OdockuDesign/Features) backed by `UserDefaul
 - **Notification badges**: no public API (Dock reads LaunchServices status labels). Spike before committing.
 - **Hiding the Dock**: no public API; autohide + `autohide-delay 1000` is the accepted approach. Must save and restore user's originals; DockGuard covers crashes.
 - **Middle-click consumption** breaks browser middle-click; respect "Disable in these apps".
-- **Hold-to-peek** uses Carbon `kEventHotKeyReleased` (no permission); a quick tap (< 0.3 s) in hold mode leaves the ring open.
+- **Hold-to-peek** uses Carbon `kEventHotKeyReleased` for the shortcut (no permission) and the middle-click tap's `otherMouseUp` for the mouse; a quick tap (< 0.3 s) in hold mode leaves the ring open. A held button sends drags, not hovers, so NSEvent drag monitors (installed only while the button is held, never in the blocking tap) feed `RingHitTest`, and SwiftUI hover stands aside meanwhile. A press whose up can't be seen (tap disabled mid-hold) is reported as `.cancelled`.

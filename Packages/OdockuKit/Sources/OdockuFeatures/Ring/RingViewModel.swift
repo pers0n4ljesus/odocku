@@ -12,6 +12,16 @@ final class RingViewModel {
     private(set) var innerPlacements: [RingPlacement] = []
     private(set) var geometry = RingGeometry(units: 0, slotSize: RingGeometry.defaultSlot, hasInnerRing: false)
     var hoveredID: String?
+    /// True while a held mouse button drives hover (hold-to-peek); SwiftUI hover then stands aside so the two
+    /// never fight over `hoveredID`.
+    var pointerDrivesHover = false
+
+    /// SwiftUI `.onHover` for the item `id`.
+    func hoverChanged(_ hovering: Bool, id: String) {
+        guard !pointerDrivesHover else { return }
+        hoveredID = hovering ? id : (hoveredID == id ? nil : hoveredID)
+    }
+
     var hoveredItem: RingItem? { hoveredID.flatMap { model.item(id: $0) } }
     /// Drives the open/close animation; false while the overlay animates in or out.
     var isPresented = false

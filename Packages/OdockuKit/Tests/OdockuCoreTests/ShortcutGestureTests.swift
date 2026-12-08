@@ -62,4 +62,29 @@ struct ShortcutGestureTests {
         g.reset()
         #expect(g.release(at: 5) == .none)
     }
+
+    @Test func cancelledPressLetsNextPressCloseWithoutCommitting() {
+        var g = ShortcutGesture()
+        _ = g.handle(.pressed, behaviour: .holdToPeek, ringOpen: false, at: 0)
+        // The up was missed (tap disabled mid-hold); the tap reports a cancel instead.
+        #expect(g.handle(.cancelled, behaviour: .holdToPeek, ringOpen: true, at: 1) == .none)
+        #expect(!g.isPeeking)
+        #expect(g.handle(.pressed, behaviour: .holdToPeek, ringOpen: true, at: 5) == .close)
+        #expect(g.handle(.released, behaviour: .holdToPeek, ringOpen: false, at: 6) == .none)
+    }
+
+    @Test func peekingOnlyWhileHoldOpensAndIsHeld() {
+        var g = ShortcutGesture()
+        #expect(!g.isPeeking)
+        _ = g.handle(.pressed, behaviour: .holdToPeek, ringOpen: false, at: 0)
+        #expect(g.isPeeking)
+        #expect(g.handle(.released, behaviour: .holdToPeek, ringOpen: true, at: 1) == .commit)
+        #expect(!g.isPeeking)
+
+        _ = g.handle(.pressed, behaviour: .holdToPeek, ringOpen: true, at: 2)  // closing press
+        #expect(!g.isPeeking)
+        _ = g.release(at: 3)
+        _ = g.handle(.pressed, behaviour: .toggle, ringOpen: false, at: 4)
+        #expect(!g.isPeeking)
+    }
 }

@@ -27,6 +27,8 @@ public final class RingPanelController {
     private var isOpen = false
     /// Bumped on every show/hide so a stale close completion never orders out a reopened ring.
     private var generation = 0
+    /// The ring's centre in global screen coordinates (y-up), set on show.
+    private var ringCenter: NSPoint = .zero
 
     private let launcher: any AppLauncher
 
@@ -43,6 +45,7 @@ public final class RingPanelController {
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
         model.reload()
         model.hoveredID = nil
+        model.pointerDrivesHover = false
         let reduceMotion = RingMotion.reduceMotion
         // Normal: RingOverlayView animates it in on appear. Reduce Motion: start presented, fade the window.
         model.isPresented = reduceMotion
@@ -56,8 +59,12 @@ public final class RingPanelController {
         // Clamp so the whole ring stays on screen; convert to the panel's y-down SwiftUI space.
         let half = model.geometry.platterRadius
         let frame = screen.frame
-        let x = min(max(mouse.x, frame.minX + half), frame.maxX - half) - frame.minX
-        let y = frame.maxY - min(max(mouse.y, frame.minY + half), frame.maxY - half)
+        let center = NSPoint(
+            x: min(max(mouse.x, frame.minX + half), frame.maxX - half),
+            y: min(max(mouse.y, frame.minY + half), frame.maxY - half))
+        ringCenter = center
+        let x = center.x - frame.minX
+        let y = frame.maxY - center.y
 
         panel.contentView = NSHostingView(
             rootView: RingOverlayView(
@@ -98,6 +105,20 @@ public final class RingPanelController {
         if let item = model.hoveredItem { open(item) }
         hide()
     }
+
+    /// Hold-to-peek with a mouse button: a held button sends drags, not hovers, so hover follows the pointer
+    /// here. `screenPoint` is in global screen coordinates (`NSEvent.mouseLocation`).
+    public func hover(at screenPoint: NSPoint) {
+        guard isOpen else { return }
+        let g = model.geometry
+        let local = (x: g.center.x + screenPoint.x - ringCenter.x, y: g.center.y - (screenPoint.y - ringCenter.y))
+        let id = RingHitTest.itemID(at: local, geometry: g, outer: model.placements, inner: model.innerPlacements)
+        model.pointerDrivesHover = true
+        if model.hoveredID != id { model.hoveredID = id }
+    }
+
+    /// The held button is up: ordinary hover takes over again (the ring may stay open after a quick tap).
+    public func endPointerHover() { model.pointerDrivesHover = false }
 
     /// The ring always closes once something is opened; items with nothing to open leave it up.
     private func open(_ item: RingItem) {

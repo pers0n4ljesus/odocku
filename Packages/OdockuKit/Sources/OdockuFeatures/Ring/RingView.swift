@@ -94,7 +94,7 @@ struct RingView: View {
         let id = inner.id
         return RingInnerItemView(
             item: inner, diameter: diameter, isHovered: model.hoveredID == id,
-            onHover: { hovering in model.hoveredID = hovering ? id : (model.hoveredID == id ? nil : model.hoveredID) },
+            onHover: { model.hoverChanged($0, id: id) },
             onTap: { onOpen(.inner(inner)) })
     }
 
@@ -120,7 +120,7 @@ struct RingView: View {
             .scaleEffect(hovered ? R.popScale : 1)
             .offset(x: outward.x * lift, y: outward.y * lift)
             .animation(R.hoverSpring, value: hovered)
-            .onHover { model.hoveredID = $0 ? id : (model.hoveredID == id ? nil : model.hoveredID) }
+            .onHover { model.hoverChanged($0, id: id) }
             .onTapGesture(perform: action)
             .accessibilityLabel(name)
             .accessibilityAddTraits(.isButton)

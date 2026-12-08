@@ -11,7 +11,7 @@ public final class HotkeyService {
 
     private var hotKeyRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
-    private var handler: (@MainActor (HotkeyPhase) -> Void)?
+    private var handler: (@MainActor (TriggerPhase) -> Void)?
 
     private init() {}
 
@@ -23,7 +23,7 @@ public final class HotkeyService {
     public func register(
         keyCode: UInt32 = UInt32(kVK_Space),
         modifiers: UInt32 = UInt32(optionKey),
-        handler: @escaping @MainActor (HotkeyPhase) -> Void
+        handler: @escaping @MainActor (TriggerPhase) -> Void
     ) -> Bool {
         unregister()
         self.handler = handler
@@ -37,7 +37,7 @@ public final class HotkeyService {
         let installStatus = InstallEventHandler(
             GetApplicationEventTarget(),
             { _, event, _ in
-                let phase: HotkeyPhase = GetEventKind(event) == UInt32(kEventHotKeyReleased) ? .released : .pressed
+                let phase: TriggerPhase = GetEventKind(event) == UInt32(kEventHotKeyReleased) ? .released : .pressed
                 MainActor.assumeIsolated { HotkeyService.shared.handler?(phase) }
                 return noErr
             },
@@ -57,7 +57,7 @@ public final class HotkeyService {
 
     /// Registers `combo`; false when another app owns it.
     @discardableResult
-    public func register(_ combo: KeyCombo, handler: @escaping @MainActor (HotkeyPhase) -> Void) -> Bool {
+    public func register(_ combo: KeyCombo, handler: @escaping @MainActor (TriggerPhase) -> Void) -> Bool {
         register(keyCode: combo.keyCode, modifiers: combo.modifiers.rawValue, handler: handler)
     }
 
