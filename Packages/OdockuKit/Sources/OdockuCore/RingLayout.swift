@@ -1,0 +1,67 @@
+import Foundation
+
+/// One position on a ring track: an item slot or a divider.
+public enum RingEntry: Hashable, Sendable {
+    case item(id: String)
+    /// A divider occupies `span` slot units of the track (0 = drawn between neighbours).
+    case divider(span: Double)
+}
+
+/// A resolved position on the ring. Angles are degrees clockwise from 12 o'clock.
+public struct RingPlacement: Hashable, Sendable {
+    public let entry: RingEntry
+    public let angle: Double
+
+    /// Unit vector for `angle` in a y-down (screen/SwiftUI) coordinate space.
+    public var unitVector: (x: Double, y: Double) {
+        let radians = angle * .pi / 180
+        return (sin(radians), -cos(radians))
+    }
+}
+
+/// Pure angular layout for a ring track. See docs/design/DESIGN.md › Ring geometry.
+public enum RingLayout {
+    /// Spaces entries evenly around 360°, starting at `startAngle`.
+    /// Items take one unit each; dividers take their `span`. A zero-span divider sits
+    /// halfway between its neighbours.
+    public static func place(_ entries: [RingEntry], startAngle: Double = 0) -> [RingPlacement] {
+        let units = entries.reduce(0.0) { total, entry in
+            switch entry {
+            case .item: total + 1
+            case .divider(let span): total + span
+            }
+        }
+        guard units > 0 else { return [] }
+        let step = 360.0 / units
+
+        var placements: [RingPlacement] = []
+        placements.reserveCapacity(entries.count)
+        var cursor = 0.0
+        for entry in entries {
+            switch entry {
+            case .item:
+                placements.append(RingPlacement(entry: entry, angle: normalized(startAngle + cursor * step)))
+                cursor += 1
+            case .divider(let span):
+                // Centre the divider in its own span; a zero span lands halfway between neighbours.
+                let centre = span > 0 ? cursor + span / 2 - 0.5 : cursor - 0.5
+                placements.append(RingPlacement(entry: entry, angle: normalized(startAngle + centre * step)))
+                cursor += span
+            }
+        }
+        return placements
+    }
+
+    /// Centre point of a placement on a circle of `radius` around `center` (y-down space).
+    public static func point(for placement: RingPlacement, radius: Double, center: (x: Double, y: Double))
+        -> (x: Double, y: Double)
+    {
+        let v = placement.unitVector
+        return (center.x + v.x * radius, center.y + v.y * radius)
+    }
+
+    static func normalized(_ angle: Double) -> Double {
+        let a = angle.truncatingRemainder(dividingBy: 360)
+        return a < 0 ? a + 360 : a
+    }
+}

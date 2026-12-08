@@ -1,0 +1,97 @@
+# Odocku — Design Spec (distilled from `odocku UI.fig`)
+
+Read this first. Open a PNG in `screens/` only for the screen you are building.
+Need an exact value not listed here? Use the `design-lookup` skill (OpenPencil CLI).
+
+Source pages: 00 Cover · 01 Foundations (lo-fi kit) · 02 Wireframes (annotated, the
+behaviour spec) · 03 Flows · 04 UI — Liquid Glass (hi-fi, the visual spec).
+Hi-fi wins on visuals; wireframe annotations win on behaviour.
+
+## Screens
+| PNG | What |
+|---|---|
+| `01-ring-invoked.png` | Ring open over desktop, hint pill at bottom |
+| `wire-01-ring-annotated.png` | Same, with numbered behaviour notes |
+| `wire-01b-inner-ring-off.png` | Single-ring layout when inner ring is off |
+| `02-hover-window-previews.png` | Hover an app → live window thumbnails panel |
+| `03-bin-menu-empty.png` | Bin menu + "Empty Bin" alert |
+| `04-app-context-menu.png` | Right-click app → Dock-parity menu + Options submenu |
+| `05-settings-general-ring.png` | Settings, hi-fi: General + Ring panes |
+| `wire-05-settings-all-panels.png` | Settings, every pane (General, Activation, Ring, Window Previews, Native Dock, About) |
+| `06-07-menubar-onboarding.png` | Menu bar extra + first-run permissions onboarding |
+| `glass-ui-kit.png` | Toggle, pop-up, buttons (default/destructive/primary), shortcut field |
+
+## Visual language
+Apple HIG + Liquid Glass (macOS 26+). Use **native** glass (`.glassEffect`, `GlassEffectContainer`,
+`NSGlassEffectView`) — never fake it with blur+gradients. Font: system (SF Pro; design uses Inter as stand-in).
+Settings / menus / alerts use stock SwiftUI/AppKit controls — they already match the kit.
+Theme: System / Light / Dark (General › Appearance). Glass must read well in both.
+
+### Tokens (collection "Glass", Light mode)
+| Token | Value |
+|---|---|
+| Label/Primary | `#1D1D1F` |
+| Label/Secondary | `#6E6E73` |
+| Label/OnGlass | white |
+| Tint/Regular | white @ 18% (ring platter) |
+| Tint/Strong | white @ 72% (hub) |
+| Tint/Dark | `#1C1C1E` |
+| Accent | `#0A84FF` (use system accent) |
+| Danger | `#FF3B30` · Success `#30D158` |
+| Separator | white @ 40% |
+
+### Ring geometry (default "Ring size", points)
+| Part | Spec |
+|---|---|
+| Outer platter | Ø576 circle, Tint/Regular, 1pt stroke white 35%, shadow y24 r60 black 25%, glass (refraction .7, depth 34) |
+| Outer slot track | slot centres on radius **240** |
+| App slot | 58×58 icon, corner 15 (continuous), + 5pt gap + running dot (4pt white) below |
+| Inner well | Ø384, fill `#0B0820` @ 16%, stroke white 20%, inner shadow y6 r18 |
+| Inner items | Ø48 glass circles on radius ≈122 at 45°/135°/225°/315° |
+| Hub | Ø148 circle, Tint/Strong glass; shows search ("Type to search" + gear + hide-Dock eye) or hovered item name + subtitle ("3 windows", "Running", "24 items") |
+| Dividers | 1.5pt white 40%, round caps, radial line across the slot track |
+| Hint pill | bottom-centre of screen: `Click open · Hover windows · esc close` key-cap chips |
+| Recent apps | opacity 0.62 |
+
+Default angular layout (16 units, 22.5° each, clockwise from 12 o'clock):
+pinned apps 0°…247.5° → divider (takes 1 unit, 270°) → recent apps 292.5°, 315° → divider (0 units, between) → Bin 337.5°.
+Implemented in `OdockuCore.RingLayout` — keep tests in sync with this.
+
+Slot states: Rest · Hover (enlarged ~1.3×, white 2pt focus ring, neighbours eased aside along the arc, others dimmed) ·
+Menu open (accent ring) · Drop target (gap marker) · Faded (recent / minimised).
+
+## Behaviour (from wireframe annotations)
+1. **Invoke**: custom shortcut (default ⌥Space) or middle-click. Ring opens **centred on the pointer** (setting: pointer / screen centre / fixed). Desktop dims behind it.
+2. **Outer ring** = Dock's app section: pinned apps from 12 o'clock clockwise with running dots; recent apps faded between two dividers (9→12 o'clock).
+3. **Inner ring** = Dock's right section: Launchpad, Downloads & Documents stacks, Minimised windows. **Bin** is the last slot of the main ring (like Trash ends the Dock).
+4. **Hub**: type-to-search across apps, Settings button, quick toggle to show/hide native Dock. Hovering a slot shows its full name in the hub.
+5. Odocku lives in the menu bar; native Dock hidden when the option is on.
+6. **Hover** a slot (≈250 ms, setting) → enlarge + preview panel fans outward from the slot with a short tail, one live thumbnail per window (Screen Recording). Click thumbnail = bring window forward; click icon = activate app. Panel flips to the side with room; 6+ windows → scrollable 2-row grid. Faded thumbnail = minimised / other Space. ← → choose, Return focus. "+ New Window" button.
+7. **Bin**: click opens Bin in Finder; hover/right-click → menu (item count + size, recent items, Open Bin ⌘O, Empty Bin… ⇧⌘⌫). Empty Bin closes the ring and shows a standard alert centred on the active screen. Drag files onto Bin = delete; drag a disk = eject. Icon shows full/empty.
+8. **Right-click / ⌃-click** any slot → Dock-parity menu: window list, Options ▸ (Keep in Odocku, Open at Login, Show in Finder, Assign To: All Desktops / This Desktop / None, Move to Recent section), Show All Windows, Hide ⌘H, Quit ⌘Q (⌥ → Force Quit).
+9. **Edit**: drag slot to reorder; drag off ring to remove; drop app from Finder to pin.
+10. **Dismiss**: Esc, click outside, trigger again, or after launching (setting "Close after opening an app").
+11. **Ring full**: second outer ring or pages via scroll wheel (setting). Bin + inner items stay on first ring.
+12. **Inner ring off**: everything on one ring in Dock order: pinned │ recent │ Launchpad, Downloads, Documents, Minimised → Bin last. Slots re-spaced evenly.
+13. **Safety**: quitting Odocku always restores the native Dock; if Odocku crashes the Dock comes back automatically (non-optional).
+
+## Flow (03 · Flows)
+⌥Space / middle-click → ring opens at cursor, desktop dims → user action:
+click app → launch/activate → close · hover app → thumbnails → click thumb → window forward → close ·
+hover/right-click Bin → menu → Empty? → erase, Bin icon empty → close · right-click app → Options/Hide/Quit ·
+Esc / click outside / trigger again → close.
+
+## Settings (sidebar window, macOS System Settings style)
+- **General** — Startup: Launch at login, Show in menu bar (off ⇒ open Settings by pressing shortcut twice). Appearance: Theme (System/Light/Dark segmented), Liquid Glass ring (off = solid, faster), Reduce motion (Use system setting / On / Off; fade instead of scale-and-spin). Updates & Data: auto-check updates (daily), Export…/Import… config (JSON), Reset… (destructive; restores Dock, keeps pinned items).
+- **Activation** — Keyboard: Shortcut (recorder; states Rest / Recording / Conflict e.g. "Used by Spotlight — choose another"), Shortcut behaviour (Toggle | Hold to peek: release launches hovered app). Mouse & trackpad: Middle mouse button, Other mouse button (None/4/5), Trackpad gesture (Off/…), Hot corner (None/corners). Placement: Open ring at (Pointer position / Screen centre / Fixed), Close after opening an app, Disable in these apps (list).
+- **Ring** — Layout: Ring size slider, Icon size slider, Magnification toggle + amount, When ring is full (Second ring | Pages). Contents: Show inner ring + item checkboxes (Launchpad, Downloads, Documents, Minimised windows, Applications folder), Show recent apps (N apps pop-up + toggle), Minimise windows into app icon, Stacks view as (Fan | Grid | List), Edit ring items…. Indicators: running dots, Animate opening apps (pulse), Notification badges.
+- **Window Previews** — Show thumbnails on hover, Hover delay slider, Thumbnail size slider, Show window titles; Which windows: include minimised, other Spaces, hidden apps; Actions: clicking an app with windows (Bring all forward / Cycle / App Exposé), Close windows from preview (× on hover), Screen Recording permission status.
+- **Native Dock** — Hide the macOS Dock, Fallback if Odocku stops (always on, locked), Import from macOS Dock…, Keep in sync with macOS Dock, Dock options applied system-wide (Minimise using Genie/Scale, Double-click title bar: Zoom/Minimise/Nothing, Suggested & recent apps), Restore native Dock now.
+- **About** — logo, version + build, Check for Updates, Send feedback, Show welcome guide again, Licence, Acknowledgements.
+
+## Menu bar extra
+Header (app icon, "Odocku", status "Native Dock hidden") · Open Ring ⌥Space · ✓ Hide macOS Dock · ✓ Middle-click opens ring · Edit Ring Items… · Settings… ⌘, · Quit Odocku ⌘Q.
+
+## Onboarding (first run, paged, 3 dots)
+"Your Dock, in a ring" — needs Accessibility (shortcut + middle-click, focus windows) and Screen Recording (thumbnails).
+Rows show Granted ✓ or a primary "Grant…" button. While any permission is pending, Grant… is the only primary action and Continue is muted; once both are granted Continue becomes primary. "Skip for now" always available.

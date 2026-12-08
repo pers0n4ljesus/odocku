@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "openpencil": {
+      "type": "http",
+      "url": "http://127.0.0.1:7600/mcp",
+      "headersHelper": "python3 tools/openpencil.py headers"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Generated
+Odocku.xcodeproj/
+build/
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+# macOS
+.DS_Store
+# Claude local
+.claude/settings.local.json
+CLAUDE.local.md
