@@ -4,4 +4,9 @@ import Foundation
 public enum SettingsKey {
     /// Bool, default true. Off: inner items join the outer ring before the Bin (`wire-01b-inner-ring-off.png`).
     public static let showInnerRing = "showInnerRing"
+
+    /// Bool, default true. Middle mouse button opens the ring at the pointer.
+    public static let middleClickTrigger = "middleClickTrigger"
+    /// [String] of bundle IDs, default empty. Mouse triggers pass through untouched while one of these is frontmost.
+    public static let disabledApps = "disabledApps"
 }

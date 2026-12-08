@@ -22,7 +22,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 
 ## M2 · Activation
 - [x] `Permissions` service + Accessibility prompt
-- [ ] Middle-click trigger via CGEventTap (consume event; skip "Disable in these apps")
+- [x] Middle-click trigger via CGEventTap (consume event; skip "Disable in these apps")
 - [ ] Shortcut recorder control + persistence + conflict detection (Spotlight ⌘Space)
 - [ ] Shortcut behaviour: Toggle vs Hold-to-peek
 - [ ] Placement: pointer / screen centre / fixed; multi-display correctness

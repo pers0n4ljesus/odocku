@@ -14,6 +14,9 @@ public final class LivePermissions: Permissions {
 
     private let log = Logger(subsystem: "app.odocku", category: "permissions")
     /// Observer tokens live for the app lifetime (this object is owned by the coordinator singleton).
+    /// Called after every refresh, even when nothing changed, so dependants can recover state that a
+    /// quick revoke-and-regrant would hide from value observation.
+    @ObservationIgnored public var onRefresh: (@MainActor () -> Void)?
     @ObservationIgnored private var tokens: [(center: NotificationCenter, token: NSObjectProtocol)] = []
 
     public init() {
@@ -69,6 +72,7 @@ public final class LivePermissions: Permissions {
             log.info("Screen Recording granted: \(sr)")
             screenRecordingGranted = sr
         }
+        onRefresh?()
     }
 
     private func observe(_ center: NotificationCenter, name: Notification.Name, _ handler: @escaping @MainActor () -> Void) {
