@@ -23,4 +23,25 @@ public struct LiveAppLauncher: AppLauncher {
             Task { @MainActor in NSSound.beep() }
         }
     }
+
+    public func open(_ target: InnerTarget) {
+        switch target {
+        case .app(let url):
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.activates = true
+            NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, error in
+                guard let error else { return }
+                Self.log.error("Failed to open \(url.path, privacy: .public): \(error.localizedDescription, privacy: .public)")
+                Task { @MainActor in NSSound.beep() }
+            }
+        case .folder(let url):
+            guard NSWorkspace.shared.open(url) else {
+                Self.log.error("Failed to open folder \(url.path, privacy: .public)")
+                NSSound.beep()
+                return
+            }
+        case .unavailable:
+            break
+        }
+    }
 }

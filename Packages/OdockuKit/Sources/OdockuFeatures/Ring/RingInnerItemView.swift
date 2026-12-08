@@ -9,6 +9,7 @@ struct RingInnerItemView: View {
     let diameter: CGFloat
     let isHovered: Bool
     let onHover: (Bool) -> Void
+    let onTap: () -> Void
 
     private typealias R = GlassTokens.Ring
 
@@ -22,7 +23,7 @@ struct RingInnerItemView: View {
             .scaleEffect(isHovered ? R.hoverScale : 1)
             .animation(.spring(duration: 0.25), value: isHovered)
             .onHover(perform: onHover)
-            .onTapGesture {}  // Inner item actions (open stack, Launchpad…) are a later task.
+            .onTapGesture(perform: onTap)
             .accessibilityLabel(item.displayName)
             .accessibilityAddTraits(.isButton)
     }

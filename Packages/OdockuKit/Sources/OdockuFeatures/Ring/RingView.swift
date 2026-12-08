@@ -8,7 +8,8 @@ import SwiftUI
 /// the glass platter behind it.
 struct RingView: View {
     @Bindable var model: RingViewModel
-    let onOpen: (AppItem) -> Void
+    /// Apps and inner items; the Bin handles its own taps (later task).
+    let onOpen: (RingItem) -> Void
     let onDismiss: () -> Void
 
     @Environment(\.openSettings) private var openSettings
@@ -68,7 +69,7 @@ struct RingView: View {
                     id: app.id, name: app.name, isRunning: app.isRunning, outward: outward,
                     // Rasterised at the popped size so magnified icons stay sharp.
                     icon: IconCache.shared.icon(for: app, pointSize: slotSize * R.popScale)
-                ) { onOpen(app) }
+                ) { onOpen(item) }
                 .opacity(section == .recent ? R.recentOpacity : 1)
             case .bin:
                 // Bin actions come in a later task; tapping does nothing yet.
@@ -86,9 +87,10 @@ struct RingView: View {
 
     private func innerItem(_ inner: InnerItem, diameter: CGFloat) -> some View {
         let id = inner.id
-        return RingInnerItemView(item: inner, diameter: diameter, isHovered: model.hoveredID == id) { hovering in
-            model.hoveredID = hovering ? id : (model.hoveredID == id ? nil : model.hoveredID)
-        }
+        return RingInnerItemView(
+            item: inner, diameter: diameter, isHovered: model.hoveredID == id,
+            onHover: { hovering in model.hoveredID = hovering ? id : (model.hoveredID == id ? nil : model.hoveredID) },
+            onTap: { onOpen(.inner(inner)) })
     }
 
     private func point(_ placement: RingPlacement, radius: Double) -> CGPoint {

@@ -13,7 +13,7 @@ struct RingOverlayView: View {
     let pointer: CGPoint
     /// Height of the screen the overlay covers, to keep the hint pill clear of a ring opened near the bottom.
     let screenHeight: CGFloat
-    let onOpen: (AppItem) -> Void
+    let onOpen: (RingItem) -> Void
     let onDismiss: () -> Void
 
     private typealias M = GlassTokens.Motion

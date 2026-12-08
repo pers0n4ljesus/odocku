@@ -65,7 +65,7 @@ public final class RingPanelController {
                 ringCenter: CGPoint(x: x, y: y),
                 pointer: CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y),
                 screenHeight: frame.height,
-                onOpen: { [weak self] app in self?.open(app) },
+                onOpen: { [weak self] item in self?.open(item) },
                 onDismiss: { [weak self] in self?.hide() }))
         panel.ignoresMouseEvents = false
         panel.alphaValue = reduceMotion ? 0 : 1
@@ -92,10 +92,20 @@ public final class RingPanelController {
         }
     }
 
-    /// The ring always closes once an app is opened.
-    private func open(_ app: AppItem) {
-        hide()
-        launcher.open(app)
+    /// The ring always closes once something is opened; items with nothing to open leave it up.
+    private func open(_ item: RingItem) {
+        switch item {
+        case .app(let app, _):
+            hide()
+            launcher.open(app)
+        case .inner(let inner):
+            let target = inner.target()
+            guard target != .unavailable else { return }
+            hide()
+            launcher.open(target)
+        case .bin:
+            break
+        }
     }
 
     private func finishHide(_ token: Int) {
