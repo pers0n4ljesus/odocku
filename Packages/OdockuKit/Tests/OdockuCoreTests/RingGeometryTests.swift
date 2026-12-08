@@ -47,14 +47,11 @@ import Testing
             let g = RingGeometry(units: 3, slotSize: 48, hasInnerRing: hasInner)
             let edges = g.glassEdges
             #expect(edges.first == 1)
-            #expect(edges.count == (hasInner ? 5 : 3))
-            #expect(edges == edges.sorted(by: >))  // strictly nested, outermost first
-            #expect(zip(edges, edges.dropFirst()).allSatisfy { $0 > $1 })
-            // Gaps between bands (inner edge of one → outer edge of the next) are the band gap.
-            let gap = RingGeometry.bandGap / g.platterRadius
-            for i in stride(from: 1, to: edges.count - 1, by: 2) {
-                #expect(abs(edges[i] - edges[i + 1] - gap) < 1e-9)
-            }
+            #expect(edges.count == 3)  // outer band + hub; the inner items' zone is clear
+            #expect(zip(edges, edges.dropFirst()).allSatisfy { $0 > $1 })  // strictly nested, outermost first
+            // The clear zone between band and hub holds the inner items with a band gap to spare.
+            let clearInner = hasInner ? g.innerBandOuterRadius : g.hubRadius
+            #expect(abs(g.outerBandInnerRadius - clearInner - RingGeometry.bandGap) < 1e-9)
         }
     }
 

@@ -41,7 +41,7 @@ Theme: System / Light / Dark (General › Appearance). Glass must read well in b
 | Separator | white @ 40% |
 
 ### Ring geometry (default "Ring size", points)
-Ring is content-fitted (user decision 2026-12-08): see `OdockuCore.RingGeometry`; icon size follows the Dock's `tilesize`; dividers 0.5 slot. The glass is a **ring, never a disc** (user decision 2026-12-08): concentric `.clear` Liquid Glass bands with see-through gaps — outer band (track), inner band (inner items, when on), hub disc — no tint, frosting, well fill or strokes on the glass. The table below is the old hi-fi reference, not the rule.
+Ring is content-fitted (user decision 2026-12-08): see `OdockuCore.RingGeometry`; icon size follows the Dock's `tilesize`; dividers 0.5 slot. The glass is a **ring, never a disc** (user decision 2026-12-08): `.clear` Liquid Glass outer band (track) + hub disc with see-through space between; inner items float on that clear space (no inner platter) — no tint, frosting, well fill or strokes on the glass. The table below is the old hi-fi reference, not the rule.
 
 | Part | Spec |
 |---|---|

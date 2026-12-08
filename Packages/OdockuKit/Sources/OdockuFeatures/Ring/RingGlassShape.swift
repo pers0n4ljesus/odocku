@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Concentric glass bands with see-through gaps (the ring is never a disc). `edges` are radii as fractions
+/// Concentric glass regions with see-through gaps (the ring is never a disc). `edges` are radii as fractions
 /// of the frame's radius, outermost first (`RingGeometry.glassEdges`); circles alternate winding so the
 /// gaps stay holes under either fill rule. Being relative, the bands scale with the frame when it animates.
 struct RingGlassShape: Shape {

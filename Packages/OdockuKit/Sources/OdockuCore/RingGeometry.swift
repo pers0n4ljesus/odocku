@@ -3,8 +3,8 @@ import Foundation
 /// Content-fitted ring geometry (user decision 2026-12-08). The track is as small as the items allow,
 /// like the Dock's length. All ratios are named constants here: this type is the geometry spec.
 ///
-/// The glass is concentric bands, never a disc (user decision 2026-12-08): an outer band carrying the
-/// track, an optional inner band carrying the inner items, and the hub disc, with see-through gaps between.
+/// The glass is a ring, never a disc (user decision 2026-12-08): an outer band carrying the track and the
+/// hub disc. Inner items sit on clear space between them, in a zone sized as if it were a band.
 /// Lengths are points; small constants are authored for a 48pt slot and scale with `slotSize`.
 public struct RingGeometry: Sendable, Equatable {
     // MARK: Spec (authored at `referenceSlot`)
@@ -63,14 +63,11 @@ public struct RingGeometry: Sendable, Equatable {
     public var dividerInnerRadius: Double { trackRadius - slotSize * Self.dividerReachInSlots }
     public var dividerOuterRadius: Double { trackRadius + slotSize * Self.dividerReachInSlots }
     public var center: (x: Double, y: Double) { (platterRadius, platterRadius) }
-    /// Edges of the glass bands, outermost first, as fractions of `platterRadius`: alternately an outer
-    /// edge and an inner edge, ending with the hub's edge (a disc). Drawn with alternating winding.
+    /// Edges of the glass, outermost first, as fractions of `platterRadius`: the outer band's outer and inner
+    /// edges, then the hub's edge (a disc). Drawn with alternating winding.
     public var glassEdges: [Double] {
         guard platterRadius > 0 else { return [] }
-        let radii =
-            [platterRadius, outerBandInnerRadius]
-            + (hasInnerRing ? [innerBandOuterRadius, innerBandInnerRadius] : []) + [hubRadius]
-        return radii.map { $0 / platterRadius }
+        return [platterRadius, outerBandInnerRadius, hubRadius].map { $0 / platterRadius }
     }
 
     /// Angle of one slot unit on the track (0 when empty).
