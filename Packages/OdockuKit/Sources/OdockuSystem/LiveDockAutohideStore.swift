@@ -51,9 +51,5 @@ public struct LiveDockAutohideStore: DockAutohideStore {
         [Key.autohide, Key.delay, Key.timeModifier].contains { CFPreferencesAppValueIsForced($0 as CFString, domain) }
     }
 
-    public func restartDock() {
-        for app in NSRunningApplication.runningApplications(withBundleIdentifier: Self.domainName) {
-            kill(app.processIdentifier, SIGTERM)
-        }
-    }
+    public func restartDock() { DockProcess.restart() }
 }
