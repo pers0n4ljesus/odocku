@@ -9,6 +9,22 @@ public enum GlassTokens {
         public static let well = SwiftUI.Color(red: 0x0B / 255, green: 0x08 / 255, blue: 0x20 / 255).opacity(0.16)
         public static let danger = SwiftUI.Color(red: 1, green: 0x3B / 255, blue: 0x30 / 255)
         public static let success = SwiftUI.Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
+        /// Desktop dim behind the open ring.
+        public static let scrim = SwiftUI.Color.black.opacity(0.18)
+    }
+
+    /// Ring open/close motion: a small swirl that grows out of the pointer. Reduce Motion keeps only the fade.
+    public enum Motion {
+        /// The ring grows from this scale, anchored at the pointer. The glass platter is never faded or
+        /// transformed (it pops when the animation settles); it animates its real size instead.
+        public static let openScale: CGFloat = 0.05
+        /// …with a slight clockwise turn (degrees) into place.
+        public static let openSpin: Double = -12
+        public static let openDuration: Double = 0.24
+        public static let openBounce: Double = 0
+        public static let closeDuration: Double = 0.14
+        /// Reduce Motion: whole-window fade.
+        public static let fadeDuration: Double = 0.15
     }
 
     /// Ring styling constants. Sizes come from `OdockuCore.RingGeometry` (content-fitted).

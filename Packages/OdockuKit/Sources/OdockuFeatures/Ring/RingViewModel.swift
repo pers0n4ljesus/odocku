@@ -11,6 +11,8 @@ final class RingViewModel {
     private(set) var innerPlacements: [RingPlacement] = []
     private(set) var geometry = RingGeometry(units: 0, slotSize: RingGeometry.defaultSlot, hasInnerRing: false)
     var hoveredID: String?
+    /// Drives the open/close animation; false while the overlay animates in or out.
+    var isPresented = false
 
     private let dockPrefs: any DockPrefsReading
 

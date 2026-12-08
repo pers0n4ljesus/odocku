@@ -23,10 +23,14 @@ public final class RingPanelController {
     private var panel: RingPanel?
     private let model = RingViewModel()
     private let log = Logger(subsystem: "app.odocku", category: "ring")
+    /// Logical state: false as soon as closing starts, while the panel is still fading out.
+    private var isOpen = false
+    /// Bumped on every show/hide so a stale close completion never orders out a reopened ring.
+    private var generation = 0
 
     public init() {}
 
-    public var isVisible: Bool { panel?.isVisible ?? false }
+    public var isVisible: Bool { isOpen }
 
     public func toggle() { isVisible ? hide() : show() }
 
@@ -35,6 +39,11 @@ public final class RingPanelController {
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
         model.reload()
         model.hoveredID = nil
+        let reduceMotion = RingMotion.reduceMotion
+        // Normal: RingOverlayView animates it in on appear. Reduce Motion: start presented, fade the window.
+        model.isPresented = reduceMotion
+        isOpen = true
+        generation &+= 1
 
         let panel = self.panel ?? makePanel()
         self.panel = panel
@@ -50,20 +59,51 @@ public final class RingPanelController {
             rootView: RingOverlayView(
                 model: model,
                 ringCenter: CGPoint(x: x, y: y),
+                pointer: CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y),
                 onOpen: { [weak self] app in
                     AppMonitor.open(app)
                     self?.hide()
                 },
                 onDismiss: { [weak self] in self?.hide() }))
+        panel.ignoresMouseEvents = false
+        panel.alphaValue = reduceMotion ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
+        if reduceMotion { fade(panel, to: 1) {} }
         log.info("Ring shown with \(self.model.appCount) apps")
     }
 
     public func hide() {
-        guard let panel, panel.isVisible else { return }
+        guard isOpen, let panel else { return }
+        isOpen = false
+        generation &+= 1
+        let token = generation
+        panel.ignoresMouseEvents = true  // clicks during the close animation go to what's underneath
+        model.hoveredID = nil
+        if RingMotion.reduceMotion {
+            fade(panel, to: 0) { [weak self] in self?.finishHide(token) }
+        } else {
+            withAnimation(RingMotion.close) { model.isPresented = false } completion: { [weak self] in
+                self?.finishHide(token)
+            }
+        }
+    }
+
+    private func finishHide(_ token: Int) {
+        guard generation == token, let panel else { return }  // reopened meanwhile
         panel.orderOut(nil)
-        log.info("Ring hidden")
         panel.contentView = nil  // release the SwiftUI tree + icons while closed
+        panel.alphaValue = 1
+        log.info("Ring hidden")
+    }
+
+    /// Window-level fade (Reduce Motion). Unlike a SwiftUI opacity, it keeps the glass sampling the desktop.
+    private func fade(_ panel: NSPanel, to alpha: CGFloat, then done: @escaping @MainActor @Sendable () -> Void) {
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = GlassTokens.Motion.fadeDuration
+            panel.animator().alphaValue = alpha
+        } completionHandler: {
+            MainActor.assumeIsolated { done() }
+        }
     }
 
     private func makePanel() -> RingPanel {

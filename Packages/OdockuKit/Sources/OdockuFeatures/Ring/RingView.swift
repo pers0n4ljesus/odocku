@@ -4,7 +4,8 @@ import OdockuDesign
 import OdockuSystem
 import SwiftUI
 
-/// The ring itself (platter, well, dividers, slots, inner items, hub). Positioned by `RingOverlayView`.
+/// The ring's content (well, dividers, slots, inner items, hub). `RingOverlayView` positions it and draws
+/// the glass platter behind it.
 struct RingView: View {
     @Bindable var model: RingViewModel
     let onOpen: (AppItem) -> Void
@@ -16,7 +17,7 @@ struct RingView: View {
     private var slotSize: CGFloat { g.slotSize }
 
     var body: some View {
-        // One native glass platter; everything else is its crisp content (no glass inside glass).
+        // Crisp content on the one glass platter (no glass inside glass).
         ZStack {
             Circle()
                 .fill(GlassTokens.Color.well)
@@ -46,8 +47,7 @@ struct RingView: View {
             }
         }
         .frame(width: g.platterDiameter, height: g.platterDiameter)
-        // `.clear` = the see-through Liquid Glass variant (less frosting than `.regular`), like the native Dock.
-        .glassEffect(.clear, in: .circle)
+        .contentShape(.circle)  // clicks on the platter between slots don't fall through to the scrim
     }
 
     @ViewBuilder
@@ -110,24 +110,5 @@ struct RingView: View {
             .onTapGesture(perform: action)
             .accessibilityLabel(name)
             .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// Full-screen overlay: dim scrim + ring centred at `ringCenter`. Clicking the scrim closes.
-struct RingOverlayView: View {
-    let model: RingViewModel
-    let ringCenter: CGPoint
-    let onOpen: (AppItem) -> Void
-    let onDismiss: () -> Void
-
-    var body: some View {
-        ZStack {
-            Color.black.opacity(0.18)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: onDismiss)
-            RingView(model: model, onOpen: onOpen, onDismiss: onDismiss)
-                .position(ringCenter)
-        }
-        .ignoresSafeArea()
     }
 }
