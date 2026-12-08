@@ -1,7 +1,7 @@
 import AppKit
 import OdockuCore
 
-/// Running-application snapshot. Event-driven observation (launch/terminate) lands in M1.
+/// Running-application snapshot. Opening apps lives in `AppLauncher`.
 @MainActor
 public enum AppMonitor {
     /// Regular (Dock-visible) running apps, Finder first, then launch order.
@@ -15,14 +15,5 @@ public enum AppMonitor {
                 isRunning: true)
         }
         return items.sorted { lhs, _ in lhs.id == "com.apple.finder" }
-    }
-
-    /// Activates the app if running, otherwise launches it.
-    public static func open(_ item: AppItem) {
-        if let running = NSRunningApplication.runningApplications(withBundleIdentifier: item.id).first {
-            running.activate()
-        } else if let url = item.url {
-            NSWorkspace.shared.openApplication(at: url, configuration: .init())
-        }
     }
 }
