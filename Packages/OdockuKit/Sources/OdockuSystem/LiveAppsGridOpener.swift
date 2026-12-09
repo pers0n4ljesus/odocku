@@ -6,7 +6,7 @@ import OdockuCore
 @MainActor
 public struct LiveAppsGridOpener: AppsGridOpening {
     /// Spotlight needs a moment to come up before it takes ⌘1. A one-shot delay, not a timer.
-    static let appsViewDelay: TimeInterval = 0.2
+    static let appsViewDelay: TimeInterval = 0.12
     private let shortcuts: any SystemShortcutsReader
 
     public init(shortcuts: any SystemShortcutsReader = LiveSystemShortcutsReader()) {
