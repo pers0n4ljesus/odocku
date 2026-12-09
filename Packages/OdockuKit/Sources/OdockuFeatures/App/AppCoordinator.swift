@@ -10,9 +10,9 @@ import OdockuSystem
 public final class AppCoordinator {
     public static let shared = AppCoordinator()
 
-    public let ring = RingPanelController()
+    public let ring: RingPanelController
     public let permissions = LivePermissions()
-    let thumbnails: ThumbnailService = LiveThumbnailService()
+    let thumbnails: ThumbnailService
     private let dock = DockHidingCoordinator()
     /// Mirrors `dock.isHidden` so the menu bar checkmark updates (DockController isn't observable).
     public private(set) var dockHidden = false
@@ -38,7 +38,9 @@ public final class AppCoordinator {
         isRingVisible: { [weak self] in self?.ring.isVisible ?? true })
 
     private init() {
-        let thumbnails = thumbnails
+        let thumbnails = LiveThumbnailService()
+        self.thumbnails = thumbnails
+        ring = RingPanelController(thumbnails: thumbnails)
         // Calls carry the session number, so this unordered Task can't wipe a newer session.
         ring.onHidden = { ended in Task { await thumbnails.endSession(ended) } }
     }

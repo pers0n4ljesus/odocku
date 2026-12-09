@@ -11,7 +11,12 @@ final class RingViewModel {
     private(set) var placements: [RingPlacement] = []
     private(set) var innerPlacements: [RingPlacement] = []
     private(set) var geometry = RingGeometry(units: 0, slotSize: RingGeometry.defaultSlot, hasInnerRing: false)
-    var hoveredID: String?
+    var hoveredID: String? {
+        didSet { if oldValue != hoveredID { onHoveredChange?(hoveredID) } }
+    }
+    /// Window count of the hovered app once its previews have loaded (shown in the hub).
+    var previewCount: (id: String, count: Int)?
+    @ObservationIgnored var onHoveredChange: ((String?) -> Void)?
     /// True while a held mouse button drives hover (hold-to-peek); SwiftUI hover then stands aside so the two
     /// never fight over `hoveredID`.
     var pointerDrivesHover = false
@@ -68,6 +73,7 @@ final class RingViewModel {
     /// "Running" for running apps; nothing for everything else (counts for stacks/windows come later).
     var hubSubtitle: String? {
         guard let id = hoveredID, case .app(let app, _)? = model.item(id: id), app.isRunning else { return nil }
+        if let preview = previewCount, preview.id == id { return preview.count == 1 ? "1 window" : "\(preview.count) windows" }
         return "Running"
     }
 

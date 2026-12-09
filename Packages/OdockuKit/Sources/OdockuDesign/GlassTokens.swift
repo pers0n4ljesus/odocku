@@ -79,4 +79,35 @@ public enum GlassTokens {
         public static let borderWidth: CGFloat = 1.5
         public static let restFill = SwiftUI.Color.primary.opacity(0.08)
     }
+
+    /// Window preview panel (`02-hover-window-previews.png`).
+    public enum Preview {
+        public static let thumbnailWidth: CGFloat = 200
+        public static let thumbnailHeight: CGFloat = 125
+        public static let thumbnailCorner: CGFloat = 10
+        public static let tileSpacing: CGFloat = 12
+        public static let titleSpacing: CGFloat = 6
+        public static let titleHeight: CGFloat = 16
+        public static let panelPadding: CGFloat = 18
+        public static let panelCorner: CGFloat = 22
+        public static let headerHeight: CGFloat = 22
+        public static let headerSpacing: CGFloat = 12
+        public static let footerHeight: CGFloat = 14
+        public static let footerSpacing: CGFloat = 10
+        public static let headerSubtitleSpacing: CGFloat = 8
+        /// Clear space between the ring (or popped icon) and the tail's tip.
+        public static let gapFromRing: CGFloat = 14
+        public static let tailWidth: CGFloat = 16
+        public static let tailLength: CGFloat = 8
+        public static let screenMargin: CGFloat = 12
+        public static let fadedOpacity: Double = 0.45
+        public static let hoverStrokeWidth: CGFloat = 2
+        public static let iconSize: CGFloat = 48
+        public static let defaultHoverDelay: Double = 0.25
+        /// Time the pointer may spend between slot and panel before the panel closes.
+        public static let gracePeriod: Double = 0.3
+        /// Panel growth out of the tail tip; the glass animates its real frame (never scaled or faded).
+        public static let openScale: CGFloat = 0.2
+        public static let openDuration: Double = 0.18
+    }
 }

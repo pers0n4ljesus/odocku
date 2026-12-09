@@ -8,6 +8,7 @@ import SwiftUI
 /// With Reduce Motion the controller fades the window instead and this view stays still.
 struct RingOverlayView: View {
     let model: RingViewModel
+    let preview: PreviewController
     let ringCenter: CGPoint
     /// Where the pointer was; differs from `ringCenter` when the ring is clamped near a screen edge.
     let pointer: CGPoint
@@ -45,6 +46,9 @@ struct RingOverlayView: View {
                 .rotationEffect(.degrees(shown ? 0 : M.openSpin))
                 .scaleEffect(scale, anchor: growAnchor)
                 .position(ringCenter)
+            if let target = preview.target {
+                PreviewPanelView(controller: preview, target: target).id(target.app.id)
+            }
         }
         .ignoresSafeArea()
         .onAppear {

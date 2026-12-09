@@ -35,9 +35,22 @@ public final class RingPanelController {
     private var ringCenter: NSPoint = .zero
 
     private let launcher: any AppLauncher
+    private let windowService: any WindowService
+    private let preview: PreviewController
 
-    public init(launcher: any AppLauncher = LiveAppLauncher()) {
+    public init(
+        launcher: any AppLauncher = LiveAppLauncher(), windowService: any WindowService = LiveWindowService(),
+        thumbnails: any ThumbnailService = LiveThumbnailService()
+    ) {
         self.launcher = launcher
+        self.windowService = windowService
+        preview = PreviewController(model: model, windowService: windowService, thumbnailService: thumbnails)
+        preview.session = { [weak self] in self?.thumbnailSession ?? 0 }
+        preview.onActivate = { [weak self] window in
+            _ = self?.windowService.focus(window)
+            self?.hide()
+        }
+        model.onHoveredChange = { [weak preview] id in preview?.hoverChanged(id) }
         // Event-driven: a display change while open would leave the ring on a stale frame.
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
@@ -78,9 +91,12 @@ public final class RingPanelController {
         let x = center.x - frame.minX
         let y = frame.maxY - center.y
 
+        preview.configure(
+            ringCenter: CGPoint(x: x, y: y), screenSize: frame.size, scale: screen.backingScaleFactor)
         panel.contentView = NSHostingView(
             rootView: RingOverlayView(
                 model: model,
+                preview: preview,
                 ringCenter: CGPoint(x: x, y: y),
                 pointer: CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y),
                 screenHeight: frame.height,
@@ -100,6 +116,7 @@ public final class RingPanelController {
         let token = generation
         panel.ignoresMouseEvents = true  // clicks during the close animation go to what's underneath
         model.hoveredID = nil
+        preview.reset()
         if RingMotion.reduceMotion {
             fade(panel, to: 0) { [weak self] in self?.finishHide(token) }
         } else {

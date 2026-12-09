@@ -33,4 +33,10 @@ public enum SettingsKey {
 
     /// JSON `[PinnedApp]`, absent until the user imports. Odocku's own pinned apps when sync is off. Use `PinnedAppsStore`.
     public static let ownPinnedApps = "ownPinnedApps"
+
+    /// Bool, default true. Hovering a running app shows its window previews.
+    public static let showWindowPreviews = "showWindowPreviews"
+
+    /// Double seconds, default 0.25. Hover time on an app before its previews appear.
+    public static let previewHoverDelay = "previewHoverDelay"
 }
