@@ -36,12 +36,15 @@ public final class RingPanelController {
     var binMenu: BinContextMenu?
     let trash: any TrashService
     let pinsWriter: any DockPinsWriting
+    let appsGrid: any AppsGridOpening
 
     public init(
         launcher: any AppLauncher = LiveAppLauncher(), windowService: any WindowService = LiveWindowService(),
         thumbnails: any ThumbnailService = LiveThumbnailService(), appActions: any AppActions = LiveAppActions(),
-        trash: any TrashService = LiveTrashService(), pinsWriter: any DockPinsWriting = LiveDockPinsWriter()
+        trash: any TrashService = LiveTrashService(), pinsWriter: any DockPinsWriting = LiveDockPinsWriter(),
+        appsGrid: any AppsGridOpening = LiveAppsGridOpener()
     ) {
+        self.appsGrid = appsGrid
         self.pinsWriter = pinsWriter
         self.trash = trash
         self.appActions = appActions
@@ -182,7 +185,13 @@ public final class RingPanelController {
             guard target != .unavailable else { return }
             if allowsStack, case .folder(let url) = target { return toggleStack(for: inner, folder: url) }
             hide()
-            if target == .settings { model.openSettings?() } else { afterHide = { [launcher] in launcher.open(target) } }
+            guard target != .settings else {
+                model.openSettings?()
+                return
+            }
+            // Launchpad: Spotlight's app grid (the Apps app's toggle shows nothing on macOS 27); the app if that fails.
+            let grid = inner == .launchpad ? appsGrid : nil
+            afterHide = { [launcher] in if grid?.open() != true { launcher.open(target) } }
         case .bin:
             openBin()
         }
