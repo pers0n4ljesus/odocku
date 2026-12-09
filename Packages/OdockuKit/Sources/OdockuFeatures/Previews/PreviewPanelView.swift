@@ -2,7 +2,8 @@ import OdockuCore
 import OdockuDesign
 import SwiftUI
 
-/// Bare window thumbnails beside the ring, with one dot per window underneath (the hovered one lit).
+/// Bare window thumbnails beside the ring, with one dot per window underneath (the hovered one lit) when
+/// there are two or more.
 /// No platter, header or titles (user decision 2026-12-09): the previews explain themselves.
 /// Positioned in overlay coordinates from `target.placement`; grows out of the edge facing the ring.
 struct PreviewPanelView: View {
@@ -17,7 +18,7 @@ struct PreviewPanelView: View {
         let p = target.placement
         VStack(spacing: P.dotsTopSpacing) {
             tiles
-            dots
+            if PreviewMetrics.showsDots(windowCount: target.windows.count) { dots }
         }
         .frame(width: p.width, height: p.height)
         .contentShape(Rectangle())  // gaps between thumbnails keep the previews open and don't dismiss the ring
