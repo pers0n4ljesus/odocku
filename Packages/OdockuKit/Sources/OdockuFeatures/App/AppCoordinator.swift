@@ -12,6 +12,7 @@ public final class AppCoordinator {
 
     public let ring = RingPanelController()
     public let permissions = LivePermissions()
+    let thumbnails: ThumbnailService = LiveThumbnailService()
     private let dock = DockHidingCoordinator()
     /// Mirrors `dock.isHidden` so the menu bar checkmark updates (DockController isn't observable).
     public private(set) var dockHidden = false
@@ -36,7 +37,11 @@ public final class AppCoordinator {
         open: { [weak self] in self?.ring.show() },
         isRingVisible: { [weak self] in self?.ring.isVisible ?? true })
 
-    private init() {}
+    private init() {
+        let thumbnails = thumbnails
+        // Calls carry the session number, so this unordered Task can't wipe a newer session.
+        ring.onHidden = { ended in Task { await thumbnails.endSession(ended) } }
+    }
 
     public func start() {
         Theme.system.apply()

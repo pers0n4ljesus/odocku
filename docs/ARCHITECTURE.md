@@ -42,7 +42,7 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
 | `AppMonitor` | `NSWorkspace` notifications (launch/terminate/activate/hide) | none |
 | `DockPrefs` | read `com.apple.dock` (persistent-apps, recent-apps); hide via autohide + `autohide-delay 1000` + `killall Dock`, restore originals (absent keys deleted) | none |
 | `WindowService` | `CGWindowListCopyWindowInfo` + AX (`AXUIElement`) for focus/minimise/close | Accessibility |
-| `ThumbnailService` | ScreenCaptureKit `SCScreenshotManager` single-frame captures, sized to thumbnail | Screen Recording |
+| `ThumbnailService` | ScreenCaptureKit `SCScreenshotManager` single-frame captures, sized to thumbnail; minimised windows return nil (icon fallback); LRU cache with a 24 MB byte budget (`ByteBudgetLRU`) and one shared `SCShareableContent` fetch per ring session, dropped on hide; calls carry the ring session number so late or reordered calls never touch a newer session | Screen Recording |
 | `IconCache` | `NSWorkspace.icon(forFile:)` rasterised at slot size, `NSCache` | none |
 | `BinService` | `~/.Trash` contents/size, empty via Finder AppleEvent | Automation (Finder) |
 | `Permissions` | `AXIsProcessTrustedWithOptions`, `CGRequestScreenCaptureAccess`; refreshed on `com.apple.accessibility.api` distributed notification + app activation | — |
@@ -70,6 +70,7 @@ Single `@Observable SettingsStore` (OdockuDesign/Features) backed by `UserDefaul
   - Titles come from AX; Screen Recording is only needed for the CG `kCGWindowName` fallback.
   - CG `.optionAll` also lists closed-but-retained window buffers as off-screen (62 of 75 off-screen layer-0 windows on a test Mac). Private `SLSCopySpacesForWindows` (dlsym, CGS name fallback) keeps only off-screen windows that belong to a Space. Without it, the fallback "has a CG title" needs Screen Recording.
   - Focus raises via AX and sets the app `AXFrontmost` (no reopen event); `NSWorkspace.openApplication` only when AX doesn't list the window. `minimizedWindows()` only queries AX for apps that have an off-screen normal window.
+- **Thumbnails** (`ThumbnailService`): other-Space windows should usually still capture from the WindowServer backing store (unverified); minimised windows can't be captured, so they get nil and the UI shows the app icon.
 - **Notification badges**: no public API (Dock reads LaunchServices status labels). Spike before committing.
 - **Hiding the Dock** (spike, macOS 27.2.1): no public API.
   - Keys (`com.apple.dock`): `autohide` (bool), `autohide-delay` (float, seconds), `autohide-time-modifier` (float). Hide = `autohide true` + `autohide-delay 1000` (+ `autohide-time-modifier 0` so a reveal isn't animated). No report of the delay being clamped on 15/26/27.

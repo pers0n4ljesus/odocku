@@ -21,6 +21,10 @@ final class RingPanel: NSPanel {
 @MainActor
 public final class RingPanelController {
     private var panel: RingPanel?
+    /// Thumbnail session of the current (or next) opening; bumped each time the ring finishes hiding.
+    public private(set) var thumbnailSession = 0
+    /// Called once the ring has finished hiding, with the session that just ended.
+    var onHidden: (@MainActor (_ endedSession: Int) -> Void)?
     private let model = RingViewModel()
     private let log = Logger(subsystem: "app.odocku", category: "ring")
     /// Logical state: false as soon as closing starts, while the panel is still fading out.
@@ -150,6 +154,9 @@ public final class RingPanelController {
         panel.contentView = nil  // release the SwiftUI tree + icons while closed
         panel.alphaValue = 1
         log.info("Ring hidden")
+        let ended = thumbnailSession
+        thumbnailSession += 1
+        onHidden?(ended)
     }
 
     /// Window-level fade (Reduce Motion). Unlike a SwiftUI opacity, it keeps the glass sampling the desktop.
