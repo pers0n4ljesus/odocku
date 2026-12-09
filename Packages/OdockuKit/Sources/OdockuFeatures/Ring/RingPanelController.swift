@@ -10,8 +10,13 @@ final class RingPanel: NSPanel {
     var onCancel: (() -> Void)?
     /// Sees every key press first; return true to consume it (preview navigation).
     var onKeyDown: ((NSEvent) -> Bool)?
+    /// Sees secondary clicks (right-click, ⌃-click) first; return true to consume them (app context menu).
+    var onSecondaryClick: ((NSEvent) -> Bool)?
 
     override func sendEvent(_ event: NSEvent) {
+        let isSecondary = event.type == .rightMouseDown
+            || (event.type == .leftMouseDown && event.modifierFlags.contains(.control))
+        if isSecondary, onSecondaryClick?(event) == true { return }
         if event.type == .keyDown, onKeyDown?(event) == true { return }
         super.sendEvent(event)
     }
@@ -44,11 +49,15 @@ public final class RingPanelController {
     private let launcher: any AppLauncher
     private let windowService: any WindowService
     private let preview: PreviewController
+    private let appActions: any AppActions
+    /// Retained while its menu is up (NSMenu items only hold it weakly).
+    private var contextMenu: AppContextMenu?
 
     public init(
         launcher: any AppLauncher = LiveAppLauncher(), windowService: any WindowService = LiveWindowService(),
-        thumbnails: any ThumbnailService = LiveThumbnailService()
+        thumbnails: any ThumbnailService = LiveThumbnailService(), appActions: any AppActions = LiveAppActions()
     ) {
+        self.appActions = appActions
         self.launcher = launcher
         self.windowService = windowService
         preview = PreviewController(model: model, windowService: windowService, thumbnailService: thumbnails)
@@ -156,6 +165,51 @@ public final class RingPanelController {
     /// The held button is up: ordinary hover takes over again (the ring may stay open after a quick tap).
     public func endPointerHover() { model.pointerDrivesHover = false }
 
+    /// Right-/⌃-click on an app slot pops its menu and consumes the click; anything else passes through.
+    private func handleSecondaryClick(_ event: NSEvent) -> Bool {
+        guard isOpen, let panel, let content = panel.contentView else { return false }
+        let g = model.geometry
+        let screenPoint = panel.convertPoint(toScreen: event.locationInWindow)
+        let local = (x: g.center.x + screenPoint.x - ringCenter.x, y: g.center.y - (screenPoint.y - ringCenter.y))
+        guard let id = RingHitTest.itemID(at: local, geometry: g, outer: model.placements, inner: model.innerPlacements),
+            case .app(let app, _)? = model.model.item(id: id)
+        else { return false }
+        showContextMenu(for: app, at: content.convert(event.locationInWindow, from: nil), in: content)
+        return true
+    }
+
+    private func showContextMenu(for app: AppItem, at point: NSPoint, in view: NSView) {
+        // Read the windows from the warmup cache before `reset()` drops it.
+        let windows = app.isRunning ? AppMonitor.pid(for: app).map { preview.windows(forPID: $0) } ?? [] : []
+        model.hoveredID = app.id
+        preview.reset()
+        let canEdit = !RingItemSource.syncEnabled()
+        let entries = AppMenuModel.entries(
+            for: app, isPinned: PinnedApps.isPinned(app, in: model.model.pinned), canEditPins: canEdit,
+            isFrontmost: appActions.isFrontmost(app), windows: windows)
+        let handler = AppContextMenu { [weak self] action in self?.perform(action, on: app) }
+        contextMenu = handler
+        handler.menu(for: entries, appName: app.name).popUp(positioning: nil, at: point, in: view)
+        contextMenu = nil
+    }
+
+    private func perform(_ action: AppContextMenu.Action, on app: AppItem) {
+        switch action {
+        case .keepInOdocku:
+            let current = PinnedAppsStore.load() ?? model.model.pinned
+            PinnedAppsStore.save(PinnedApps.toggling(app, in: current))
+            model.reload()
+            return
+        case .focus(let window): _ = windowService.focus(window)
+        case .showInFinder: appActions.showInFinder(app)
+        case .open: launcher.open(app)
+        case .hide: appActions.hide(app)
+        case .quit: appActions.quit(app)
+        case .forceQuit: appActions.forceQuit(app)
+        }
+        hide()
+    }
+
     /// The ring always closes once something is opened; items with nothing to open leave it up.
     private func open(_ item: RingItem) {
         switch item {
@@ -218,6 +272,7 @@ public final class RingPanelController {
         panel.hidesOnDeactivate = false
         panel.onCancel = { [weak self] in self?.hide() }
         panel.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
+        panel.onSecondaryClick = { [weak self] event in self?.handleSecondaryClick(event) ?? false }
         return panel
     }
 }

@@ -43,9 +43,9 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] ~~Hub type-to-search~~ — dropped: Spotlight covers it, keep Odocku minimal (user decision 2026-12-09)
 
 ## M5 · Menus, Bin, editing
-- [ ] [ui] App context menu with Options submenu, ⌥ Force Quit (`04-app-context-menu.png`)
+- [x] App context menu (windows, Keep in Odocku, Show in Finder, Hide, Quit/⌥ Force Quit) — Options submenu trimmed (user decision 2026-12-09)
 - [ ] [ui] Bin slot: full/empty icon, menu, Empty Bin alert, drag-to-delete, eject disks (`03-bin-menu-empty.png`)
-- [ ] Drag to reorder / drag off to remove / drop from Finder to pin (sync on: write back to `persistent-apps` + Dock restart)
+- [ ] Drag to reorder / drag off to remove / drop from Finder to pin (sync on: write back to `persistent-apps` + Dock restart); must also make the context menu's Keep in Odocku work with sync on
 - [ ] Stacks (Downloads/Documents) as Fan / Grid / List
 - [ ] Ring full → second ring or pages
 - [ ] [spike] Notification badges feasibility

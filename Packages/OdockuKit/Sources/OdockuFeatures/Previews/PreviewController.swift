@@ -65,6 +65,9 @@ final class PreviewController {
         warmup.start(apps: running, session: session(), scale: Double(scale))
     }
 
+    /// The app's windows from this opening's warmup cache (listed on demand if missing).
+    func windows(forPID pid: Int32) -> [WindowInfo] { warmup.windows(pid: pid) }
+
     /// Ring hid: cancel everything and drop the panel.
     func reset() {
         delayTask?.cancel()
