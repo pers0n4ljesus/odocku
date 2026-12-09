@@ -73,13 +73,21 @@ public enum GlassTokens {
         public static let sampleInterval: Double = 1
         /// Delay before the second CPU tick sample, so the first percentage shows quickly.
         public static let firstCPUSampleDelay: Double = 0.3
-        /// Plain-text stats: font size (scaled down to fit), label/value gap, row spacing, label column width.
-        public static let textFontSize: CGFloat = 12
-        public static let textMinScale: CGFloat = 0.6
+        /// Plain-text stats: font size as a fraction of the hub diameter, clamped to a readable range.
+        public static let textFontRatio: CGFloat = 0.17
+        public static let textFontMin: CGFloat = 13
+        public static let textFontMax: CGFloat = 20
+        /// Last-resort shrink for "100%" in the smallest hub; kept high so text stays legible.
+        public static let textMinScale: CGFloat = 0.85
         public static let textRowSpacing: CGFloat = 1
-        public static let textColumnGap: CGFloat = 6
-        /// Extra horizontal inset of the text block inside the gauge inset.
-        public static let textInset: CGFloat = 14
+        public static let textColumnGap: CGFloat = 4
+        /// Text block width as a fraction of the hub diameter (the middle row's chord has the most room).
+        public static let textWidthRatio: CGFloat = 0.74
+        /// Labels are dimmer than values but brighter than `.secondary`, which washes out on clear glass.
+        public static let textLabelOpacity: Double = 0.75
+        /// Soft shadow that keeps text readable over busy wallpaper behind the clear glass.
+        public static let textShadowOpacity: Double = 0.35
+        public static let textShadowRadius: CGFloat = 1.5
         /// Level changes ease over this long.
         public static let levelDuration: Double = 0.8
         /// Fade when a slot is hovered / un-hovered.
