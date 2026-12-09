@@ -58,7 +58,7 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
 - Profile with Instruments (Allocations, Time Profiler) at each milestone; record numbers in the PR.
 
 ## Concurrency rules
-- UI + AppKit services are `@MainActor`. Heavy work (captures, trash sizing, search indexing) in `actor`s or `Task.detached` with `Sendable` results.
+- UI + AppKit services are `@MainActor`. Heavy work (captures, trash sizing) in `actor`s or `Task.detached` with `Sendable` results.
 - C callbacks (Carbon, CGEventTap) hop to the main actor via a single trampoline; never capture non-Sendable state.
 
 ## Settings

@@ -40,7 +40,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] `ThumbnailService`: ScreenCaptureKit single-frame captures, cached while ring open
 - [x] [ui] Preview panel fan-out with tail, side flipping, 2-row grid for 6+ (`02-hover-window-previews.png`)
 - [x] Keyboard nav in previews (← → Return) — "+ New Window" dropped (user decision 2026-12-09)
-- [ ] Hub type-to-search (apps + settings)
+- [x] ~~Hub type-to-search~~ — dropped: Spotlight covers it, keep Odocku minimal (user decision 2026-12-09)
 
 ## M5 · Menus, Bin, editing
 - [ ] [ui] App context menu with Options submenu, ⌥ Force Quit (`04-app-context-menu.png`)

@@ -49,7 +49,6 @@ public enum GlassTokens {
         public static let innerGlyphRatio: CGFloat = 0.42
 
         public static let hubSpacing: CGFloat = 2
-        public static let hubSearchGlyphSize: CGFloat = 15
         public static let hubButtonSize: CGFloat = 20
         public static let hubButtonGlyphSize: CGFloat = 10
         public static let hubButtonSpacing: CGFloat = 6

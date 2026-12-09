@@ -2,7 +2,8 @@ import OdockuCore
 import OdockuDesign
 import SwiftUI
 
-/// Centre hub: search prompt + quick buttons when idle, hovered item name + subtitle otherwise.
+/// Centre hub: quick buttons when idle, hovered item name + subtitle otherwise. No search: Spotlight
+/// already does that (user decision 2026-12-09).
 /// Its glass disc is part of `RingGlassShape`; this view only draws the content on top.
 struct RingHubView: View {
     let title: String?
@@ -22,11 +23,6 @@ struct RingHubView: View {
                     Text(subtitle).font(.caption2).foregroundStyle(.secondary)
                 }
             } else {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: R.hubSearchGlyphSize * scale))
-                    .foregroundStyle(.primary)
-                Text("Type to search").font(.caption2).foregroundStyle(.secondary)
-                    .lineLimit(1).minimumScaleFactor(0.8)  // the compact hub is ~84pt wide
                 HStack(spacing: R.hubButtonSpacing * scale) {
                     hubButton("gearshape", label: "Settings", action: onSettings)
                     hubButton("eye.slash", label: "Hide Dock") {}  // Native Dock hiding lands in M3.

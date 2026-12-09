@@ -5,7 +5,7 @@ import OdockuSystem
 import SwiftUI
 import os
 
-/// Borderless panel that can take key focus (for Esc / type-to-search) without activating Odocku.
+/// Borderless panel that can take key focus (for Esc and preview navigation) without activating Odocku.
 final class RingPanel: NSPanel {
     var onCancel: (() -> Void)?
     /// Sees every key press first; return true to consume it (preview navigation).
