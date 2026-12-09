@@ -20,7 +20,7 @@ struct PreviewPanelView: View {
         ZStack {
             Color.clear
                 .frame(width: p.width * s, height: p.height * s)
-                .glassEffect(.regular, in: PreviewPanelShape(side: p.side, tailY: p.tailY * s))
+                .glassEffect(.clear, in: PreviewPanelShape(side: p.side, tailY: p.tailY * s))
                 .position(x: tip.x + s * (centre.x - tip.x), y: tip.y + s * (centre.y - tip.y))
             content(p)
                 .frame(width: p.width, height: p.height, alignment: .topLeading)
@@ -40,16 +40,29 @@ struct PreviewPanelView: View {
                 .frame(height: P.headerHeight)
             tiles
                 .padding(.top, P.headerSpacing)
-            if target.hasFaded {
-                Text("Faded = minimised · on another Space")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+            if target.showsFooter {
+                footer
                     .frame(height: P.footerHeight)
                     .padding(.top, P.footerSpacing)
             }
         }
         .padding(P.panelPadding)
         .padding(p.side == .trailing ? .leading : .trailing, P.tailLength)
+    }
+
+    private var footer: some View {
+        HStack(spacing: P.headerSubtitleSpacing) {
+            if target.needsScreenRecording {
+                Text("Turn on Screen Recording to see live window previews")
+                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                Button("Turn On…") { controller.requestScreenRecording() }
+                    .controlSize(.small)
+            } else {
+                Text("Faded = minimised · on another Space")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+        }
     }
 
     private var header: some View {

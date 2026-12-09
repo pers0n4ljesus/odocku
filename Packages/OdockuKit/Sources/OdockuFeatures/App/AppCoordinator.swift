@@ -40,7 +40,7 @@ public final class AppCoordinator {
     private init() {
         let thumbnails = LiveThumbnailService()
         self.thumbnails = thumbnails
-        ring = RingPanelController(thumbnails: thumbnails)
+        ring = RingPanelController(thumbnails: thumbnails, permissions: permissions)
         // Calls carry the session number, so this unordered Task can't wipe a newer session.
         ring.onHidden = { ended in Task { await thumbnails.endSession(ended) } }
     }

@@ -18,10 +18,10 @@ enum PreviewMetrics {
     }
 
     /// Panel size including the tail's length on the side facing the ring.
-    static func panelSize(grid: PreviewGrid, hasFaded: Bool) -> (width: Double, height: Double) {
+    static func panelSize(grid: PreviewGrid, hasFooter: Bool) -> (width: Double, height: Double) {
         let width = grid.visibleWidth + 2 * P.panelPadding + P.tailLength
         var height = 2 * P.panelPadding + P.headerHeight + P.headerSpacing + gridHeight(grid)
-        if hasFaded { height += P.footerSpacing + P.footerHeight }
+        if hasFooter { height += P.footerSpacing + P.footerHeight }
         return (width, height)
     }
 

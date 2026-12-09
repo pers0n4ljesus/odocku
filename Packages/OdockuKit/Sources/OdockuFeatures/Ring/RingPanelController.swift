@@ -40,15 +40,20 @@ public final class RingPanelController {
 
     public init(
         launcher: any AppLauncher = LiveAppLauncher(), windowService: any WindowService = LiveWindowService(),
-        thumbnails: any ThumbnailService = LiveThumbnailService()
+        thumbnails: any ThumbnailService = LiveThumbnailService(), permissions: any Permissions
     ) {
         self.launcher = launcher
         self.windowService = windowService
-        preview = PreviewController(model: model, windowService: windowService, thumbnailService: thumbnails)
+        preview = PreviewController(
+            model: model, windowService: windowService, thumbnailService: thumbnails, permissions: permissions)
         preview.session = { [weak self] in self?.thumbnailSession ?? 0 }
         preview.onActivate = { [weak self] window in
             _ = self?.windowService.focus(window)
             self?.hide()
+        }
+        preview.onRequestScreenRecording = { [weak self, weak permissions] in
+            self?.hide()
+            permissions?.request(.screenRecording)
         }
         model.onHoveredChange = { [weak preview] id in preview?.hoverChanged(id) }
         // Event-driven: a display change while open would leave the ring on a stale frame.

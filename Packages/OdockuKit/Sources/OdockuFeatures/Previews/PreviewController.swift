@@ -15,7 +15,10 @@ final class PreviewController {
         let windows: [WindowInfo]
         let grid: PreviewGrid
         let placement: PreviewPanelLayout.Placement
+        /// Without Screen Recording every tile shows the app icon; the footer offers to turn it on.
+        let needsScreenRecording: Bool
         var hasFaded: Bool { windows.contains(where: \.isFaded) }
+        var showsFooter: Bool { hasFaded || needsScreenRecording }
     }
 
     private(set) var target: Target?
@@ -25,10 +28,13 @@ final class PreviewController {
     @ObservationIgnored var session: () -> Int = { 0 }
     /// A tile was clicked.
     @ObservationIgnored var onActivate: (WindowInfo) -> Void = { _ in }
+    /// "Turn On…" in the footer: the ring must close first, or it covers the prompt / System Settings.
+    @ObservationIgnored var onRequestScreenRecording: () -> Void = {}
 
     @ObservationIgnored private let model: RingViewModel
     @ObservationIgnored private let windowService: any WindowService
     @ObservationIgnored private let thumbnailService: any ThumbnailService
+    @ObservationIgnored private let permissions: any Permissions
     @ObservationIgnored private var screenSize = CGSize.zero
     @ObservationIgnored private var ringCenter = CGPoint.zero
     @ObservationIgnored private var scale = 2.0
@@ -40,10 +46,14 @@ final class PreviewController {
 
     private typealias P = GlassTokens.Preview
 
-    init(model: RingViewModel, windowService: any WindowService, thumbnailService: any ThumbnailService) {
+    init(
+        model: RingViewModel, windowService: any WindowService, thumbnailService: any ThumbnailService,
+        permissions: any Permissions
+    ) {
         self.model = model
         self.windowService = windowService
         self.thumbnailService = thumbnailService
+        self.permissions = permissions
     }
 
     /// Called when the ring opens: `ringCenter` and `screenSize` are overlay-local (y down).
@@ -99,6 +109,8 @@ final class PreviewController {
 
     func activate(_ window: WindowInfo) { onActivate(window) }
 
+    func requestScreenRecording() { onRequestScreenRecording() }
+
     // MARK: - Private
 
     private static var isEnabled: Bool {
@@ -131,16 +143,18 @@ final class PreviewController {
         guard let pid = AppMonitor.pid(for: app), let slot = slotGeometry(for: app.id) else { return }
         let windows = windowService.windows(forPID: pid)
         guard !windows.isEmpty else { return }
-        let hasFaded = windows.contains(where: \.isFaded)
+        let needsScreenRecording = !permissions.isGranted(.screenRecording)
+        let hasFooter = needsScreenRecording || windows.contains(where: \.isFaded)
         var grid = PreviewMetrics.grid(count: windows.count)
-        var size = PreviewMetrics.panelSize(grid: grid, hasFaded: hasFaded)
+        var size = PreviewMetrics.panelSize(grid: grid, hasFooter: hasFooter)
         var placement = layout(slot: slot, size: size)
         if placement.isNarrowed {  // no room on either side: shrink the grid to fit and scroll
             grid = PreviewMetrics.grid(count: windows.count, availableWidth: PreviewMetrics.gridWidth(forPanelWidth: placement.width))
-            size = PreviewMetrics.panelSize(grid: grid, hasFaded: hasFaded)
+            size = PreviewMetrics.panelSize(grid: grid, hasFooter: hasFooter)
             placement = layout(slot: slot, size: size)
         }
-        target = Target(app: app, windows: windows, grid: grid, placement: placement)
+        target = Target(
+            app: app, windows: windows, grid: grid, placement: placement, needsScreenRecording: needsScreenRecording)
         model.previewCount = (app.id, windows.count)
         loadThumbnails(windows)
     }

@@ -92,7 +92,8 @@ public enum GlassTokens {
         public static let panelCorner: CGFloat = 22
         public static let headerHeight: CGFloat = 22
         public static let headerSpacing: CGFloat = 12
-        public static let footerHeight: CGFloat = 14
+        /// Fits a small stock button (the Screen Recording "Turn On…").
+        public static let footerHeight: CGFloat = 20
         public static let footerSpacing: CGFloat = 10
         public static let headerSubtitleSpacing: CGFloat = 8
         /// Clear space between the ring (or popped icon) and the tail's tip.
