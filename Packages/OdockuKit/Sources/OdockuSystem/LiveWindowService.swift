@@ -81,6 +81,7 @@ public final class LiveWindowService: WindowService {
         let options: CGWindowListOption = [.optionAll, .excludeDesktopElements]
         guard let list = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return [:] }
         var result: [Int32: [CGWindowRecord]] = [:]
+        let visibleSpaces = SpaceLookup.visibleSpaceIDs()
         for entry in list {
             guard let id = entry[kCGWindowNumber as String] as? UInt32,
                 let pid = entry[kCGWindowOwnerPID as String] as? Int32,
@@ -89,6 +90,8 @@ public final class LiveWindowService: WindowService {
             else { continue }
             let layer = entry[kCGWindowLayer as String] as? Int ?? 0
             let isOnScreen = entry[kCGWindowIsOnscreen as String] as? Bool ?? false
+            // Space lookups only for off-screen normal windows: on-screen ones need none.
+            let spaces = layer == 0 && !isOnScreen ? SpaceLookup.spaces(of: id) : nil
             result[pid, default: []].append(
                 CGWindowRecord(
                     id: id,
@@ -97,7 +100,8 @@ public final class LiveWindowService: WindowService {
                     frame: WindowFrame(x: rect.origin.x, y: rect.origin.y, width: rect.width, height: rect.height),
                     title: entry[kCGWindowName as String] as? String,
                     isOnScreen: isOnScreen,
-                    isOnAnySpace: layer == 0 && !isOnScreen ? SpaceLookup.isOnAnySpace(id) : nil))
+                    isOnAnySpace: spaces.map { !$0.isEmpty },
+                    isOnCurrentSpace: spaces.flatMap { ids in visibleSpaces.map { !ids.isDisjoint(with: $0) } }))
         }
         return result
     }

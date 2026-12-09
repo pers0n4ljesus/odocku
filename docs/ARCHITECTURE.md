@@ -69,6 +69,7 @@ Single `@Observable SettingsStore` (OdockuDesign/Features) backed by `UserDefaul
   - Cross-Space focus: AX doesn't list other Spaces' windows, so focus just activates the app (macOS switches Space per the user's setting); exact cross-Space focus needs private SkyLight, not used.
   - Titles come from AX; Screen Recording is only needed for the CG `kCGWindowName` fallback.
   - CG `.optionAll` also lists closed-but-retained window buffers as off-screen (62 of 75 off-screen layer-0 windows on a test Mac). Private `SLSCopySpacesForWindows` (dlsym, CGS name fallback) keeps only off-screen windows that belong to a Space. Without it, the fallback "has a CG title" needs Screen Recording.
+  - Off-screen windows on a Space that is showing (`SLSCopyManagedDisplaySpaces` "Current Space") are ordered out, not on another Space: AX would list them otherwise. Browsers keep such windows (they captured blank as a phantom second preview), so the merge drops them unless the app is hidden.
   - Focus raises via AX and sets the app `AXFrontmost` (no reopen event); `NSWorkspace.openApplication` only when AX doesn't list the window. `minimizedWindows()` only queries AX for apps that have an off-screen normal window.
 - **Thumbnails** (`ThumbnailService`): other-Space windows should usually still capture from the WindowServer backing store (unverified); minimised windows can't be captured, so they get nil and the UI shows the app icon.
 - **Notification badges**: no public API (Dock reads LaunchServices status labels). Spike before committing.

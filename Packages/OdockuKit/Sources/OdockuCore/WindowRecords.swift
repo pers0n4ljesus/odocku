@@ -12,10 +12,14 @@ public struct CGWindowRecord: Equatable, Sendable {
     /// Whether the window belongs to any Space (private SkyLight lookup, off-screen windows only).
     /// False = closed-but-retained buffer; nil = unknown (lookup unavailable or not asked).
     public var isOnAnySpace: Bool?
+    /// Whether one of its Spaces is showing on a display right now (same lookup, off-screen windows only). An
+    /// off-screen window on a visible Space is ordered out, not on another Space: e.g. browsers keep hidden
+    /// windows there, which capture blank. nil = unknown.
+    public var isOnCurrentSpace: Bool?
 
     public init(
         id: UInt32, layer: Int = 0, alpha: Double = 1, frame: WindowFrame, title: String? = nil, isOnScreen: Bool,
-        isOnAnySpace: Bool? = nil
+        isOnAnySpace: Bool? = nil, isOnCurrentSpace: Bool? = nil
     ) {
         self.id = id
         self.layer = layer
@@ -24,6 +28,7 @@ public struct CGWindowRecord: Equatable, Sendable {
         self.title = title
         self.isOnScreen = isOnScreen
         self.isOnAnySpace = isOnAnySpace
+        self.isOnCurrentSpace = isOnCurrentSpace
     }
 }
 

@@ -36,10 +36,12 @@ public enum WindowListMerger {
                 id: id, pid: pid, appID: appID, title: title.isEmpty ? appName : title, frame: frame,
                 isMinimized: minimized, isOnCurrentSpace: onSpace, isAppHidden: appHidden, axTitle: axTitle)
         }
-        /// Off-screen windows AX doesn't list: keep only real windows on some Space (other Spaces). Without the
-        /// Space lookup, fall back to "has a CG title" (needs Screen Recording).
+        /// Off-screen windows AX doesn't list: keep only real windows on some other Space. One on a Space that is
+        /// showing is ordered out (AX would list it otherwise), unless the app is hidden. Without the Space
+        /// lookup, fall back to "has a CG title" (needs Screen Recording).
         func keepUnmatchedOffscreen(_ record: CGWindowRecord) -> Bool {
-            record.isOnAnySpace ?? !(record.title ?? "").isEmpty
+            if record.isOnCurrentSpace == true && !appHidden { return false }
+            return record.isOnAnySpace ?? !(record.title ?? "").isEmpty
         }
 
         for record in candidates {

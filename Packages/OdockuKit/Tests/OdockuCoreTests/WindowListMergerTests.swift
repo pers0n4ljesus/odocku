@@ -6,11 +6,11 @@ struct WindowListMergerTests {
 
     private func cg(
         _ id: UInt32, layer: Int = 0, alpha: Double = 1, frame: WindowFrame? = nil, title: String? = nil,
-        onScreen: Bool = true, onAnySpace: Bool? = nil
+        onScreen: Bool = true, onAnySpace: Bool? = nil, onCurrentSpace: Bool? = nil
     ) -> CGWindowRecord {
         CGWindowRecord(
             id: id, layer: layer, alpha: alpha, frame: frame ?? self.frame, title: title, isOnScreen: onScreen,
-            isOnAnySpace: onAnySpace)
+            isOnAnySpace: onAnySpace, isOnCurrentSpace: onCurrentSpace)
     }
 
     private func ax(_ id: UInt32?, _ title: String = "", frame: WindowFrame? = nil, minimized: Bool = false) -> AXWindowRecord {
@@ -72,6 +72,25 @@ struct WindowListMergerTests {
             cg(2, onScreen: false, onAnySpace: true), // other Space, untitled without Screen Recording
         ])
         #expect(result.map(\.id) == [2])
+        #expect(result.first?.isOnCurrentSpace == false)
+    }
+
+    /// Browsers keep ordered-out windows on the visible Space; AX doesn't list them and they capture blank.
+    @Test func dropsOrderedOutWindowOnVisibleSpace() {
+        let result = merge(
+            [cg(1, title: "Start Page"), cg(2, title: "Old tab", onScreen: false, onAnySpace: true, onCurrentSpace: true)],
+            [ax(1, "Start Page")])
+        #expect(result.map(\.id) == [1])
+    }
+
+    @Test func keepsHiddenAppWindowsOnVisibleSpace() {
+        let result = merge([cg(1, title: "a", onScreen: false, onAnySpace: true, onCurrentSpace: true)], hidden: true)
+        #expect(result.map(\.id) == [1])
+    }
+
+    @Test func keepsWindowsOnOtherSpaces() {
+        let result = merge([cg(1, onScreen: false, onAnySpace: true, onCurrentSpace: false)])
+        #expect(result.map(\.id) == [1])
         #expect(result.first?.isOnCurrentSpace == false)
     }
 
