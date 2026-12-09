@@ -19,7 +19,8 @@ final class PreviewController {
 
     private(set) var target: Target?
     private(set) var thumbnails: [UInt32: CGImage] = [:]
-    /// The highlighted window (lit dot): follows the pointer over tiles and the arrow keys.
+    /// The highlighted window (lit dot): starts on the frontmost window, then follows the pointer over tiles
+    /// and the arrow keys. Never cleared while previews show, so the arrows always continue from it.
     private(set) var selectedWindow: UInt32?
 
     /// Thumbnail session of the current ring opening.
@@ -113,7 +114,7 @@ final class PreviewController {
     func activate(_ window: WindowInfo) { onActivate(window) }
 
     func tileHoverChanged(_ hovering: Bool, id: UInt32) {
-        if hovering { selectedWindow = id } else if selectedWindow == id { selectedWindow = nil }
+        if hovering { selectedWindow = id }
     }
 
     /// Arrow keys. False when no previews are showing (the key isn't ours).
@@ -184,6 +185,8 @@ final class PreviewController {
     private func reveal(_ next: Target) {
         guard target == nil, pending?.app.id == next.app.id else { return }
         target = next
+        // Windows are listed front to back (this Space first), so the first is the most recently active.
+        selectedWindow = next.windows.first?.id
         model.previewCount = (next.app.id, next.windows.count)
     }
 
