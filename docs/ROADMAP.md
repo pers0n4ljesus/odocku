@@ -36,7 +36,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Keep in sync with macOS Dock
 
 ## M4 · Windows & previews
-- [ ] `WindowService`: list windows per app (incl. minimised / other Spaces / hidden flags), focus, minimise, close via AX
+- [x] `WindowService`: list windows per app (incl. minimised / other Spaces / hidden flags), focus, minimise, close via AX
 - [ ] `ThumbnailService`: ScreenCaptureKit single-frame captures, cached while ring open
 - [ ] [ui] Preview panel fan-out with tail, side flipping, 2-row grid for 6+ (`02-hover-window-previews.png`)
 - [ ] Keyboard nav in previews (← → Return), "+ New Window"

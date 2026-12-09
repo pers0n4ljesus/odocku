@@ -65,6 +65,11 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
 Single `@Observable SettingsStore` (OdockuDesign/Features) backed by `UserDefaults`, schema + defaults + JSON export/import in `OdockuCore.Settings`. Keys are typed; no stringly-typed `@AppStorage` scattered in views.
 
 ## Risks / research spikes
+- **Window listing/focus** (`WindowService`): AX↔CG match uses private `_AXUIElementGetWindow` via `dlsym` (title + frame fallback if missing); AX calls use a 0.25 s messaging timeout so a hung app can't stall the main thread.
+  - Cross-Space focus: AX doesn't list other Spaces' windows, so focus just activates the app (macOS switches Space per the user's setting); exact cross-Space focus needs private SkyLight, not used.
+  - Titles come from AX; Screen Recording is only needed for the CG `kCGWindowName` fallback.
+  - CG `.optionAll` also lists closed-but-retained window buffers as off-screen (62 of 75 off-screen layer-0 windows on a test Mac). Private `SLSCopySpacesForWindows` (dlsym, CGS name fallback) keeps only off-screen windows that belong to a Space. Without it, the fallback "has a CG title" needs Screen Recording.
+  - Focus raises via AX and sets the app `AXFrontmost` (no reopen event); `NSWorkspace.openApplication` only when AX doesn't list the window. `minimizedWindows()` only queries AX for apps that have an off-screen normal window.
 - **Notification badges**: no public API (Dock reads LaunchServices status labels). Spike before committing.
 - **Hiding the Dock** (spike, macOS 27.2.1): no public API.
   - Keys (`com.apple.dock`): `autohide` (bool), `autohide-delay` (float, seconds), `autohide-time-modifier` (float). Hide = `autohide true` + `autohide-delay 1000` (+ `autohide-time-modifier 0` so a reveal isn't animated). No report of the delay being clamped on 15/26/27.

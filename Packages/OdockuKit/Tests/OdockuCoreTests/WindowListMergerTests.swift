@@ -1,0 +1,83 @@
+import Testing
+@testable import OdockuCore
+
+struct WindowListMergerTests {
+    private let frame = WindowFrame(x: 0, y: 0, width: 800, height: 600)
+
+    private func cg(
+        _ id: UInt32, layer: Int = 0, alpha: Double = 1, frame: WindowFrame? = nil, title: String? = nil,
+        onScreen: Bool = true, onAnySpace: Bool? = nil
+    ) -> CGWindowRecord {
+        CGWindowRecord(
+            id: id, layer: layer, alpha: alpha, frame: frame ?? self.frame, title: title, isOnScreen: onScreen,
+            isOnAnySpace: onAnySpace)
+    }
+
+    private func ax(_ id: UInt32?, _ title: String = "", frame: WindowFrame? = nil, minimized: Bool = false) -> AXWindowRecord {
+        AXWindowRecord(id: id, title: title, frame: frame, isMinimized: minimized)
+    }
+
+    private func merge(_ cgs: [CGWindowRecord], _ axs: [AXWindowRecord] = [], hidden: Bool = false) -> [WindowInfo] {
+        WindowListMerger.merge(cg: cgs, ax: axs, appHidden: hidden, appID: "com.x", appName: "X", pid: 7)
+    }
+
+    @Test func filtersLayerAlphaAndSize() {
+        let small = WindowFrame(x: 0, y: 0, width: 49, height: 600)
+        let result = merge([cg(1, layer: 25), cg(2, alpha: 0), cg(3, frame: small), cg(4)], [ax(4, "ok")])
+        #expect(result.map(\.id) == [4])
+    }
+
+    @Test func dedupesDuplicateIDs() {
+        #expect(merge([cg(1, title: "a"), cg(1, title: "b")]).map(\.id) == [1])
+    }
+
+    @Test func dropsUnmatchedOffscreenUntitled() {
+        #expect(merge([cg(1, onScreen: false), cg(2, title: "t", onScreen: false), cg(3, onScreen: false)], [ax(3, "w")]).map(\.id) == [2, 3])
+    }
+
+    @Test func titleFallbackChain() {
+        let result = merge([cg(1, title: "cg"), cg(2, title: "cg2"), cg(3)], [ax(1, "ax"), ax(2, "")])
+        #expect(result.map(\.title) == ["ax", "cg2", "X"])
+    }
+
+    @Test func minimisedFlagsAndOrdering() {
+        let result = merge(
+            [cg(1, title: "space", onScreen: false), cg(2, onScreen: false), cg(3, title: "front")],
+            [ax(2, "min", minimized: true), ax(3, "front")])
+        #expect(result.map(\.id) == [3, 1, 2])
+        #expect(result[0].isFaded == false)
+        #expect(result[1].isOnCurrentSpace == false && result[1].isFaded)
+        #expect(result[2].isMinimized && result[2].isOnCurrentSpace && result[2].isFaded)
+    }
+
+    @Test func hiddenAppWindowsAreFadedNotOtherSpace() {
+        let result = merge([cg(1, title: "a", onScreen: false)], hidden: true)
+        #expect(result[0].isAppHidden && result[0].isOnCurrentSpace && result[0].isFaded)
+    }
+
+    @Test func matchesByTitleAndFrameWhenIDUnavailable() {
+        let result = merge([cg(1, title: "doc")], [ax(nil, "doc", frame: frame, minimized: true)])
+        #expect(result.count == 1 && result[0].isMinimized)
+    }
+
+    @Test func axOnlyMinimisedWindowIsAppended() {
+        let result = merge([cg(1, title: "a")], [ax(9, "gone", frame: frame, minimized: true), ax(8, "ghost", frame: frame)])
+        #expect(result.map(\.id) == [1, 9])
+        #expect(result[1].pid == 7 && result[1].appID == "com.x")
+    }
+
+    @Test func spaceLookupDecidesUnmatchedOffscreenWindows() {
+        let result = merge([
+            cg(1, title: "Closed but retained", onScreen: false, onAnySpace: false),
+            cg(2, onScreen: false, onAnySpace: true), // other Space, untitled without Screen Recording
+        ])
+        #expect(result.map(\.id) == [2])
+        #expect(result.first?.isOnCurrentSpace == false)
+    }
+
+    @Test func keepsRawAXTitleForMatching() {
+        let result = merge([cg(1, title: "CG title")], [ax(1, "")])
+        #expect(result.first?.title == "CG title")
+        #expect(result.first?.axTitle == "")
+    }
+}
