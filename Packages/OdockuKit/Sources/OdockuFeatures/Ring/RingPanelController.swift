@@ -5,55 +5,31 @@ import OdockuSystem
 import SwiftUI
 import os
 
-/// Borderless panel that can take key focus (for Esc and preview navigation) without activating Odocku.
-final class RingPanel: NSPanel {
-    var onCancel: (() -> Void)?
-    /// Sees every key press first; return true to consume it (preview navigation).
-    var onKeyDown: ((NSEvent) -> Bool)?
-    /// Sees secondary clicks (right-click, ⌃-click) first; return true to consume them (app context menu).
-    var onSecondaryClick: ((NSEvent) -> Bool)?
-
-    override func sendEvent(_ event: NSEvent) {
-        let isSecondary = event.type == .rightMouseDown
-            || (event.type == .leftMouseDown && event.modifierFlags.contains(.control))
-        if isSecondary, onSecondaryClick?(event) == true { return }
-        if event.type == .keyDown, onKeyDown?(event) == true { return }
-        super.sendEvent(event)
-    }
-
-    override var canBecomeKey: Bool { true }
-    override func cancelOperation(_ sender: Any?) { onCancel?() }
-    override func resignKey() {
-        super.resignKey()
-        onCancel?()
-    }
-}
-
 /// Owns the single, reused ring panel (created on first use, then only ordered in/out).
 @MainActor
 public final class RingPanelController {
-    private var panel: RingPanel?
+    var panel: RingPanel?
     /// Thumbnail session of the current (or next) opening; bumped each time the ring finishes hiding.
     public private(set) var thumbnailSession = 0
     /// Called once the ring has finished hiding, with the session that just ended.
     var onHidden: (@MainActor (_ endedSession: Int) -> Void)?
-    private let model = RingViewModel()
-    private let log = Logger(subsystem: "app.odocku", category: "ring")
+    let model = RingViewModel()
+    let log = Logger(subsystem: "app.odocku", category: "ring")
     /// Logical state: false as soon as closing starts, while the panel is still fading out.
-    private var isOpen = false
+    var isOpen = false
     /// Bumped on every show/hide so a stale close completion never orders out a reopened ring.
-    private var generation = 0
+    var generation = 0
     /// The ring's centre in global screen coordinates (y-up), set on show.
-    private var ringCenter: NSPoint = .zero
+    var ringCenter: NSPoint = .zero
 
-    private let launcher: any AppLauncher
-    private let windowService: any WindowService
-    private let preview: PreviewController
-    private let appActions: any AppActions
+    let launcher: any AppLauncher
+    let windowService: any WindowService
+    let preview: PreviewController
+    let appActions: any AppActions
     /// Retained while its menu is up (NSMenu items only hold it weakly).
-    private var contextMenu: AppContextMenu?
-    private var binMenu: BinContextMenu?
-    private let trash: any TrashService
+    var contextMenu: AppContextMenu?
+    var binMenu: BinContextMenu?
+    let trash: any TrashService
 
     public init(
         launcher: any AppLauncher = LiveAppLauncher(), windowService: any WindowService = LiveWindowService(),
@@ -172,132 +148,6 @@ public final class RingPanelController {
 
     /// The held button is up: ordinary hover takes over again (the ring may stay open after a quick tap).
     public func endPointerHover() { model.pointerDrivesHover = false }
-
-    /// Right-/⌃-click on an app slot pops its menu and consumes the click; anything else passes through.
-    private func handleSecondaryClick(_ event: NSEvent) -> Bool {
-        guard isOpen, let panel, let content = panel.contentView else { return false }
-        let g = model.geometry
-        let screenPoint = panel.convertPoint(toScreen: event.locationInWindow)
-        let local = (x: g.center.x + screenPoint.x - ringCenter.x, y: g.center.y - (screenPoint.y - ringCenter.y))
-        guard let id = RingHitTest.itemID(at: local, geometry: g, outer: model.placements, inner: model.innerPlacements),
-            let item = model.model.item(id: id)
-        else { return false }
-        let point = content.convert(event.locationInWindow, from: nil)
-        switch item {
-        case .app(let app, _): showContextMenu(for: app, at: point, in: content)
-        case .bin: showBinMenu(at: point, in: content)
-        case .inner: return false
-        }
-        return true
-    }
-
-    private func showBinMenu(at point: NSPoint, in view: NSView) {
-        model.hoveredID = RingItem.bin.id
-        preview.reset()
-        let handler = BinContextMenu { [weak self] action in
-            switch action {
-            case .open: self?.openBin()
-            case .empty: self?.emptyBin()
-            }
-        }
-        binMenu = handler
-        handler.menu(canEmpty: model.binCount != 0).popUp(positioning: nil, at: point, in: view)
-        binMenu = nil
-    }
-
-    private func refreshBinCount() {
-        let token = generation
-        Task { [weak self, trash] in
-            let count = await trash.itemCount()
-            guard let self, self.generation == token, self.isOpen else { return }
-            self.model.binCount = count
-        }
-    }
-
-    private func openBin() {
-        hide()
-        trash.openInFinder()
-    }
-
-    /// Closes the ring, confirms with a stock alert on the ring's screen, then empties via Finder.
-    private func emptyBin() {
-        let screen = NSScreen.screens.first { $0.frame.contains(ringCenter) }
-        let count = model.binCount
-        hide()
-        // Defer past the menu's tracking loop and the ring's close.
-        Task { [trash, log] in
-            guard EmptyBinAlert.confirm(count: count, on: screen) else { return }
-            if await !trash.empty() {
-                NSSound.beep()
-                log.error("Empty Bin failed or was denied")
-            }
-        }
-    }
-
-    /// Volumes are ejected, everything else goes to the Bin; the ring then closes.
-    /// Returns whether anything was done with the drop.
-    private func handleBinDrop(_ urls: [URL]) -> Bool {
-        let keys: Set<URLResourceKey> = [
-            .isVolumeKey, .volumeIsEjectableKey, .volumeIsRemovableKey, .volumeIsRootFileSystemKey, .volumeIsInternalKey,
-        ]
-        let candidates = urls.map { url -> BinDropCandidate in
-            let values = try? url.resourceValues(forKeys: keys)
-            let ejectable = values?.volumeIsEjectable == true || values?.volumeIsRemovable == true
-            return BinDropCandidate(
-                url: url, isVolume: values?.isVolume == true, isEjectable: ejectable,
-                isRoot: values?.volumeIsRootFileSystem == true, isInternal: values?.volumeIsInternal == true)
-        }
-        let actions = BinDrop.classify(candidates)
-        guard !actions.isEmpty else { return false }
-        hide()
-        Task { [trash, log] in
-            var toTrash: [URL] = []
-            for action in actions {
-                switch action {
-                case .eject(let url):
-                    do { try await trash.unmount(url) } catch {
-                        NSSound.beep()
-                        log.error("Unmount failed: \(error.localizedDescription)")
-                    }
-                case .trash(let url): toTrash.append(url)
-                }
-            }
-            if !toTrash.isEmpty { await trash.moveToTrash(toTrash) }
-        }
-        return true
-    }
-
-    private func showContextMenu(for app: AppItem, at point: NSPoint, in view: NSView) {
-        // Read the windows from the warmup cache before `reset()` drops it.
-        let windows = app.isRunning ? AppMonitor.pid(for: app).map { preview.windows(forPID: $0) } ?? [] : []
-        model.hoveredID = app.id
-        preview.reset()
-        let canEdit = !RingItemSource.syncEnabled()
-        let entries = AppMenuModel.entries(
-            for: app, isPinned: PinnedApps.isPinned(app, in: model.model.pinned), canEditPins: canEdit,
-            isFrontmost: appActions.isFrontmost(app), windows: windows)
-        let handler = AppContextMenu { [weak self] action in self?.perform(action, on: app) }
-        contextMenu = handler
-        handler.menu(for: entries, appName: app.name).popUp(positioning: nil, at: point, in: view)
-        contextMenu = nil
-    }
-
-    private func perform(_ action: AppContextMenu.Action, on app: AppItem) {
-        switch action {
-        case .keepInOdocku:
-            let current = PinnedAppsStore.load() ?? model.model.pinned
-            PinnedAppsStore.save(PinnedApps.toggling(app, in: current))
-            model.reload()
-            return
-        case .focus(let window): _ = windowService.focus(window)
-        case .showInFinder: appActions.showInFinder(app)
-        case .open: launcher.open(app)
-        case .hide: appActions.hide(app)
-        case .quit: appActions.quit(app)
-        case .forceQuit: appActions.forceQuit(app)
-        }
-        hide()
-    }
 
     /// The ring always closes once something is opened; items with nothing to open leave it up.
     private func open(_ item: RingItem) {
