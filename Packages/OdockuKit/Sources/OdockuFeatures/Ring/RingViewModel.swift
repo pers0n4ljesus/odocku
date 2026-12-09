@@ -55,7 +55,8 @@ final class RingViewModel {
         geometry = RingGeometry(
             units: RingLayout.units(model.outerEntries), slotSize: items.tileSize,
             hasInnerRing: !model.innerEntries.isEmpty)
-        innerPlacements = RingLayout.place(model.innerEntries, startAngle: GlassTokens.Ring.innerStartAngle)
+        innerPlacements = RingLayout.place(
+            model.innerEntries, startAngle: RingLayout.innerStartAngle(count: model.innerEntries.count))
     }
 
     func item(for placement: RingPlacement) -> RingItem? {

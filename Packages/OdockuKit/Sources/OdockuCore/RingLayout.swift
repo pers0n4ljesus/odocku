@@ -26,6 +26,14 @@ public struct RingPlacement: Hashable, Sendable {
 
 /// Pure angular layout for a ring track. See docs/design/DESIGN.md › Ring geometry.
 public enum RingLayout {
+    /// Start angle that makes `count` evenly spaced inner items mirror-symmetric about the vertical axis.
+    /// Even counts straddle 12 o'clock (4 → the design's diagonals, first at top-left); odd counts put
+    /// the first item at 12 o'clock.
+    public static func innerStartAngle(count: Int) -> Double {
+        guard count > 1, count.isMultiple(of: 2) else { return 0 }
+        return 360 - 180 / Double(count)
+    }
+
     /// Spaces entries evenly around 360°, starting at `startAngle`.
     /// Items take one unit each; dividers take their `span`. A zero-span divider sits
     /// halfway between its neighbours.

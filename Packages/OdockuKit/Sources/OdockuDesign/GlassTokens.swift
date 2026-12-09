@@ -38,7 +38,6 @@ public enum GlassTokens {
         public static let popLift: CGFloat = 6
         /// Hover pop and the neighbours' slide along the arc share one spring.
         public static let hoverSpring = Animation.spring(duration: 0.25, bounce: 0.2)
-        public static let innerStartAngle: Double = 315
         /// Dock separators are narrow: a divider takes half a slot.
         public static let dividerSpan: Double = 0.5
         public static let dividerWidth: CGFloat = 1.5

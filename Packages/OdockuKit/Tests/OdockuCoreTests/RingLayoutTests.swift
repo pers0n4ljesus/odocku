@@ -42,4 +42,19 @@ struct RingLayoutTests {
         let angles = RingLayout.place([.item(id: "a"), .item(id: "b")], startAngle: 270).map(\.angle)
         #expect(angles == [270, 90])
     }
+
+    @Test func innerStartAngleIsSymmetric() {
+        #expect(RingLayout.innerStartAngle(count: 0) == 0)
+        #expect(RingLayout.innerStartAngle(count: 1) == 0)
+        #expect(RingLayout.innerStartAngle(count: 2) == 270)
+        #expect(RingLayout.innerStartAngle(count: 4) == 315)
+        #expect(RingLayout.innerStartAngle(count: 5) == 0)
+        #expect(RingLayout.innerStartAngle(count: 6) == 330)
+    }
+
+    @Test func fiveInnerItemsMirrorAboutVertical() {
+        let entries = (0..<5).map { RingEntry.item(id: "\($0)") }
+        let angles = RingLayout.place(entries, startAngle: RingLayout.innerStartAngle(count: 5)).map(\.angle)
+        #expect(angles == [0, 72, 144, 216, 288])
+    }
 }
