@@ -17,7 +17,7 @@ import Testing
     @Test func runningWithWindows() {
         let w = [window(1), window(2)]
         let e = AppMenuModel.entries(
-            for: app(running: true), isPinned: true, canEditPins: true, isFrontmost: true, windows: w)
+            for: app(running: true), isPinned: true, isFrontmost: true, windows: w)
         #expect(
             e == [
                 .window(w[0], checked: true), .window(w[1], checked: false), .separator,
@@ -27,32 +27,32 @@ import Testing
 
     @Test func runningWithoutWindowsHasNoLeadingSeparator() {
         let e = AppMenuModel.entries(
-            for: app(running: true), isPinned: false, canEditPins: false, isFrontmost: false, windows: [])
-        #expect(e == [.showInFinder(enabled: true), .separator, .hide, .quit])
+            for: app(running: true), isPinned: false, isFrontmost: false, windows: [])
+        #expect(e == [.keepInOdocku(checked: false), .showInFinder(enabled: true), .separator, .hide, .quit])
     }
 
     @Test func notRunning() {
         let e = AppMenuModel.entries(
-            for: app(running: false), isPinned: false, canEditPins: true, isFrontmost: false, windows: [window(1)])
+            for: app(running: false), isPinned: false, isFrontmost: false, windows: [window(1)])
         #expect(e == [.keepInOdocku(checked: false), .showInFinder(enabled: true), .separator, .open])
     }
 
-    @Test func syncOnHidesKeep() {
-        let e = AppMenuModel.entries(
-            for: app(running: false), isPinned: true, canEditPins: false, isFrontmost: false, windows: [])
+    @Test func finderHasNoKeep() {
+        let finder = AppItem(id: "com.apple.finder", name: "Finder", url: nil, isRunning: true)
+        let e = AppMenuModel.entries(for: finder, isPinned: true, isFrontmost: false, windows: [])
         #expect(!e.contains(.keepInOdocku(checked: true)) && !e.contains(.keepInOdocku(checked: false)))
     }
 
     @Test func checkOnlyWhenFrontmost() {
         let w = [window(1)]
         let e = AppMenuModel.entries(
-            for: app(running: true), isPinned: false, canEditPins: false, isFrontmost: false, windows: w)
+            for: app(running: true), isPinned: false, isFrontmost: false, windows: w)
         #expect(e.first == .window(w[0], checked: false))
     }
 
     @Test func nilURLDisablesShowInFinder() {
         let e = AppMenuModel.entries(
-            for: app(running: false, url: nil), isPinned: false, canEditPins: false, isFrontmost: false, windows: [])
+            for: app(running: false, url: nil), isPinned: false, isFrontmost: false, windows: [])
         #expect(e.contains(.showInFinder(enabled: false)))
     }
 

@@ -103,9 +103,8 @@ extension RingPanelController {
         let windows = app.isRunning ? AppMonitor.pid(for: app).map { preview.windows(forPID: $0) } ?? [] : []
         model.hoveredID = app.id
         preview.reset()
-        let canEdit = !RingItemSource.syncEnabled()
         let entries = AppMenuModel.entries(
-            for: app, isPinned: PinnedApps.isPinned(app, in: model.model.pinned), canEditPins: canEdit,
+            for: app, isPinned: PinnedApps.isPinned(app, in: model.model.pinned),
             isFrontmost: appActions.isFrontmost(app), windows: windows)
         let handler = AppContextMenu { [weak self] action in self?.perform(action, on: app) }
         contextMenu = handler
@@ -116,9 +115,7 @@ extension RingPanelController {
     func perform(_ action: AppContextMenu.Action, on app: AppItem) {
         switch action {
         case .keepInOdocku:
-            let current = PinnedAppsStore.load() ?? model.model.pinned
-            PinnedAppsStore.save(PinnedApps.toggling(app, in: current))
-            model.reload()
+            toggleKeep(app)
             return
         case .focus(let window): _ = windowService.focus(window)
         case .showInFinder: appActions.showInFinder(app)

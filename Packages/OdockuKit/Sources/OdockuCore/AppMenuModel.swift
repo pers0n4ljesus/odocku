@@ -14,10 +14,9 @@ public enum AppMenuEntry: Equatable, Sendable {
 /// Pure description of the trimmed Dock-style app menu (DESIGN Interactions 8).
 public enum AppMenuModel {
     /// - Parameters:
-    ///   - canEditPins: true only when Odocku owns its pinned list (sync with the macOS Dock is off).
     ///   - isFrontmost: the app is the frontmost app; only then is its first window checkmarked.
     public static func entries(
-        for app: AppItem, isPinned: Bool, canEditPins: Bool, isFrontmost: Bool, windows: [WindowInfo]
+        for app: AppItem, isPinned: Bool, isFrontmost: Bool, windows: [WindowInfo]
     ) -> [AppMenuEntry] {
         var entries: [AppMenuEntry] = []
         let showWindows = app.isRunning && !windows.isEmpty
@@ -27,7 +26,7 @@ public enum AppMenuModel {
             }
             entries.append(.separator)
         }
-        if canEditPins { entries.append(.keepInOdocku(checked: isPinned)) }
+        if app.id != DockTileParser.finderID { entries.append(.keepInOdocku(checked: isPinned)) }
         entries.append(.showInFinder(enabled: app.url != nil))
         entries.append(.separator)
         if app.isRunning {

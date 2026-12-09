@@ -20,7 +20,7 @@ struct RingView: View {
     var body: some View {
         // Crisp content on the glass bands (no glass inside glass).
         ZStack {
-            let offsets = model.hoverOffsets
+            let offsets = model.slotOffsets
             ForEach(Array(model.placements.enumerated()), id: \.element) { index, placement in
                 let offset = offsets.indices.contains(index) ? offsets[index] : 0
                 Group {
@@ -42,10 +42,15 @@ struct RingView: View {
                 }
             }
 
+            if let drag = model.drag { RingDraggedIcon(drag: drag, slotSize: slotSize).zIndex(2) }
+
             RingHubView(title: model.hubTitle, subtitle: model.hubSubtitle, geometry: g, gauges: model.gauges)
         }
         .frame(width: g.platterDiameter, height: g.platterDiameter)
+        .coordinateSpace(.named(RingSlotDrag.space))
         .contentShape(.circle)  // clicks on the platter between slots don't fall through to the scrim
+        // Apps dragged in from Finder pin at the nearest slot. The Bin's own drop target nests inside and wins.
+        .dropDestination(for: URL.self) { urls, location in model.dropFiles(urls, at: location) }
         .onAppear {
             // Only SwiftUI can open the Settings scene; hand the action to the controller.
             model.openSettings = { [openSettings] in
@@ -67,7 +72,8 @@ struct RingView: View {
                 } action: {
                     onOpen(item)
                 }
-                .opacity(section == .recent ? R.recentOpacity : 1)
+                .opacity(model.drag?.id == app.id ? R.dragOriginOpacity : section == .recent ? R.recentOpacity : 1)
+                .modifier(RingSlotDrag(model: model, id: app.id))
             case .bin:
                 let iconName = (model.binCount ?? 0) > 0 ? NSImage.trashFullName : NSImage.trashEmptyName
                 slot(id: item.id, name: "Bin", isRunning: false, outward: outward) {

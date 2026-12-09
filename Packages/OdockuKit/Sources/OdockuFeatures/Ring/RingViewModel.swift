@@ -26,6 +26,12 @@ final class RingViewModel {
     /// True while a held mouse button drives hover (hold-to-peek); SwiftUI hover then stands aside so the two
     /// never fight over `hoveredID`.
     var pointerDrivesHover = false
+    /// The app slot being dragged, if any (see `RingViewModel+Drag`).
+    var drag: RingDragState?
+    /// Applies a pin edit from a drag or drop; set by `RingPanelController`.
+    /// Edited pinned list not yet written to the Dock (sync on); shown instead of the Dock's until flushed.
+    var pinnedOverride: [AppItem]?
+    @ObservationIgnored var onPinEdit: ((RingPinEdit) -> Void)?
 
     /// SwiftUI `.onHover` for the item `id`.
     func hoverChanged(_ hovering: Bool, id: String) {
@@ -48,9 +54,10 @@ final class RingViewModel {
     var appCount: Int { model.pinned.count + model.recent.count }
 
     func reload() {
-        let items = RingItemSource.effective(
+        var items = RingItemSource.effective(
             dock: dockPrefs.readItems(), syncWithDock: RingItemSource.syncEnabled(),
             ownPinned: PinnedAppsStore.load())
+        if let pinnedOverride { items.pinned = pinnedOverride }
         model = RingModel(
             pinned: items.pinned, recent: items.recent, running: AppMonitor.runningApps(),
             options: .init(

@@ -48,6 +48,14 @@ public enum GlassTokens {
         public static let innerGlyphRatio: CGFloat = 0.42
 
         public static let hubSpacing: CGFloat = 2
+
+        /// Drag-to-reorder: movement before a press becomes a drag (taps still open apps).
+        public static let dragMinDistance: CGFloat = 4
+        /// Dragged icon's opacity once the pointer leaves the platter (it will be removed on release).
+        public static let dragOutsideOpacity: Double = 0.35
+        /// The dragged app's origin slot: invisible but still hit-testable, so its gesture keeps running.
+        public static let dragOriginOpacity: Double = 0.001
+        public static let dragFade = Animation.easeOut(duration: 0.12)
     }
 
     /// Hub fluid gauges: memory used (left, blue) │ GPU busy (right, green).

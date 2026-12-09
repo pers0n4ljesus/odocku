@@ -67,6 +67,7 @@ public final class AppCoordinator {
     }
 
     public func stop() {
+        ring.flushPendingPins() // an edit made just before quitting still reaches the Dock
         dock.restore() // first: quitting must always bring the native Dock back
         mouseTrigger.stop()
         hotCorner.stop()

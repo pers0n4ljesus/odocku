@@ -30,12 +30,14 @@ public final class RingPanelController {
     var contextMenu: AppContextMenu?
     var binMenu: BinContextMenu?
     let trash: any TrashService
+    let pinsWriter: any DockPinsWriting
 
     public init(
         launcher: any AppLauncher = LiveAppLauncher(), windowService: any WindowService = LiveWindowService(),
         thumbnails: any ThumbnailService = LiveThumbnailService(), appActions: any AppActions = LiveAppActions(),
-        trash: any TrashService = LiveTrashService()
+        trash: any TrashService = LiveTrashService(), pinsWriter: any DockPinsWriting = LiveDockPinsWriter()
     ) {
+        self.pinsWriter = pinsWriter
         self.trash = trash
         self.appActions = appActions
         self.launcher = launcher
@@ -47,6 +49,7 @@ public final class RingPanelController {
             self?.hide()
         }
         model.onBinDrop = { [weak self] urls in self?.handleBinDrop(urls) ?? false }
+        model.onPinEdit = { [weak self] edit in self?.apply(edit) }
         model.onHoveredChange = { [weak preview] id in preview?.hoverChanged(id) }
         // Event-driven: a display change while open would leave the ring on a stale frame.
         NotificationCenter.default.addObserver(
@@ -65,7 +68,9 @@ public final class RingPanelController {
         let screens = NSScreen.screens
         guard let index = RingPosition.screenIndex(for: mouse, in: screens.map(\.frame)) else { return }
         let screen = screens[index]
+        flushPendingPins() // never drop edits held by a ring that is reopened without closing
         model.reload()
+        model.cancelDrag()
         model.hoveredID = nil
         model.pointerDrivesHover = false
         let reduceMotion = RingMotion.reduceMotion
@@ -111,9 +116,11 @@ public final class RingPanelController {
     public func hide() {
         guard isOpen, let panel else { return }
         isOpen = false
+        flushPendingPins()
         generation &+= 1
         let token = generation
         panel.ignoresMouseEvents = true  // clicks during the close animation go to what's underneath
+        model.cancelDrag()
         model.hoveredID = nil
         model.gauges.stop()
         preview.reset()
