@@ -20,6 +20,10 @@ struct InnerTargetTests {
         #expect(InnerItem.applications.target(home: home) == .folder(URL(fileURLWithPath: "/Applications/")))
     }
 
+    @Test func settingsOpensOdockuSettings() {
+        #expect(InnerItem.settings.target(home: home) == .settings)
+    }
+
     @Test func minimisedWindowsWaitsForTheWindowService() {
         #expect(InnerItem.minimisedWindows.target(home: home) == .unavailable)
     }

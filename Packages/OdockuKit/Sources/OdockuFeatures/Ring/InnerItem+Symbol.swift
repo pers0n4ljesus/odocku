@@ -9,6 +9,7 @@ extension InnerItem {
         case .documents: "folder.fill"
         case .minimisedWindows: "macwindow"
         case .applications: "app.dashed"
+        case .settings: "gearshape.fill"
         }
     }
 }

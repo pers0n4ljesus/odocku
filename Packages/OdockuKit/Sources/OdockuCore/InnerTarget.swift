@@ -6,6 +6,8 @@ public enum InnerTarget: Equatable, Sendable {
     case app(URL)
     /// A folder to show in Finder (stacks replace this later).
     case folder(URL)
+    /// Odocku's own Settings window. The ring's view opens it (SwiftUI owns `openSettings`).
+    case settings
     /// Nothing yet: needs a service from a later milestone.
     case unavailable
 }
@@ -22,6 +24,7 @@ extension InnerItem {
         case .downloads: .folder(home.appending(path: "Downloads", directoryHint: .isDirectory))
         case .documents: .folder(home.appending(path: "Documents", directoryHint: .isDirectory))
         case .applications: .folder(Self.applicationsURL)
+        case .settings: .settings
         // Restoring minimised windows needs Accessibility (M2) and the window service (M4).
         case .minimisedWindows: .unavailable
         }

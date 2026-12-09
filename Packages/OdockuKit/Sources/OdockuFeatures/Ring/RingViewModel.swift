@@ -17,6 +17,8 @@ final class RingViewModel {
     /// Window count of the hovered app once its previews have loaded (shown in the hub).
     var previewCount: (id: String, count: Int)?
     @ObservationIgnored var onHoveredChange: ((String?) -> Void)?
+    /// Opens Odocku's Settings window; set by `RingView`, which owns SwiftUI's `openSettings`.
+    @ObservationIgnored var openSettings: (() -> Void)?
     /// True while a held mouse button drives hover (hold-to-peek); SwiftUI hover then stands aside so the two
     /// never fight over `hoveredID`.
     var pointerDrivesHover = false

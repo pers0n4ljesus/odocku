@@ -166,7 +166,7 @@ public final class RingPanelController {
             let target = inner.target()
             guard target != .unavailable else { return }
             hide()
-            launcher.open(target)
+            if target == .settings { model.openSettings?() } else { launcher.open(target) }
         case .bin:
             break
         }

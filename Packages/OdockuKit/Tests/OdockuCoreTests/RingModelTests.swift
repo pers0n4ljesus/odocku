@@ -24,7 +24,7 @@ struct RingModelTests {
             + [.divider(span: 1), .item(id: "r0"), .item(id: "r1"), .divider(span: 0), .item(id: "bin")]
         #expect(model.outerEntries == expected)
         #expect(RingLayout.place(model.outerEntries).last?.angle == 337.5)
-        #expect(model.innerEntries.count == 4)
+        #expect(model.innerEntries.count == 5)  // 4 Dock items + Settings
     }
 
     @Test func runningFlagsAreMerged() {
@@ -95,7 +95,7 @@ struct RingModelTests {
         #expect(
             ids(model.outerEntries) == [
                 "p", "|1", "r", "|1", "inner.launchpad", "inner.downloads", "inner.documents",
-                "inner.minimisedWindows", "bin",
+                "inner.minimisedWindows", "inner.settings", "bin",
             ])
     }
 
@@ -109,7 +109,8 @@ struct RingModelTests {
         let model = RingModel(pinned: [], recent: [], running: [], options: .init(showInnerRing: false))
         #expect(
             ids(model.outerEntries) == [
-                "inner.launchpad", "inner.downloads", "inner.documents", "inner.minimisedWindows", "bin",
+                "inner.launchpad", "inner.downloads", "inner.documents", "inner.minimisedWindows",
+                "inner.settings", "bin",
             ])
     }
 

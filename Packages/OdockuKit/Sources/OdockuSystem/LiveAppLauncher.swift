@@ -40,8 +40,8 @@ public struct LiveAppLauncher: AppLauncher {
                 NSSound.beep()
                 return
             }
-        case .unavailable:
-            break
+        case .settings, .unavailable:
+            break  // Settings is opened by the ring's view, not the launcher.
         }
     }
 }

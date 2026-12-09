@@ -50,7 +50,7 @@ Ring is content-fitted (user decision 2026-12-08): see `OdockuCore.RingGeometry`
 | App slot | 58×58 icon, corner 15 (continuous), + 5pt gap + running dot (4pt white) below |
 | Inner well | Ø384, fill `#0B0820` @ 16%, stroke white 20%, inner shadow y6 r18 |
 | Inner items | Ø48 glass circles on radius ≈122 at 45°/135°/225°/315° |
-| Hub | Ø148 circle, Tint/Strong glass; shows a Settings gear when idle (no search, no hide-Dock eye: user decisions 2026-12-09) or hovered item name + subtitle ("3 windows", "Running", "24 items") |
+| Hub | Ø148 circle, Tint/Strong glass; empty when idle (no search, no hide-Dock eye, Settings moved to the inner ring: user decisions 2026-12-09); shows hovered item name + subtitle ("3 windows", "Running", "24 items") |
 | Dividers | 1.5pt white 40%, round caps, radial line across the slot track |
 | Hint pill | bottom-centre of screen: `Click open · Hover windows · esc close` key-cap chips |
 | Recent apps | opacity 0.62 |
@@ -65,8 +65,8 @@ Menu open (accent ring) · Drop target (gap marker) · Faded (recent / minimised
 ## Behaviour (from wireframe annotations)
 1. **Invoke**: custom shortcut (default ⌥Space) or middle-click. Ring opens **centred on the pointer** (setting: pointer / screen centre; Fixed dropped — user decision 2026-12-08). Desktop dims behind it.
 2. **Outer ring** = Dock's app section: pinned apps from 12 o'clock clockwise with running dots; recent apps faded between two dividers (9→12 o'clock).
-3. **Inner ring** = Dock's right section: Launchpad, Downloads & Documents stacks, Minimised windows. **Bin** is the last slot of the main ring (like Trash ends the Dock).
-4. **Hub**: Settings button. Hovering a slot shows its full name in the hub. No type-to-search (Spotlight does it) and no hide-Dock toggle (menu bar + Settings have it) — user decisions 2026-12-09.
+3. **Inner ring** = Dock's right section: Launchpad, Downloads & Documents stacks, Minimised windows, then a **Settings** gear (user decision 2026-12-09; joins the outer ring like the others when the inner ring is off). **Bin** is the last slot of the main ring (like Trash ends the Dock).
+4. **Hub**: hovering a slot shows its full name in the hub; otherwise it's empty. No type-to-search (Spotlight does it), no hide-Dock toggle (menu bar + Settings have it), Settings sits on the inner ring — user decisions 2026-12-09.
 5. Odocku lives in the menu bar; native Dock hidden when the option is on.
 6. **Hover** a slot (≈250 ms, setting) → enlarge + bare window thumbnails beside the ring (Screen Recording), one small dot per window under them (only with 2+ windows), hovered one lit. **No platter, tail, header, titles or captions** (user decision 2026-12-09: minimal and self-explanatory; the PNG's panel is outdated). Click thumbnail = bring window forward; click icon = activate app. Thumbnails go on the side with room; 6+ windows → scrollable 2-row grid. Faded thumbnail = minimised / other Space. ← → choose (↑ ↓ switch rows in the 2-row grid), The frontmost window is highlighted as soon as previews show; Return focuses the highlighted one. No "+ New Window" button (user decision 2026-12-09).
 7. **Bin**: click opens Bin in Finder; hover/right-click → menu (item count + size, recent items, Open Bin ⌘O, Empty Bin… ⇧⌘⌫). Empty Bin closes the ring and shows a standard alert centred on the active screen. Drag files onto Bin = delete; drag a disk = eject. Icon shows full/empty.

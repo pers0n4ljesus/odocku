@@ -42,15 +42,17 @@ struct RingView: View {
                 }
             }
 
-            RingHubView(title: model.hubTitle, subtitle: model.hubSubtitle, geometry: g) {
-                onDismiss()
-                // Menu bar app + non-activating panel: activate first so Settings comes to the front.
-                NSApp.activate()
-                openSettings()
-            }
+            RingHubView(title: model.hubTitle, subtitle: model.hubSubtitle, geometry: g)
         }
         .frame(width: g.platterDiameter, height: g.platterDiameter)
         .contentShape(.circle)  // clicks on the platter between slots don't fall through to the scrim
+        .onAppear {
+            // Only SwiftUI can open the Settings scene; hand the action to the controller.
+            model.openSettings = { [openSettings] in
+                NSApp.activate()  // menu bar app + non-activating panel: bring Settings to the front
+                openSettings()
+            }
+        }
     }
 
     @ViewBuilder
@@ -78,7 +80,7 @@ struct RingView: View {
                     case .app(let url), .folder(let url):
                         Image(nsImage: IconCache.shared.icon(forFileAt: url, pointSize: slotSize * R.popScale))
                             .resizable()
-                    case .unavailable:
+                    case .settings, .unavailable:
                         RingSymbolChip(item: inner, diameter: slotSize)
                     }
                 } action: {

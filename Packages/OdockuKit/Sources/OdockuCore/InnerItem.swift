@@ -2,10 +2,10 @@ import Foundation
 
 /// A system shortcut shown on the inner ring. `allCases` order is the display order.
 public enum InnerItem: String, CaseIterable, Hashable, Sendable {
-    case launchpad, downloads, documents, minimisedWindows, applications
+    case launchpad, downloads, documents, minimisedWindows, applications, settings
 
     /// Items enabled out of the box.
-    public static let defaultEnabled: [InnerItem] = [.launchpad, .downloads, .documents, .minimisedWindows]
+    public static let defaultEnabled: [InnerItem] = [.launchpad, .downloads, .documents, .minimisedWindows, .settings]
 
     public var id: String { "inner.\(rawValue)" }
 
@@ -17,6 +17,7 @@ public enum InnerItem: String, CaseIterable, Hashable, Sendable {
         case .documents: "Documents"
         case .minimisedWindows: "Minimised windows"
         case .applications: "Applications"
+        case .settings: "Settings"
         }
     }
 }
