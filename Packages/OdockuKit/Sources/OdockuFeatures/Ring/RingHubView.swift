@@ -2,18 +2,35 @@ import OdockuCore
 import OdockuDesign
 import SwiftUI
 
-/// Centre hub: the hovered item's name + subtitle; empty otherwise. No search (Spotlight does it), no hide-Dock
+/// Centre hub: the hovered item's name + subtitle; the memory/GPU gauges otherwise. No search (Spotlight does it), no hide-Dock
 /// toggle (menu bar + Settings have it), Settings lives on the inner ring — user decisions 2026-12-09.
 /// Its glass disc is part of `RingGlassShape`; this view only draws the content on top.
 struct RingHubView: View {
     let title: String?
     let subtitle: String?
     let geometry: RingGeometry
+    let gauges: HubGaugeModel
 
     private typealias R = GlassTokens.Ring
     private var scale: CGFloat { geometry.slotSize / RingGeometry.referenceSlot }
 
+    private var showGauges: Bool { gauges.isEnabled && title == nil }
+
     var body: some View {
+        ZStack {
+            // Fluid gauges sit behind the text and fade (never scale) while an item is hovered.
+            if gauges.isEnabled {
+                RingHubGaugeView(gauges: gauges, diameter: geometry.hubDiameter, isActive: showGauges)
+                    .opacity(showGauges ? 1 : 0)
+                    .animation(.easeInOut(duration: GlassTokens.Gauge.fadeDuration), value: showGauges)
+                    .allowsHitTesting(false)
+            }
+            text
+        }
+        .frame(width: geometry.hubDiameter, height: geometry.hubDiameter)
+    }
+
+    private var text: some View {
         VStack(spacing: R.hubSpacing * scale) {
             if let title {
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(.primary)
@@ -24,7 +41,5 @@ struct RingHubView: View {
             }
         }
         .padding(R.hubSpacing * 3 * scale)
-        .frame(width: geometry.hubDiameter, height: geometry.hubDiameter)
     }
-
 }

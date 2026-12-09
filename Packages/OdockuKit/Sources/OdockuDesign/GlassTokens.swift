@@ -50,6 +50,33 @@ public enum GlassTokens {
         public static let hubSpacing: CGFloat = 2
     }
 
+    /// Hub fluid gauges: memory used (left, blue) │ GPU busy (right, green).
+    public enum Gauge {
+        /// Gap between the hub glass edge and the fluid.
+        public static let inset: CGFloat = 5
+        /// Vertical gap splitting the two halves.
+        public static let gap: CGFloat = 2
+        public static let memoryColor = SwiftUI.Color(red: 0x0A / 255, green: 0x84 / 255, blue: 0xFF / 255)
+        public static let gpuColor = SwiftUI.Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
+        /// Fill opacity at the fluid's surface / its bottom (subtle vertical gradient).
+        public static let topOpacity: Double = 0.45
+        public static let bottomOpacity: Double = 0.7
+        /// Wave height as a fraction of the half's height.
+        public static let amplitude: CGFloat = 0.025
+        /// Waves across one half's width.
+        public static let waveCount: Double = 1.2
+        /// Seconds per full wave-phase turn.
+        public static let wavePeriod: Double = 3.2
+        /// Phase offset (radians) of the GPU half so the halves don't move in lockstep.
+        public static let phaseOffset: Double = 2.1
+        /// Seconds between samples while the ring is open.
+        public static let sampleInterval: Double = 1
+        /// Level changes ease over this long.
+        public static let levelDuration: Double = 0.8
+        /// Fade when a slot is hovered / un-hovered.
+        public static let fadeDuration: Double = 0.18
+    }
+
     /// Hint pill at the bottom of the screen (`01-ring-invoked.png`).
     public enum Hint {
         public static let bottomMargin: CGFloat = 46

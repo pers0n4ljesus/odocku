@@ -33,6 +33,7 @@ final class RingViewModel {
     /// Drives the open/close animation; false while the overlay animates in or out.
     var isPresented = false
 
+    let gauges = HubGaugeModel()
     private let dockPrefs: any DockPrefsReading
 
     init(dockPrefs: any DockPrefsReading = LiveDockPrefs()) {

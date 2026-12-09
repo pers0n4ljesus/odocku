@@ -121,6 +121,7 @@ public final class RingPanelController {
         panel.ignoresMouseEvents = false
         panel.alphaValue = reduceMotion ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
+        model.gauges.start()
         if reduceMotion { fade(panel, to: 1) {} }
         log.info("Ring shown with \(self.model.appCount) apps")
     }
@@ -132,6 +133,7 @@ public final class RingPanelController {
         let token = generation
         panel.ignoresMouseEvents = true  // clicks during the close animation go to what's underneath
         model.hoveredID = nil
+        model.gauges.stop()
         preview.reset()
         if RingMotion.reduceMotion {
             fade(panel, to: 0) { [weak self] in self?.finishHide(token) }

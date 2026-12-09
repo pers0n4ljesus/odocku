@@ -49,7 +49,7 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
 
 ## Performance & memory budget (enforced in review)
 - Idle: **0% CPU**, **≤ 40 MB** RSS. Ring open: ≤ 90 MB, first frame **< 50 ms** after trigger.
-- Event-driven only — no timers/polling loops. Observe, don't poll.
+- Event-driven only — no timers/polling loops. Observe, don't poll. Sole exception: hub gauges (memory, GPU) sample ~1 Hz while the ring is visible and stop on close (user decision 2026-12-09).
 - One ring `NSPanel`, created on first use then reused (`orderOut`, never re-created). Non-activating, `.canJoinAllSpaces`, `.fullScreenAuxiliary`.
 - Thumbnails: previews must appear the instant an app is hovered (user decision 2026-12-09), so each ring opening, once its open animation ends, lists the windows of the running apps on the ring once (cached for the opening) and prefetches their thumbnails (4 at a time, at thumbnail size, inside the 24 MB LRU). Minimised windows are never captured. Everything is dropped when the ring closes; nothing runs while it is closed.
 - Icons cached at the exact pixel size drawn; never keep full-resolution `NSImage`s.
@@ -65,6 +65,7 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
 Single `@Observable SettingsStore` (OdockuDesign/Features) backed by `UserDefaults`, schema + defaults + JSON export/import in `OdockuCore.Settings`. Keys are typed; no stringly-typed `@AppStorage` scattered in views.
 
 ## Risks / research spikes
+- **Hub GPU gauge**: GPU utilisation comes from undocumented `IOAccelerator` `PerformanceStatistics` keys ("Device Utilization %", fallback "GPU Activity(%)"); degrades to an empty gauge if missing.
 - **Window listing/focus** (`WindowService`): AX↔CG match uses private `_AXUIElementGetWindow` via `dlsym` (title + frame fallback if missing); AX calls use a 0.25 s messaging timeout so a hung app can't stall the main thread.
   - Cross-Space focus: AX doesn't list other Spaces' windows, so focus just activates the app (macOS switches Space per the user's setting); exact cross-Space focus needs private SkyLight, not used.
   - Titles come from AX; Screen Recording is only needed for the CG `kCGWindowName` fallback.

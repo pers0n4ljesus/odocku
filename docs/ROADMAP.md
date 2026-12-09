@@ -43,6 +43,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] ~~Hub type-to-search~~ — dropped: Spotlight covers it, keep Odocku minimal (user decision 2026-12-09)
 
 ## M5 · Menus, Bin, editing
+- [x] [ui] Hub fluid gauges: memory used (blue, left) │ GPU busy (green, right), fade out on hover (user decision 2026-12-09)
 - [x] App context menu (windows, Keep in Odocku, Show in Finder, Hide, Quit/⌥ Force Quit) — Options submenu trimmed (user decision 2026-12-09)
 - [ ] [ui] Bin slot: full/empty icon, menu, Empty Bin alert, drag-to-delete, eject disks (`03-bin-menu-empty.png`)
 - [ ] Drag to reorder / drag off to remove / drop from Finder to pin (sync on: write back to `persistent-apps` + Dock restart); must also make the context menu's Keep in Odocku work with sync on

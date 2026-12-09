@@ -42,7 +42,7 @@ struct RingView: View {
                 }
             }
 
-            RingHubView(title: model.hubTitle, subtitle: model.hubSubtitle, geometry: g)
+            RingHubView(title: model.hubTitle, subtitle: model.hubSubtitle, geometry: g, gauges: model.gauges)
         }
         .frame(width: g.platterDiameter, height: g.platterDiameter)
         .contentShape(.circle)  // clicks on the platter between slots don't fall through to the scrim

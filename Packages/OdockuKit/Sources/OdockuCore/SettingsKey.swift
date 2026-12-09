@@ -41,3 +41,8 @@ public enum SettingsKey {
     /// (Double seconds, default 0.)
     public static let previewHoverDelay = "previewHoverDelay"
 }
+
+extension SettingsKey {
+    /// Bool, default true. The hub shows memory + GPU gauges while nothing is hovered (sampled ~1 Hz only while the ring is open).
+    public static let showHubGauges = "showHubGauges"
+}
