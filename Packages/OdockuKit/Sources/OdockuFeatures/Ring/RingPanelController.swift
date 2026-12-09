@@ -21,6 +21,9 @@ public final class RingPanelController {
     var generation = 0
     /// The ring's centre in global screen coordinates (y-up), set on show.
     var ringCenter: NSPoint = .zero
+    /// Runs once the ring has fully closed. Apps that dismiss themselves when they lose focus (the Apps launcher,
+    /// a.k.a. Launchpad) must open only after the ring's panel is gone, or they close again at once.
+    var afterHide: (() -> Void)?
 
     let launcher: any AppLauncher
     let windowService: any WindowService
@@ -70,6 +73,10 @@ public final class RingPanelController {
         let mouse = NSEvent.mouseLocation
         let screens = NSScreen.screens
         guard let index = RingPosition.screenIndex(for: mouse, in: screens.map(\.frame)) else { return }
+        if let action = afterHide {  // reopened before the close finished: don't lose the pending launch
+            afterHide = nil
+            action()
+        }
         let screen = screens[index]
         flushPendingPins() // never drop edits held by a ring that is reopened without closing
         model.reload()
@@ -175,7 +182,7 @@ public final class RingPanelController {
             guard target != .unavailable else { return }
             if allowsStack, case .folder(let url) = target { return toggleStack(for: inner, folder: url) }
             hide()
-            if target == .settings { model.openSettings?() } else { launcher.open(target) }
+            if target == .settings { model.openSettings?() } else { afterHide = { [launcher] in launcher.open(target) } }
         case .bin:
             openBin()
         }
@@ -197,6 +204,10 @@ public final class RingPanelController {
     private func finishHide(_ token: Int) {
         guard generation == token, let panel else { return }  // reopened meanwhile
         panel.orderOut(nil)
+        if let action = afterHide {
+            afterHide = nil
+            action()
+        }
         panel.contentView = nil  // release the SwiftUI tree + icons while closed
         panel.alphaValue = 1
         log.info("Ring hidden")
