@@ -9,12 +9,15 @@ import SwiftUI
 struct RingOverlayView: View {
     let model: RingViewModel
     let preview: PreviewController
+    let stacks: StackController
     let ringCenter: CGPoint
     /// Where the pointer was; differs from `ringCenter` when the ring is clamped near a screen edge.
     let pointer: CGPoint
     /// Height of the screen the overlay covers, to keep the hint pill clear of a ring opened near the bottom.
     let screenHeight: CGFloat
     let onOpen: (RingItem) -> Void
+    let onOpenStackEntry: (URL) -> Void
+    let onOpenStackFolder: () -> Void
     let onDismiss: () -> Void
 
     private typealias M = GlassTokens.Motion
@@ -48,6 +51,10 @@ struct RingOverlayView: View {
                 .position(ringCenter)
             if let target = preview.target {
                 PreviewPanelView(controller: preview, target: target).id(target.app.id)
+            }
+            if let target = stacks.target {
+                StackPanelView(target: target, onOpen: onOpenStackEntry, onOpenFolder: onOpenStackFolder)
+                    .id(target.item.id)
             }
         }
         .ignoresSafeArea()

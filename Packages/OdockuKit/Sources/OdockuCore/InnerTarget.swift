@@ -4,7 +4,7 @@ import Foundation
 public enum InnerTarget: Equatable, Sendable {
     /// An application bundle to launch or activate.
     case app(URL)
-    /// A folder to show in Finder (stacks replace this later).
+    /// A folder: opens as a stack on click (Finder via the stack's "Open in Finder").
     case folder(URL)
     /// Odocku's own Settings window. The ring's view opens it (SwiftUI owns `openSettings`).
     case settings

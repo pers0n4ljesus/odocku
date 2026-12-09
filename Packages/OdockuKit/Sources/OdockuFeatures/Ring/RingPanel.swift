@@ -3,6 +3,8 @@ import AppKit
 /// Borderless panel that can take key focus (for Esc and preview navigation) without activating Odocku.
 final class RingPanel: NSPanel {
     var onCancel: (() -> Void)?
+    /// Esc. Defaults to `onCancel`; the controller closes an open stack first.
+    var onEscape: (() -> Void)?
     /// Sees every key press first; return true to consume it (preview navigation).
     var onKeyDown: ((NSEvent) -> Bool)?
     /// Sees secondary clicks (right-click, ⌃-click) first; return true to consume them (app context menu).
@@ -17,7 +19,7 @@ final class RingPanel: NSPanel {
     }
 
     override var canBecomeKey: Bool { true }
-    override func cancelOperation(_ sender: Any?) { onCancel?() }
+    override func cancelOperation(_ sender: Any?) { (onEscape ?? onCancel)?() }
     override func resignKey() {
         super.resignKey()
         onCancel?()

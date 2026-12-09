@@ -25,6 +25,8 @@ public final class RingPanelController {
     let launcher: any AppLauncher
     let windowService: any WindowService
     let preview: PreviewController
+    let stacks = StackController()
+    var stackMenu: StackListMenu?
     let appActions: any AppActions
     /// Retained while its menu is up (NSMenu items only hold it weakly).
     var contextMenu: AppContextMenu?
@@ -50,7 +52,8 @@ public final class RingPanelController {
         }
         model.onBinDrop = { [weak self] urls in self?.handleBinDrop(urls) ?? false }
         model.onPinEdit = { [weak self] edit in self?.apply(edit) }
-        model.onHoveredChange = { [weak preview] id in preview?.hoverChanged(id) }
+        stacks.onList = { [weak self] request in self?.presentStackList(request) }
+        model.onHoveredChange = { [weak self] id in self?.hoveredChanged(id) }
         // Event-driven: a display change while open would leave the ring on a stale frame.
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
@@ -93,17 +96,21 @@ public final class RingPanelController {
         let x = center.x - frame.minX
         let y = frame.maxY - center.y
 
+        stacks.configure(ringCenter: CGPoint(x: x, y: y), screenSize: frame.size)
         preview.configure(
             ringCenter: CGPoint(x: x, y: y), screenSize: frame.size, scale: screen.backingScaleFactor)
         panel.contentView = NSHostingView(
             rootView: RingOverlayView(
                 model: model,
                 preview: preview,
+                stacks: stacks,
                 ringCenter: CGPoint(x: x, y: y),
                 pointer: CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y),
                 screenHeight: frame.height,
                 onOpen: { [weak self] item in self?.open(item) },
-                onDismiss: { [weak self] in self?.hide() }))
+                onOpenStackEntry: { [weak self] url in self?.openStackEntry(url) },
+                onOpenStackFolder: { [weak self] in self?.openStackFolder() },
+                onDismiss: { [weak self] in self?.cancel() }))
         panel.ignoresMouseEvents = false
         panel.alphaValue = reduceMotion ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
@@ -124,6 +131,7 @@ public final class RingPanelController {
         model.hoveredID = nil
         model.gauges.stop()
         preview.reset()
+        stacks.close()
         if RingMotion.reduceMotion {
             fade(panel, to: 0) { [weak self] in self?.finishHide(token) }
         } else {
@@ -138,7 +146,7 @@ public final class RingPanelController {
     /// Hold-to-peek release: launches the hovered item (if any) and always closes the ring.
     public func commitHovered() {
         guard isOpen else { return }
-        if let item = model.hoveredItem { open(item) }
+        if let item = model.hoveredItem { open(item, allowsStack: false) }
         hide()
     }
 
@@ -157,7 +165,7 @@ public final class RingPanelController {
     public func endPointerHover() { model.pointerDrivesHover = false }
 
     /// The ring always closes once something is opened; items with nothing to open leave it up.
-    private func open(_ item: RingItem) {
+    func open(_ item: RingItem, allowsStack: Bool = true) {
         switch item {
         case .app(let app, _):
             hide()
@@ -165,6 +173,7 @@ public final class RingPanelController {
         case .inner(let inner):
             let target = inner.target()
             guard target != .unavailable else { return }
+            if allowsStack, case .folder(let url) = target { return toggleStack(for: inner, folder: url) }
             hide()
             if target == .settings { model.openSettings?() } else { launcher.open(target) }
         case .bin:
@@ -217,6 +226,7 @@ public final class RingPanelController {
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false
         panel.onCancel = { [weak self] in self?.hide() }
+        panel.onEscape = { [weak self] in self?.cancel() }
         panel.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
         panel.onSecondaryClick = { [weak self] event in self?.handleSecondaryClick(event) ?? false }
         return panel

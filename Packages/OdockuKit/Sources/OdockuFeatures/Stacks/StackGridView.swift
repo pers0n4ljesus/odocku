@@ -1,0 +1,68 @@
+import OdockuCore
+import OdockuDesign
+import OdockuSystem
+import SwiftUI
+
+/// The grid: one glass panel beside the ring with a scrollable grid of icons and names, and an Open in
+/// Finder button in its top corner. The panel slides in by its real position; only the content fades.
+struct StackGridView: View {
+    let target: StackController.Target
+    let onOpen: (URL) -> Void
+    let onOpenFolder: () -> Void
+
+    @State private var shown = RingMotion.reduceMotion
+    @State private var hovered: URL?
+    private typealias S = GlassTokens.Stack
+
+    var body: some View {
+        let p = target.placement
+        let grid = StackGridLayout(count: target.entries.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
+        let slide = (p.side == .trailing ? -1 : 1) * S.slideDistance
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                Button(action: onOpenFolder) {
+                    Image(systemName: "folder").frame(width: S.gridHeaderHeight, height: S.gridHeaderHeight)
+                }
+                .buttonStyle(.plain)
+                .help("Open in Finder")
+                .accessibilityLabel("Open in Finder")
+            }
+            .frame(height: S.gridHeaderHeight)
+            if grid.rows > 0 {
+                ScrollView {
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(S.gridCellWidth), spacing: 0), count: grid.columns), spacing: 0) {
+                        ForEach(target.entries) { cell($0) }
+                    }
+                }
+                .scrollIndicators(.never)
+                .frame(height: CGFloat(grid.visibleRows) * S.gridCellHeight)
+            }
+        }
+        .padding(S.gridPadding)
+        .frame(width: p.width, height: p.height)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: S.gridCorner, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture {}  // taps on the panel's gaps don't dismiss
+        .position(x: p.x + p.width / 2 + (shown ? 0 : slide), y: p.y + p.height / 2)
+        .animation(S.spring, value: shown)
+        .onAppear { shown = true }
+    }
+
+    private func cell(_ entry: StackEntry) -> some View {
+        VStack(spacing: 4) {
+            Image(nsImage: IconCache.shared.icon(forFileAt: entry.url, pointSize: S.iconSize)).resizable()
+                .frame(width: S.iconSize, height: S.iconSize)
+                .scaleEffect(hovered == entry.url ? S.hoverScale : 1)
+                .animation(S.spring, value: hovered)
+            Text(entry.name).font(.caption).lineLimit(2).multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 4)
+        .frame(width: S.gridCellWidth, height: S.gridCellHeight, alignment: .top)
+        .contentShape(Rectangle())
+        .onHover { hovered = $0 ? entry.url : (hovered == entry.url ? nil : hovered) }
+        .onTapGesture { onOpen(entry.url) }
+        .accessibilityLabel(entry.name)
+        .accessibilityAddTraits(.isButton)
+    }
+}

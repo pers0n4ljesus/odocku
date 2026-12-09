@@ -46,3 +46,8 @@ extension SettingsKey {
     /// `HubStatsStyle` raw value, default fluid. What the hub shows while nothing is hovered (sampled ~1 Hz only while the ring is open).
     public static let hubStatsStyle = "hubStatsStyle"
 }
+
+extension SettingsKey {
+    /// `StackViewStyle` raw value, default fan. How Downloads, Documents and Applications open on click.
+    public static let stacksView = "stacksView"
+}

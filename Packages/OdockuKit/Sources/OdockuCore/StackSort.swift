@@ -1,0 +1,33 @@
+import Foundation
+
+/// How a stack orders its entries, like the macOS Dock's defaults. Folders are not grouped separately.
+public enum StackSort: Equatable, Sendable {
+    /// Newest first by date added, falling back to date modified (Downloads).
+    case dateAdded
+    /// Finder-style name order (Documents, Applications).
+    case name
+
+    public static func policy(for item: InnerItem) -> StackSort {
+        item == .downloads ? .dateAdded : .name
+    }
+
+    public func sorted(_ entries: [StackEntry]) -> [StackEntry] {
+        switch self {
+        case .name:
+            return entries.sorted(by: Self.nameOrder)
+        case .dateAdded:
+            return entries.sorted { a, b in
+                switch (a.dateAdded ?? a.dateModified, b.dateAdded ?? b.dateModified) {
+                case let (x?, y?) where x != y: return x > y
+                case (nil, _?): return false
+                case (_?, nil): return true
+                default: return Self.nameOrder(a, b)
+                }
+            }
+        }
+    }
+
+    private static func nameOrder(_ a: StackEntry, _ b: StackEntry) -> Bool {
+        a.name.localizedStandardCompare(b.name) == .orderedAscending
+    }
+}

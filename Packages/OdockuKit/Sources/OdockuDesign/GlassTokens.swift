@@ -161,4 +161,36 @@ public enum GlassTokens {
         public static let openScale: CGFloat = 0.6
         public static let openDuration: Double = 0.18
     }
+
+    /// Stacks (Downloads, Documents, Applications) beside the ring (user decision 2026-12-09).
+    public enum Stack {
+        public static let gapFromRing: CGFloat = 18
+        public static let screenMargin: CGFloat = 12
+        public static let iconSize: CGFloat = 48
+        /// Fan: at most this many items including the Open in Finder chip; each takes `fanStep` of height.
+        public static let maxFanItems = 10
+        public static let fanStep: CGFloat = 54
+        /// Horizontal bow per index squared (points): the column curves away from the ring.
+        public static let fanBow: CGFloat = 1.1
+        public static let labelGap: CGFloat = 8
+        public static let labelMaxWidth: CGFloat = 180
+        public static let labelHPadding: CGFloat = 10
+        public static let labelVPadding: CGFloat = 4
+        public static let hoverScale: CGFloat = 1.12
+        /// Items grow out of the anchor; the grid slides in this far from the ring.
+        public static let slideDistance: CGFloat = 14
+        public static let spring = Animation.spring(duration: 0.28, bounce: 0.12)
+        /// Delay between consecutive fan items as they open.
+        public static let staggerDelay: Double = 0.012
+
+        public static let gridMaxColumns = 4
+        public static let gridMaxVisibleRows = 4
+        public static let gridCellWidth: CGFloat = 92
+        public static let gridCellHeight: CGFloat = 88
+        public static let gridPadding: CGFloat = 12
+        public static let gridCorner: CGFloat = 26
+        public static let gridHeaderHeight: CGFloat = 26
+        public static let gridMinWidth: CGFloat = 120
+        public static let menuIconSize: CGFloat = 16
+    }
 }
