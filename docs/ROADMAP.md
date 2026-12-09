@@ -33,7 +33,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] `DockController.hide()/restore()` saving user originals; restore on quit
 - [x] DockGuard LaunchAgent helper (SMAppService) restoring Dock on crash
 - [x] Dock options applied system-wide (minimise effect, double-click title bar, recents)
-- [ ] Keep in sync with macOS Dock
+- [x] Keep in sync with macOS Dock
 
 ## M4 · Windows & previews
 - [ ] `WindowService`: list windows per app (incl. minimised / other Spaces / hidden flags), focus, minimise, close via AX
@@ -45,7 +45,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 ## M5 · Menus, Bin, editing
 - [ ] [ui] App context menu with Options submenu, ⌥ Force Quit (`04-app-context-menu.png`)
 - [ ] [ui] Bin slot: full/empty icon, menu, Empty Bin alert, drag-to-delete, eject disks (`03-bin-menu-empty.png`)
-- [ ] Drag to reorder / drag off to remove / drop from Finder to pin
+- [ ] Drag to reorder / drag off to remove / drop from Finder to pin (sync on: write back to `persistent-apps` + Dock restart)
 - [ ] Stacks (Downloads/Documents) as Fan / Grid / List
 - [ ] Ring full → second ring or pages
 - [ ] [spike] Notification badges feasibility

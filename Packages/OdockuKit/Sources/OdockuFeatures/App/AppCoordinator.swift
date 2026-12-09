@@ -72,6 +72,17 @@ public final class AppCoordinator {
         if on { dock.hide() } else { dock.restore() }
     }
 
+    /// Copies the macOS Dock's pinned apps into Odocku's own list (Settings › Native Dock › Import).
+    public func importFromMacDock() {
+        PinnedAppsStore.save(LiveDockPrefs().readItems().pinned)
+    }
+
+    /// Persists "Keep in sync with macOS Dock". Turning it off with no own list imports first, so the ring never empties.
+    public func setSyncWithMacDock(_ on: Bool) {
+        if !on, PinnedAppsStore.load() == nil { importFromMacDock() }
+        UserDefaults.standard.set(on, forKey: SettingsKey.syncWithMacDock)
+    }
+
     private func syncDockState() {
         dockHidden = dock.isHidden
         dockGuardNeedsApproval = dock.needsApproval

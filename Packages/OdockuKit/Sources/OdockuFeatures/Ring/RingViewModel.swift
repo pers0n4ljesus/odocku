@@ -36,7 +36,9 @@ final class RingViewModel {
     var appCount: Int { model.pinned.count + model.recent.count }
 
     func reload() {
-        let items = dockPrefs.readItems()
+        let items = RingItemSource.effective(
+            dock: dockPrefs.readItems(), syncWithDock: RingItemSource.syncEnabled(),
+            ownPinned: PinnedAppsStore.load())
         model = RingModel(
             pinned: items.pinned, recent: items.recent, running: AppMonitor.runningApps(),
             options: .init(

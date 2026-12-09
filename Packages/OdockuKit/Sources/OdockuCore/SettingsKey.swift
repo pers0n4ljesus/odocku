@@ -27,4 +27,10 @@ public enum SettingsKey {
 
     /// Bool, default false. Hide the native macOS Dock while Odocku runs (see `DockController`).
     public static let hideNativeDock = "hideNativeDock"
+
+    /// Bool, default true. On: the ring reads the macOS Dock live. Off: it uses Odocku's own pinned list.
+    public static let syncWithMacDock = "syncWithMacDock"
+
+    /// JSON `[PinnedApp]`, absent until the user imports. Odocku's own pinned apps when sync is off. Use `PinnedAppsStore`.
+    public static let ownPinnedApps = "ownPinnedApps"
 }
