@@ -8,6 +8,13 @@ import os
 /// Borderless panel that can take key focus (for Esc / type-to-search) without activating Odocku.
 final class RingPanel: NSPanel {
     var onCancel: (() -> Void)?
+    /// Sees every key press first; return true to consume it (preview navigation).
+    var onKeyDown: ((NSEvent) -> Bool)?
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, onKeyDown?(event) == true { return }
+        super.sendEvent(event)
+    }
 
     override var canBecomeKey: Bool { true }
     override func cancelOperation(_ sender: Any?) { onCancel?() }
@@ -165,6 +172,19 @@ public final class RingPanelController {
         }
     }
 
+    /// ← → ↑ ↓ choose a window preview, Return focuses it. Other keys (Esc) go on as usual.
+    private func handleKey(_ event: NSEvent) -> Bool {
+        guard isOpen else { return false }
+        switch event.specialKey {
+        case .leftArrow?: return preview.moveSelection(.left)
+        case .rightArrow?: return preview.moveSelection(.right)
+        case .upArrow?: return preview.moveSelection(.up)
+        case .downArrow?: return preview.moveSelection(.down)
+        case .carriageReturn?, .enter?: return preview.activateSelection()
+        default: return false
+        }
+    }
+
     private func finishHide(_ token: Int) {
         guard generation == token, let panel else { return }  // reopened meanwhile
         panel.orderOut(nil)
@@ -197,6 +217,7 @@ public final class RingPanelController {
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false
         panel.onCancel = { [weak self] in self?.hide() }
+        panel.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
         return panel
     }
 }

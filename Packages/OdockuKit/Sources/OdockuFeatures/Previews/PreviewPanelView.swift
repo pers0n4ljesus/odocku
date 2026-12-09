@@ -11,7 +11,6 @@ struct PreviewPanelView: View {
     let target: PreviewController.Target
 
     @State private var shown = false
-    @State private var hoveredWindow: UInt32?
     private typealias P = GlassTokens.Preview
 
     var body: some View {
@@ -40,17 +39,24 @@ struct PreviewPanelView: View {
                         let window = target.windows[index]
                         PreviewTileView(
                             window: window, app: target.app, image: controller.thumbnails[window.id],
-                            isHovered: hoveredWindow == window.id,
-                            onHover: { hoveredWindow = $0 ? window.id : (hoveredWindow == window.id ? nil : hoveredWindow) },
+                            isHovered: controller.selectedWindow == window.id,
+                            onHover: { controller.tileHoverChanged($0, id: window.id) },
                             onTap: { controller.activate(window) })
+                        .id(window.id)
                     }
                 }
             }
         }
         if grid.scrolls {
-            ScrollView(.horizontal) { columns }
-                .scrollIndicators(.never)
-                .frame(width: grid.visibleWidth, height: PreviewMetrics.gridHeight(grid))
+            ScrollViewReader { reader in
+                ScrollView(.horizontal) { columns }
+                    .scrollIndicators(.never)
+                    .onChange(of: controller.selectedWindow) { _, id in  // keep the keyboard selection in view
+                        guard let id else { return }
+                        withAnimation(.easeOut(duration: P.openDuration)) { reader.scrollTo(id) }
+                    }
+            }
+            .frame(width: grid.visibleWidth, height: PreviewMetrics.gridHeight(grid))
         } else {
             columns.frame(width: grid.visibleWidth, height: PreviewMetrics.gridHeight(grid))
         }
@@ -62,10 +68,10 @@ struct PreviewPanelView: View {
                 Circle()
                     .fill(.white)
                     .frame(width: P.dotSize, height: P.dotSize)
-                    .opacity(hoveredWindow == window.id ? 1 : P.dotDimOpacity)
+                    .opacity(controller.selectedWindow == window.id ? 1 : P.dotDimOpacity)
             }
         }
-        .animation(.easeOut(duration: P.openDuration), value: hoveredWindow)
+        .animation(.easeOut(duration: P.openDuration), value: controller.selectedWindow)
         .accessibilityHidden(true)
     }
 }

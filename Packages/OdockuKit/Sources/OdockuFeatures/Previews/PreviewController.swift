@@ -19,6 +19,8 @@ final class PreviewController {
 
     private(set) var target: Target?
     private(set) var thumbnails: [UInt32: CGImage] = [:]
+    /// The highlighted window (lit dot): follows the pointer over tiles and the arrow keys.
+    private(set) var selectedWindow: UInt32?
 
     /// Thumbnail session of the current ring opening.
     @ObservationIgnored var session: () -> Int = { 0 }
@@ -110,6 +112,27 @@ final class PreviewController {
 
     func activate(_ window: WindowInfo) { onActivate(window) }
 
+    func tileHoverChanged(_ hovering: Bool, id: UInt32) {
+        if hovering { selectedWindow = id } else if selectedWindow == id { selectedWindow = nil }
+    }
+
+    /// Arrow keys. False when no previews are showing (the key isn't ours).
+    func moveSelection(_ direction: PreviewGrid.Direction) -> Bool {
+        guard let target else { return false }
+        let current = selectedWindow.flatMap { id in target.windows.firstIndex { $0.id == id } }
+        if let next = target.grid.step(from: current, direction) { selectedWindow = target.windows[next].id }
+        return true
+    }
+
+    /// Return: focuses the selected window, or the frontmost one when none is. False when no previews are showing.
+    func activateSelection() -> Bool {
+        guard let target,
+            let window = target.windows.first(where: { $0.id == selectedWindow }) ?? target.windows.first
+        else { return false }
+        activate(window)
+        return true
+    }
+
     // MARK: - Private
 
     private static var isEnabled: Bool {
@@ -135,6 +158,7 @@ final class PreviewController {
         loadTask?.cancel()
         pending = nil
         target = nil
+        selectedWindow = nil
         thumbnails = [:]
         model.previewCount = nil
     }
