@@ -68,8 +68,10 @@ final class RingViewModel {
             dock: dockPrefs.readItems(), syncWithDock: RingItemSource.syncEnabled(),
             ownPinned: PinnedAppsStore.load())
         if let pinnedOverride { items.pinned = pinnedOverride }
+        var running = AppMonitor.runningApps()
+        running += RingDebugApps.extra(excluding: Set((items.pinned + running).map(\.id)))
         model = RingModel(
-            pinned: items.pinned, recent: items.recent, running: AppMonitor.runningApps(),
+            pinned: items.pinned, recent: items.recent, running: running,
             options: .init(
                 showInnerRing: UserDefaults.standard.object(forKey: SettingsKey.showInnerRing) as? Bool ?? true,
                 showRecent: items.showRecents, dividerSpan: GlassTokens.Ring.dividerSpan))
