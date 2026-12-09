@@ -51,7 +51,6 @@ public enum GlassTokens {
         public static let hubSpacing: CGFloat = 2
         public static let hubButtonSize: CGFloat = 20
         public static let hubButtonGlyphSize: CGFloat = 10
-        public static let hubButtonSpacing: CGFloat = 6
     }
 
     /// Hint pill at the bottom of the screen (`01-ring-invoked.png`).

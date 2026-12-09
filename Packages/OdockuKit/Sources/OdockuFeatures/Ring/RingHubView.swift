@@ -2,8 +2,8 @@ import OdockuCore
 import OdockuDesign
 import SwiftUI
 
-/// Centre hub: quick buttons when idle, hovered item name + subtitle otherwise. No search: Spotlight
-/// already does that (user decision 2026-12-09).
+/// Centre hub: a Settings button when idle, hovered item name + subtitle otherwise. No search (Spotlight
+/// does it) and no hide-Dock toggle (menu bar + Settings have it) — user decisions 2026-12-09.
 /// Its glass disc is part of `RingGlassShape`; this view only draws the content on top.
 struct RingHubView: View {
     let title: String?
@@ -23,10 +23,7 @@ struct RingHubView: View {
                     Text(subtitle).font(.caption2).foregroundStyle(.secondary)
                 }
             } else {
-                HStack(spacing: R.hubButtonSpacing * scale) {
-                    hubButton("gearshape", label: "Settings", action: onSettings)
-                    hubButton("eye.slash", label: "Hide Dock") {}  // Native Dock hiding lands in M3.
-                }
+                hubButton("gearshape", label: "Settings", action: onSettings)
             }
         }
         .padding(R.hubSpacing * 3 * scale)
