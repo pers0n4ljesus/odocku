@@ -123,7 +123,9 @@ public final class RingPanelController {
         log.info("Ring shown with \(self.model.appCount) apps")
     }
 
-    public func hide() {
+    /// `animated: false` removes the ring at once, for things that open over it (Spotlight's app grid would
+    /// otherwise appear only after the ring's close animation, under the fading scrim).
+    public func hide(animated: Bool = true) {
         guard isOpen, let panel else { return }
         isOpen = false
         flushPendingPins()
@@ -135,7 +137,9 @@ public final class RingPanelController {
         model.gauges.stop()
         preview.reset()
         stacks.close()
-        if RingMotion.reduceMotion {
+        if !animated {
+            finishHide(token)
+        } else if RingMotion.reduceMotion {
             fade(panel, to: 0) { [weak self] in self?.finishHide(token) }
         } else {
             withAnimation(RingMotion.close) {
@@ -177,7 +181,7 @@ public final class RingPanelController {
             let target = inner.target()
             guard target != .unavailable else { return }
             if allowsStack, case .folder(let url) = target { return toggleStack(for: inner, folder: url) }
-            hide()
+            hide(animated: inner != .launchpad)
             guard target != .settings else {
                 model.openSettings?()
                 return
