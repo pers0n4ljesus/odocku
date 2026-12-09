@@ -39,14 +39,22 @@ public enum WindowListMerger {
         /// Off-screen windows AX doesn't list: keep only real windows on some other Space. One on a Space that is
         /// showing is ordered out (AX would list it otherwise), unless the app is hidden. Without the Space
         /// lookup, fall back to "has a CG title" (needs Screen Recording).
+        /// With Screen Recording (CG titles readable, "" when untitled) an untitled one is a panel or helper
+        /// (Lightroom's side panels, a browser's popovers), not a window of its own.
         func keepUnmatchedOffscreen(_ record: CGWindowRecord) -> Bool {
             if record.isOnCurrentSpace == true && !appHidden { return false }
+            if let title = record.title, title.isEmpty { return false }
             return record.isOnAnySpace ?? !(record.title ?? "").isEmpty
         }
 
+        /// Kept only because they're off-screen on some Space, with no AX window behind them.
+        var speculative = Set<UInt32>()
         for record in candidates {
             let match = takeAX(for: record)
-            if match == nil && !record.isOnScreen && !keepUnmatchedOffscreen(record) { continue }
+            if match == nil && !record.isOnScreen {
+                guard keepUnmatchedOffscreen(record) else { continue }
+                speculative.insert(record.id)
+            }
             let isMinimized = match?.isMinimized ?? false
             let title = match.flatMap { $0.title.isEmpty ? nil : $0.title } ?? record.title ?? ""
             // Minimised and hidden windows live on no Space of their own, so they are not "other Space".
@@ -63,6 +71,17 @@ public enum WindowListMerger {
             minimized.append(info(
                 id: id, title: record.title, frame: frame, minimized: true, onSpace: true, axTitle: record.title))
         }
-        return current + otherSpaces + minimized
+        // A browser in full screen leaves a same-titled, same-sized copy off-screen: show the real window once.
+        let confirmed = Set((current + otherSpaces + minimized).filter { !speculative.contains($0.id) }
+            .map { DuplicateKey(title: $0.title, frame: $0.frame) })
+        func isCopy(_ window: WindowInfo) -> Bool {
+            speculative.contains(window.id) && confirmed.contains(DuplicateKey(title: window.title, frame: window.frame))
+        }
+        return (current + otherSpaces + minimized).filter { !isCopy($0) }
+    }
+
+    private struct DuplicateKey: Hashable {
+        let title: String
+        let frame: WindowFrame
     }
 }

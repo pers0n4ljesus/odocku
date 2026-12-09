@@ -99,4 +99,40 @@ struct WindowListMergerTests {
         #expect(result.first?.title == "CG title")
         #expect(result.first?.axTitle == "")
     }
+
+    @Test func dropsUntitledPanelsOnOtherSpacesWhenTitlesAreReadable() {
+        // Lightroom on another Space: titled main window plus untitled side panels, none listed by AX.
+        let panel = WindowFrame(x: 0, y: 88, width: 324, height: 492)
+        let result = merge([
+            cg(1, title: "Catalog - Lightroom", onScreen: false, onAnySpace: true, onCurrentSpace: false),
+            cg(2, frame: panel, title: "", onScreen: false, onAnySpace: true, onCurrentSpace: false),
+        ])
+        #expect(result.map(\.id) == [1])
+    }
+
+    @Test func untitledOtherSpaceWindowKeptWithoutScreenRecording() {
+        // nil title = titles unreadable: the Space lookup alone decides, as before.
+        let result = merge([cg(1, title: nil, onScreen: false, onAnySpace: true, onCurrentSpace: false)])
+        #expect(result.map(\.id) == [1])
+    }
+
+    @Test func dropsFullScreenCopyOfAVisibleWindow() {
+        // A full-screen browser leaves an off-screen copy with the same title and size.
+        let result = merge(
+            [
+                cg(287, title: "Video - YouTube", onScreen: false, onAnySpace: true, onCurrentSpace: false),
+                cg(49, title: "Video - YouTube", onScreen: true),
+            ], [ax(49, "Video - YouTube")])
+        #expect(result.map(\.id) == [49])
+    }
+
+    @Test func keepsSameTitledWindowsThatDiffer() {
+        let other = WindowFrame(x: 100, y: 100, width: 800, height: 600)
+        let result = merge(
+            [
+                cg(1, frame: other, title: "New Tab", onScreen: false, onAnySpace: true, onCurrentSpace: false),
+                cg(2, title: "New Tab", onScreen: true),
+            ], [ax(2, "New Tab")])
+        #expect(Set(result.map(\.id)) == [1, 2])
+    }
 }

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A window rectangle in global screen points. Core stays free of CoreGraphics types, so this mirrors `CGRect`.
-public struct WindowFrame: Equatable, Sendable {
+public struct WindowFrame: Hashable, Sendable {
     public var x: Double
     public var y: Double
     public var width: Double
