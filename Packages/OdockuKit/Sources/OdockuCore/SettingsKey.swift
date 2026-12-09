@@ -51,3 +51,8 @@ extension SettingsKey {
     /// `StackViewStyle` raw value, default fan. How Downloads, Documents and Applications open on click.
     public static let stacksView = "stacksView"
 }
+
+extension SettingsKey {
+    /// `RingFullMode` raw value, default secondRing. What the ring does when it is too full for the screen.
+    public static let ringFullMode = "ringFullMode"
+}

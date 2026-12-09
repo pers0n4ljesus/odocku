@@ -56,6 +56,22 @@ public enum GlassTokens {
         /// The dragged app's origin slot: invisible but still hit-testable, so its gesture keeps running.
         public static let dragOriginOpacity: Double = 0.001
         public static let dragFade = Animation.easeOut(duration: 0.12)
+
+        // MARK: Ring full (second ring / pages)
+        /// Screen room kept free around a full ring: its max platter radius is half the usable height minus this.
+        public static let fullScreenMargin: CGFloat = 40
+        /// Scroll distance (points) of one trackpad gesture that turns a page.
+        public static let pageScrollThreshold: Double = 36
+        /// Slot content crossfades on a page change (the glass never animates).
+        public static let pageFade = Animation.easeInOut(duration: 0.18)
+        /// Page dots below the platter: not glass.
+        public static let pageDot: CGFloat = 6
+        public static let pageDotGap: CGFloat = 8
+        public static let pageDotSpacing: CGFloat = 6
+        public static let pageDotActiveOpacity: Double = 0.95
+        public static let pageDotOpacity: Double = 0.35
+        /// Extra room the screen clamp keeps below a paged ring for its dots.
+        public static let pageDotsReserve: CGFloat = pageDotGap + pageDot + 6
     }
 
     /// Hub fluid gauges: memory used (left, blue) │ GPU busy (right, green).

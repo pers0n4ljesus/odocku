@@ -20,19 +20,14 @@ struct RingView: View {
     var body: some View {
         // Crisp content on the glass bands (no glass inside glass).
         ZStack {
-            let offsets = model.slotOffsets
-            ForEach(Array(model.placements.enumerated()), id: \.element) { index, placement in
-                let offset = offsets.indices.contains(index) ? offsets[index] : 0
-                Group {
-                    switch placement.entry {
-                    case .divider:
-                        // Rotating the full-platter frame swings the line along the arc about the centre.
-                        RingDividerView(placement: placement, geometry: g).rotationEffect(.degrees(offset))
-                    case .item:
-                        if let item = model.item(for: placement) { outerSlot(item, placement.rotated(by: offset)) }
-                    }
-                }
-                .animation(R.hoverSpring, value: offset)
+            // Slot content crossfades on a page change; the glass behind it never animates.
+            ZStack { track(model.placements, offsets: model.slotOffsets, radius: g.trackRadius) }
+                .id(model.firstRingContentID)
+                .transition(.opacity)
+            if let radius = g.secondTrackRadius {
+                ZStack { track(model.secondPlacements, offsets: model.secondOffsets, radius: radius) }
+                    .id(model.page)
+                    .transition(.opacity)
             }
 
             ForEach(model.innerPlacements, id: \.self) { placement in
@@ -43,6 +38,8 @@ struct RingView: View {
             }
 
             if let drag = model.drag { RingDraggedIcon(drag: drag, slotSize: slotSize).zIndex(2) }
+
+            if model.hasPages { RingPageDots(count: model.pageCount, current: model.page, platterDiameter: g.platterDiameter) }
 
             RingHubView(title: model.hubTitle, subtitle: model.hubSubtitle, geometry: g, gauges: model.gauges)
         }
@@ -60,8 +57,27 @@ struct RingView: View {
         }
     }
 
+    /// One outer track's dividers and slots, nudged by the hover/drag `offsets`.
+    private func track(_ placements: [RingPlacement], offsets: [Double], radius: Double) -> some View {
+        ForEach(Array(placements.enumerated()), id: \.element) { index, placement in
+            let offset = offsets.indices.contains(index) ? offsets[index] : 0
+            Group {
+                switch placement.entry {
+                case .divider:
+                    // Rotating the full-platter frame swings the line along the arc about the centre.
+                    RingDividerView(placement: placement, geometry: g, track: radius).rotationEffect(.degrees(offset))
+                case .item:
+                    if let item = model.item(for: placement) {
+                        outerSlot(item, placement.rotated(by: offset), radius: radius)
+                    }
+                }
+            }
+            .animation(R.hoverSpring, value: offset)
+        }
+    }
+
     @ViewBuilder
-    private func outerSlot(_ item: RingItem, _ placement: RingPlacement) -> some View {
+    private func outerSlot(_ item: RingItem, _ placement: RingPlacement, radius: Double) -> some View {
         let outward = placement.unitVector
         Group {
             switch item {
@@ -102,7 +118,7 @@ struct RingView: View {
                 }
             }
         }
-        .position(point(placement, radius: g.trackRadius))
+        .position(point(placement, radius: radius))
         .zIndex(model.hoveredID == item.id ? 1 : 0)  // popped icon draws over its neighbours
     }
 

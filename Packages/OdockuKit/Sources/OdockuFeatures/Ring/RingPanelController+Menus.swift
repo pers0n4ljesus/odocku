@@ -10,7 +10,7 @@ extension RingPanelController {
         let g = model.geometry
         let screenPoint = panel.convertPoint(toScreen: event.locationInWindow)
         let local = (x: g.center.x + screenPoint.x - ringCenter.x, y: g.center.y - (screenPoint.y - ringCenter.y))
-        guard let id = RingHitTest.itemID(at: local, geometry: g, outer: model.placements, inner: model.innerPlacements),
+        guard let id = model.itemID(at: local),
             let item = model.model.item(id: id)
         else { return false }
         let point = content.convert(event.locationInWindow, from: nil)

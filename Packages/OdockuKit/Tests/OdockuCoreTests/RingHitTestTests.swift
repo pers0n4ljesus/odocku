@@ -40,3 +40,33 @@ struct RingHitTestTests {
         #expect(RingHitTest.itemID(at: (0, 0), geometry: g, outer: [], inner: []) == nil)
     }
 }
+
+@Suite("RingHitTest second ring")
+struct RingHitTestSecondRingTests {
+    private let first = RingLayout.place((0..<6).map { .item(id: "f\($0)") })
+    private let second = RingLayout.place((0..<4).map { .item(id: "s\($0)") }, totalUnits: 12)
+    private var g: RingGeometry {
+        RingGeometry(units: 6, slotSize: 48, hasInnerRing: false, outerTrackRadius: 200)
+    }
+
+    private func hit(_ placement: RingPlacement, radius: Double) -> String? {
+        RingHitTest.itemID(
+            at: RingLayout.point(for: placement, radius: radius, center: g.center), geometry: g,
+            outer: first, inner: [], second: second, outerStep: g.stepAngle, secondStep: 30)
+    }
+
+    @Test func findsItemsOnBothBands() {
+        #expect(hit(first[2], radius: g.trackRadius) == "f2")
+        #expect(hit(second[1], radius: g.secondTrackRadius!) == "s1")
+    }
+
+    @Test func emptyArcOfSecondRingMisses() {
+        let empty = RingPlacement(entry: .item(id: "x"), angle: 200)
+        #expect(hit(empty, radius: g.secondTrackRadius!) == nil)
+    }
+
+    @Test func gapBetweenBandsMisses() {
+        let mid = (g.firstBandOuterRadius + g.secondBandInnerRadius!) / 2
+        #expect(hit(first[0], radius: mid) == nil)
+    }
+}

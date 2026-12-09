@@ -27,11 +27,15 @@ public struct RingGeometry: Sendable, Equatable {
     public let units: Double
     public let slotSize: Double
     public let hasInnerRing: Bool
+    /// Set when a second, concentric ring surrounds the first: the second track's radius. The first track
+    /// then sits one band stride inside it instead of fitting its content.
+    public let outerTrackRadius: Double?
 
-    public init(units: Double, slotSize: Double, hasInnerRing: Bool) {
+    public init(units: Double, slotSize: Double, hasInnerRing: Bool, outerTrackRadius: Double? = nil) {
         self.units = max(0, units)
         self.slotSize = Self.clampedSlot(slotSize)
         self.hasInnerRing = hasInnerRing
+        self.outerTrackRadius = outerTrackRadius.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
     }
 
     public static func clampedSlot(_ value: Double) -> Double {
@@ -56,25 +60,68 @@ public struct RingGeometry: Sendable, Equatable {
         (hasInnerRing ? innerBandOuterRadius : hubRadius) + Self.bandGap * scale + Self.platterMargin * scale
             + slotSize / 2
     }
-    public var trackRadius: Double { max(minTrackRadius, units * pitch / (2 * .pi)) }
+    /// Track-to-track distance of two concentric rings: a band's width plus the see-through gap.
+    public var bandStride: Double { slotSize + (2 * Self.platterMargin + Self.bandGap) * scale }
+    public var hasSecondRing: Bool { outerTrackRadius != nil }
+    /// The (first) track: content-fitted, or fixed inside the second ring.
+    public var trackRadius: Double {
+        if let outerTrackRadius { return max(minTrackRadius, outerTrackRadius - bandStride) }
+        return max(minTrackRadius, units * pitch / (2 * .pi))
+    }
+    public var secondTrackRadius: Double? { hasSecondRing ? trackRadius + bandStride : nil }
     public var outerBandInnerRadius: Double { trackRadius - slotSize / 2 - Self.platterMargin * scale }
-    public var platterRadius: Double { trackRadius + slotSize / 2 + Self.platterMargin * scale }
+    /// Outer edge of the first band (the platter's edge when there is no second ring).
+    public var firstBandOuterRadius: Double { trackRadius + slotSize / 2 + Self.platterMargin * scale }
+    public var secondBandInnerRadius: Double? {
+        secondTrackRadius.map { $0 - slotSize / 2 - Self.platterMargin * scale }
+    }
+    public var platterRadius: Double { (secondTrackRadius ?? trackRadius) + slotSize / 2 + Self.platterMargin * scale }
     public var platterDiameter: Double { platterRadius * 2 }
-    public var dividerInnerRadius: Double { trackRadius - slotSize * Self.dividerReachInSlots }
-    public var dividerOuterRadius: Double { trackRadius + slotSize * Self.dividerReachInSlots }
+    public var dividerInnerRadius: Double { dividerInnerRadius(onTrack: trackRadius) }
+    public var dividerOuterRadius: Double { dividerOuterRadius(onTrack: trackRadius) }
+    public func dividerInnerRadius(onTrack radius: Double) -> Double { radius - slotSize * Self.dividerReachInSlots }
+    public func dividerOuterRadius(onTrack radius: Double) -> Double { radius + slotSize * Self.dividerReachInSlots }
     public var center: (x: Double, y: Double) { (platterRadius, platterRadius) }
-    /// Edges of the glass, outermost first, as fractions of `platterRadius`: the outer band's outer and inner
-    /// edges, then the hub's edge (a disc). Drawn with alternating winding.
+    /// Edges of the glass, outermost first, as fractions of `platterRadius`: the second band's outer and inner
+    /// edges (when there is one), the first band's outer and inner edges, then the hub's edge (a disc).
+    /// Drawn with alternating winding.
     public var glassEdges: [Double] {
         guard platterRadius > 0 else { return [] }
-        return [platterRadius, outerBandInnerRadius, hubRadius].map { $0 / platterRadius }
+        var edges = [platterRadius]
+        if let inner = secondBandInnerRadius { edges += [inner, firstBandOuterRadius] }
+        edges += [outerBandInnerRadius, hubRadius]
+        return edges.map { $0 / platterRadius }
+    }
+
+    // MARK: Capacity ("ring full")
+    /// Most slot units a track of `radius` holds at the Dock pitch (floor).
+    public static func capacity(trackRadius radius: Double, slotSize: Double) -> Int {
+        let pitch = RingGeometry(units: 0, slotSize: slotSize, hasInnerRing: false).pitch
+        guard radius.isFinite, radius > 0 else { return 0 }
+        return Int((radius * 2 * .pi / pitch).rounded(.down))
+    }
+
+    /// Track radius whose platter has radius `maxPlatterRadius`.
+    public static func trackRadius(maxPlatterRadius: Double, slotSize: Double) -> Double {
+        let g = RingGeometry(units: 0, slotSize: slotSize, hasInnerRing: false)
+        return maxPlatterRadius - g.slotSize / 2 - platterMargin * g.scale
+    }
+
+    /// Most track units a single ring holds without its platter exceeding `maxPlatterRadius`. A ring never
+    /// shrinks below its minimum track, so the result is at least what that holds.
+    public static func capacity(maxPlatterRadius: Double, slotSize: Double, hasInnerRing: Bool) -> Int {
+        let g = RingGeometry(units: 0, slotSize: slotSize, hasInnerRing: hasInnerRing)
+        let track = max(g.minTrackRadius, trackRadius(maxPlatterRadius: maxPlatterRadius, slotSize: slotSize))
+        return capacity(trackRadius: track, slotSize: slotSize)
     }
 
     /// Angle of one slot unit on the track (0 when empty).
     public var stepAngle: Double { units > 0 ? 360 / units : 0 }
 
     /// Degrees subtended on the track by an arc of `length` points.
-    public func angle(forArc length: Double) -> Double {
-        trackRadius > 0 ? length / trackRadius * 180 / .pi : 0
+    public func angle(forArc length: Double) -> Double { angle(forArc: length, onTrack: trackRadius) }
+
+    public func angle(forArc length: Double, onTrack radius: Double) -> Double {
+        radius > 0 ? length / radius * 180 / .pi : 0
     }
 }

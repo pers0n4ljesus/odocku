@@ -49,7 +49,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Bin slot: full/empty icon, Dock-style menu (Open Bin, Empty Bin…), Empty Bin alert, drag-to-delete, eject disks — no recent-items/size menu (user decision 2026-12-09)
 - [x] Drag to reorder / drag off to remove / drop from Finder to pin (sync on: write back to `persistent-apps` + Dock restart); must also make the context menu's Keep in Odocku work with sync on
 - [x] Stacks (Downloads/Documents) as Fan / Grid / List
-- [ ] Ring full → second ring or pages
+- [x] Ring full → second ring or pages
 - [ ] [spike] Notification badges feasibility
 
 ## M6 · Settings, menu bar, onboarding

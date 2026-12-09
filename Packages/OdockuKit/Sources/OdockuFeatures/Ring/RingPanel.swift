@@ -10,10 +10,14 @@ final class RingPanel: NSPanel {
     /// Sees secondary clicks (right-click, ⌃-click) first; return true to consume them (app context menu).
     var onSecondaryClick: ((NSEvent) -> Bool)?
 
+    /// Sees scroll-wheel events first; return true to consume them (page changes).
+    var onScroll: ((NSEvent) -> Bool)?
+
     override func sendEvent(_ event: NSEvent) {
         let isSecondary = event.type == .rightMouseDown
             || (event.type == .leftMouseDown && event.modifierFlags.contains(.control))
         if isSecondary, onSecondaryClick?(event) == true { return }
+        if event.type == .scrollWheel, onScroll?(event) == true { return }
         if event.type == .keyDown, onKeyDown?(event) == true { return }
         super.sendEvent(event)
     }

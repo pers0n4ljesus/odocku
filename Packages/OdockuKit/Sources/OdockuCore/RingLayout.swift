@@ -36,11 +36,14 @@ public enum RingLayout {
 
     /// Spaces entries evenly around 360°, starting at `startAngle`.
     /// Items take one unit each; dividers take their `span`. A zero-span divider sits
-    /// halfway between its neighbours.
-    public static func place(_ entries: [RingEntry], startAngle: Double = 0) -> [RingPlacement] {
+    /// halfway between its neighbours. `totalUnits` (when larger than the entries' own) spaces them over a
+    /// longer track, leaving the rest empty: full-size rings with fewer entries keep the Dock pitch.
+    public static func place(_ entries: [RingEntry], startAngle: Double = 0, totalUnits: Double? = nil)
+        -> [RingPlacement]
+    {
         let units = Self.units(entries)
         guard units > 0 else { return [] }
-        let step = 360.0 / units
+        let step = 360.0 / max(totalUnits ?? units, units)
 
         var placements: [RingPlacement] = []
         placements.reserveCapacity(entries.count)

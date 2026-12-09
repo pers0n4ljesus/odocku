@@ -58,10 +58,7 @@ final class PreviewController {
         self.ringCenter = ringCenter
         self.screenSize = screenSize
         self.scale = Double(scale)
-        let running = model.placements.compactMap { placement -> AppItem? in
-            guard case .app(let app, _)? = model.item(for: placement), app.isRunning else { return nil }
-            return app
-        }
+        let running = (model.model.pinned + model.model.recent).filter(\.isRunning)
         warmup.start(apps: running, session: session(), scale: Double(scale))
     }
 
@@ -204,9 +201,9 @@ final class PreviewController {
 
     /// The popped slot's centre in overlay coordinates and half its size.
     private func slotGeometry(for id: String) -> (centre: CGPoint, halfExtent: Double)? {
-        guard let placement = model.placements.first(where: { $0.entry == .item(id: id) }) else { return nil }
+        guard let (placement, radius) = model.outerSlot(id: id) else { return nil }
         let g = model.geometry
-        let point = RingLayout.point(for: placement, radius: g.trackRadius, center: g.center)
+        let point = RingLayout.point(for: placement, radius: radius, center: g.center)
         let lift = g.slotSize * (GlassTokens.Ring.popScale - 1) / 2 + GlassTokens.Ring.popLift
         let v = placement.unitVector
         let centre = CGPoint(

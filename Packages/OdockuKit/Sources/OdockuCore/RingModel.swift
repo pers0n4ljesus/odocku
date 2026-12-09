@@ -1,7 +1,7 @@
 import Foundation
 
 /// Builds the ring's entries from pinned/recent/running inputs and settings.
-/// Pure and synchronous. Capacity ("ring full") handling is not done here (M5).
+/// Pure and synchronous. "Ring full" handling lives in `RingOverflow`.
 public struct RingModel: Sendable, Equatable {
     public struct Options: Sendable, Equatable {
         public var showInnerRing: Bool
@@ -27,6 +27,9 @@ public struct RingModel: Sendable, Equatable {
     public let recent: [AppItem]
     public let outerEntries: [RingEntry]
     public let innerEntries: [RingEntry]
+    /// How many leading `outerEntries` are apps (and the divider between pinned and recent); the rest is the
+    /// fixed tail: the divider, inner-off items and the Bin.
+    public let appEntryCount: Int
     private let items: [String: RingItem]
 
     public init(pinned: [AppItem], recent: [AppItem], running: [AppItem], options: Options = .init()) {
@@ -66,6 +69,7 @@ public struct RingModel: Sendable, Equatable {
             if !outer.isEmpty { outer.append(.divider(span: options.dividerSpan)) }
             outer += recentApps.map { .item(id: $0.id) }
         }
+        let appEntryCount = outer.count
         var inner: [RingEntry] = []
         if options.showInnerRing || innerList.isEmpty {
             inner = innerList.map { .item(id: $0.id) }
@@ -82,9 +86,13 @@ public struct RingModel: Sendable, Equatable {
         self.pinned = pinnedApps
         self.recent = recentApps
         self.outerEntries = outer
+        self.appEntryCount = appEntryCount
         self.innerEntries = inner
         self.items = lookup
     }
+
+    public var appEntries: [RingEntry] { Array(outerEntries.prefix(appEntryCount)) }
+    public var tailEntries: [RingEntry] { Array(outerEntries.dropFirst(appEntryCount)) }
 
     public func item(id: String) -> RingItem? { items[id] }
 }

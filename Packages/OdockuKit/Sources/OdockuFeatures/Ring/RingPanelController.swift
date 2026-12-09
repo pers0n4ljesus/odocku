@@ -21,6 +21,7 @@ public final class RingPanelController {
     var generation = 0
     /// The ring's centre in global screen coordinates (y-up), set on show.
     var ringCenter: NSPoint = .zero
+    var pageScroll = RingPageScroll()
 
     let launcher: any AppLauncher
     let windowService: any WindowService
@@ -75,6 +76,11 @@ public final class RingPanelController {
         guard let index = RingPosition.screenIndex(for: mouse, in: screens.map(\.frame)) else { return }
         let screen = screens[index]
         flushPendingPins() // never drop edits held by a ring that is reopened without closing
+        // Keep the ring out of the camera notch; the panel itself still covers the full frame.
+        let frame = screen.frame
+        var usable = frame
+        usable.size.height -= screen.safeAreaInsets.top
+        prepareRingFull(usable: usable)
         model.reload()
         model.cancelDrag()
         model.hoveredID = nil
@@ -89,12 +95,8 @@ public final class RingPanelController {
         self.panel = panel
         panel.setFrame(screen.frame, display: false)
 
-        // Keep the ring out of the camera notch; the panel itself still covers the full frame.
-        let frame = screen.frame
-        var usable = frame
-        usable.size.height -= screen.safeAreaInsets.top
         let center = RingPosition.centre(
-            anchor: RingAnchor.load(), pointer: mouse, usable: usable, radius: model.geometry.platterRadius)
+            anchor: RingAnchor.load(), pointer: mouse, usable: usable, radius: model.footprintRadius)
         ringCenter = center
         let x = center.x - frame.minX
         let y = frame.maxY - center.y
@@ -163,7 +165,7 @@ public final class RingPanelController {
         guard isOpen else { return }
         let g = model.geometry
         let local = (x: g.center.x + screenPoint.x - ringCenter.x, y: g.center.y - (screenPoint.y - ringCenter.y))
-        let id = RingHitTest.itemID(at: local, geometry: g, outer: model.placements, inner: model.innerPlacements)
+        let id = model.itemID(at: local)
         model.pointerDrivesHover = true
         if model.hoveredID != id { model.hoveredID = id }
     }
@@ -240,6 +242,7 @@ public final class RingPanelController {
         panel.onCancel = { [weak self] in self?.hide() }
         panel.onEscape = { [weak self] in self?.cancel() }
         panel.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
+        panel.onScroll = { [weak self] event in self?.handleScroll(event) ?? false }
         panel.onSecondaryClick = { [weak self] event in self?.handleSecondaryClick(event) ?? false }
         return panel
     }

@@ -50,9 +50,9 @@ extension RingPanelController {
             let v = placement.unitVector
             return CGPoint(x: origin.x + point.x - g.center.x + v.x * lift, y: origin.y + point.y - g.center.y + v.y * lift)
         }
-        if let placement = model.placements.first(where: { $0.entry == .item(id: id) }) {
+        if let slot = model.outerSlot(id: id) {
             let lift = g.slotSize * (GlassTokens.Ring.popScale - 1) / 2 + GlassTokens.Ring.popLift
-            return (centre(placement, radius: g.trackRadius, lift: lift), g.slotSize * GlassTokens.Ring.popScale / 2)
+            return (centre(slot.placement, radius: slot.radius, lift: lift), g.slotSize * GlassTokens.Ring.popScale / 2)
         }
         if let placement = model.innerPlacements.first(where: { $0.entry == .item(id: id) }) {
             return (centre(placement, radius: g.innerItemRadius), g.innerItemDiameter * GlassTokens.Ring.hoverScale / 2)

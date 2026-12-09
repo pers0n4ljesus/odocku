@@ -4,13 +4,23 @@ import OdockuCore
 import OdockuSystem
 
 /// Dragging app slots to reorder, remove or pin, and dropping apps from Finder.
+///
+/// Reordering only maps onto the first ring (page 0 when paging): those slots are the leading pinned apps, so
+/// slot index = pinned index. A pinned app dragged from the second ring or another page can be removed (drop
+/// outside) but any other drop snaps back; the pinned list is never edited by a position it can't map.
 extension RingViewModel {
+    /// Leading pinned apps whose slots are on the first ring now (0 on a later page).
+    var reorderablePinned: Int {
+        if overflow.kind == .pages && page > 0 { return 0 }
+        return min(model.pinned.count, placements.prefix { if case .item = $0.entry { true } else { false } }.count)
+    }
+
     /// Offsets that reflow the pinned slots: the drag's while dragging, else the hover push.
     var slotOffsets: [Double] {
         guard let drag else { return hoverOffsets }
         guard let target = drag.target else { return Array(repeating: 0, count: placements.count) }
         return RingDrag.offsets(
-            total: placements.count, pinnedCount: model.pinned.count, from: drag.from, target: target,
+            total: placements.count, pinnedCount: reorderablePinned, from: drag.from, target: target,
             step: geometry.stepAngle)
     }
 
@@ -30,7 +40,7 @@ extension RingViewModel {
         let zone = RingDrag.zone(of: (location.x, location.y), geometry: geometry)
         state.location = location
         state.isOutside = zone == .outside
-        state.target = zone == .band ? slotIndex(at: location, moving: state.from != nil) : nil
+        state.target = zone == .band ? slotIndex(at: location, from: state.from) : nil
         drag = state
     }
 
@@ -40,9 +50,7 @@ extension RingViewModel {
         dragChanged(id: id, location: location)
         let final = drag ?? state
         cancelDrag()
-        let overBin = RingHitTest.itemID(
-            at: (location.x, location.y), geometry: geometry, outer: placements, inner: innerPlacements)
-            == RingItem.bin.id
+        let overBin = itemID(at: (location.x, location.y)) == RingItem.bin.id
         if final.isOutside || overBin {
             if final.from != nil { onPinEdit?(.remove(id)) }  // recents just snap back
         } else if let target = final.target, target != final.from {
@@ -61,19 +69,26 @@ extension RingViewModel {
     func dropFiles(_ urls: [URL], at location: CGPoint) -> Bool {
         let apps = urls.compactMap(AppBundleReader.appItem(at:))
         guard !apps.isEmpty else { return false }
-        onPinEdit?(.insert(apps, atGap: slotIndex(at: location, moving: false) ?? model.pinned.count))
+        onPinEdit?(.insert(apps, atGap: slotIndex(at: location, from: nil) ?? model.pinned.count))
         return true
     }
 
-    /// Pinned slot index for a point: the final index when moving a pinned app, an insertion gap otherwise
-    /// (nil when that gap is beyond the pinned run).
-    private func slotIndex(at point: CGPoint, moving: Bool) -> Int? {
-        let pinnedPlacements = Array(placements.prefix(model.pinned.count))
+    /// Pinned slot index for a point on the first ring: the final index when moving a pinned app (`from`), an
+    /// insertion gap otherwise (nil when that gap is beyond the pinned run, or the point is off the first ring).
+    private func slotIndex(at point: CGPoint, from: Int?) -> Int? {
+        let count = reorderablePinned
+        let distance = hypot(point.x - geometry.center.x, point.y - geometry.center.y)
+        guard count > 0 else { return nil }
+        if geometry.hasSecondRing, distance < geometry.outerBandInnerRadius || distance > geometry.firstBandOuterRadius {
+            return nil  // over the second ring: nothing there maps to a pinned slot
+        }
+        let pinnedPlacements = Array(placements.prefix(count))
         let angle = RingDrag.angle(of: (point.x, point.y), geometry: geometry)
         let first = PinEdit.firstMovable(in: model.pinned)
-        if moving {
+        if let from {
+            guard from < count else { return nil }
             let raw = RingDrag.insertionIndex(angle: angle, pinnedPlacements: pinnedPlacements, step: geometry.stepAngle)
-            return min(max(raw, first), model.pinned.count - 1)
+            return min(max(raw, first), count - 1)
         }
         guard let gap = RingDrag.insertionGap(angle: angle, pinnedPlacements: pinnedPlacements, step: geometry.stepAngle)
         else { return nil }

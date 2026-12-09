@@ -8,9 +8,19 @@ import OdockuSystem
 @Observable
 final class RingViewModel {
     private(set) var model = RingModel(pinned: [], recent: [], running: [])
-    private(set) var placements: [RingPlacement] = []
+    var placements: [RingPlacement] = []
     private(set) var innerPlacements: [RingPlacement] = []
-    private(set) var geometry = RingGeometry(units: 0, slotSize: RingGeometry.defaultSlot, hasInnerRing: false)
+    var geometry = RingGeometry(units: 0, slotSize: RingGeometry.defaultSlot, hasInnerRing: false)
+    /// The concentric second ring's slots (empty unless the ring is full and set to a second ring).
+    var secondPlacements: [RingPlacement] = []
+    /// Angle of one slot unit on the second ring's track.
+    var secondStep: Double = 0
+    /// Ring-full state: the split, the page showing (scroll wheel) and the largest platter that fits the screen.
+    private(set) var overflow = RingOverflow.plan(
+        appEntries: [], tail: [], mode: .default, slotSize: RingGeometry.defaultSlot, hasInnerRing: false,
+        maxPlatterRadius: nil)
+    var page = 0
+    @ObservationIgnored var maxPlatterRadius: Double?
     var hoveredID: String? {
         didSet { if oldValue != hoveredID { onHoveredChange?(hoveredID) } }
     }
@@ -63,10 +73,11 @@ final class RingViewModel {
             options: .init(
                 showInnerRing: UserDefaults.standard.object(forKey: SettingsKey.showInnerRing) as? Bool ?? true,
                 showRecent: items.showRecents, dividerSpan: GlassTokens.Ring.dividerSpan))
-        placements = RingLayout.place(model.outerEntries)
-        geometry = RingGeometry(
-            units: RingLayout.units(model.outerEntries), slotSize: items.tileSize,
-            hasInnerRing: !model.innerEntries.isEmpty)
+        overflow = RingOverflow.plan(
+            appEntries: model.appEntries, tail: model.tailEntries, mode: RingFullMode.load(),
+            slotSize: items.tileSize, hasInnerRing: !model.innerEntries.isEmpty, maxPlatterRadius: maxPlatterRadius)
+        page = overflow.clamped(page: page)
+        layOutRings(slotSize: items.tileSize)
         innerPlacements = RingLayout.place(
             model.innerEntries, startAngle: RingLayout.innerStartAngle(count: model.innerEntries.count))
     }
@@ -76,13 +87,22 @@ final class RingViewModel {
         return model.item(id: id)
     }
 
-    /// Per-placement angle offsets (degrees) that ease the hovered slot's neighbours aside along the arc.
-    /// The push is the popped icon's growth on each side, so the gap beside it stays the resting gap.
+    /// Per-placement angle offsets (degrees) that ease the hovered slot's neighbours aside along the arc of
+    /// the ring they sit on. The push is the popped icon's growth on each side, so the gap beside it stays
+    /// the resting gap.
+    func hoverOffsets(in ring: [RingPlacement], step: Double, radius: Double) -> [Double] {
+        let hoveredIndex = hoveredID.flatMap { id in ring.firstIndex { $0.entry == .item(id: id) } }
+        let push = geometry.angle(forArc: geometry.slotSize * (GlassTokens.Ring.popScale - 1) / 2, onTrack: radius)
+        return RingHover.offsets(for: ring, hoveredIndex: hoveredIndex, step: step, push: push)
+    }
+
     var hoverOffsets: [Double] {
-        let hoveredIndex = hoveredID.flatMap { id in placements.firstIndex { $0.entry == .item(id: id) } }
-        let push = geometry.angle(forArc: geometry.slotSize * (GlassTokens.Ring.popScale - 1) / 2)
-        return RingHover.offsets(
-            for: placements, hoveredIndex: hoveredIndex, step: geometry.stepAngle, push: push)
+        hoverOffsets(in: placements, step: geometry.stepAngle, radius: geometry.trackRadius)
+    }
+
+    var secondOffsets: [Double] {
+        guard let radius = geometry.secondTrackRadius else { return [] }
+        return hoverOffsets(in: secondPlacements, step: secondStep, radius: radius)
     }
 
     /// "Running" for running apps; nothing for everything else (counts for stacks/windows come later).
