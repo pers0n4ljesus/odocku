@@ -17,6 +17,21 @@ public struct VMPageCounts: Sendable, Equatable {
     }
 }
 
+/// Cumulative CPU tick counters, as reported by `host_statistics(HOST_CPU_LOAD_INFO)` (32-bit, wrap around).
+public struct CPUTicks: Sendable, Equatable {
+    public var user: UInt32
+    public var system: UInt32
+    public var idle: UInt32
+    public var nice: UInt32
+
+    public init(user: UInt32, system: UInt32, idle: UInt32, nice: UInt32) {
+        self.user = user
+        self.system = system
+        self.idle = idle
+        self.nice = nice
+    }
+}
+
 /// Pure maths behind the hub gauges.
 public enum SystemStats {
     /// Activity Monitor's "Memory Used": (app − purgeable + wired + compressed) pages × page size ÷ physical memory, clamped 0…1.
@@ -32,5 +47,16 @@ public enum SystemStats {
     public static func gpuFraction(percent: Double?) -> Double? {
         guard let percent, percent.isFinite else { return nil }
         return min(max(percent / 100, 0), 1)
+    }
+
+    /// Busy share between two tick samples: (Δuser + Δsystem + Δnice) ÷ Δtotal. Deltas wrap at 32 bits. nil when no ticks elapsed.
+    public static func cpuBusyFraction(previous: CPUTicks, current: CPUTicks) -> Double? {
+        let user = UInt64(current.user &- previous.user)
+        let system = UInt64(current.system &- previous.system)
+        let nice = UInt64(current.nice &- previous.nice)
+        let idle = UInt64(current.idle &- previous.idle)
+        let total = user + system + nice + idle
+        guard total > 0 else { return nil }
+        return min(max(Double(user + system + nice) / Double(total), 0), 1)
     }
 }

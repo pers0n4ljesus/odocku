@@ -71,6 +71,15 @@ public enum GlassTokens {
         public static let phaseOffset: Double = 2.1
         /// Seconds between samples while the ring is open.
         public static let sampleInterval: Double = 1
+        /// Delay before the second CPU tick sample, so the first percentage shows quickly.
+        public static let firstCPUSampleDelay: Double = 0.3
+        /// Plain-text stats: font size (scaled down to fit), label/value gap, row spacing, label column width.
+        public static let textFontSize: CGFloat = 12
+        public static let textMinScale: CGFloat = 0.6
+        public static let textRowSpacing: CGFloat = 1
+        public static let textColumnGap: CGFloat = 6
+        /// Extra horizontal inset of the text block inside the gauge inset.
+        public static let textInset: CGFloat = 14
         /// Level changes ease over this long.
         public static let levelDuration: Double = 0.8
         /// Fade when a slot is hovered / un-hovered.

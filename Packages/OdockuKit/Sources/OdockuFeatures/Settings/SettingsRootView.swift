@@ -33,9 +33,12 @@ public struct SettingsRootView: View {
             }
             .navigationSplitViewColumnWidth(200)
         } detail: {
-            if selection == .activation {
+            switch selection {
+            case .activation:
                 ActivationSettingsPane()
-            } else {
+            case .ring:
+                RingSettingsPane()
+            default:
                 ContentUnavailableView(selection.rawValue, systemImage: selection.symbol, description: Text("Coming in M6"))
                     .navigationTitle(selection.rawValue)
             }

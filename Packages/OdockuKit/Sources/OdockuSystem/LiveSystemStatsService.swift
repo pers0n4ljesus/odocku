@@ -25,6 +25,20 @@ public struct LiveSystemStatsService: SystemStatsService {
         return SystemStats.memoryUsedFraction(counts, physicalMemory: ProcessInfo.processInfo.physicalMemory)
     }
 
+    public func cpuTicks() -> CPUTicks? {
+        var info = host_cpu_load_info()
+        var count = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info>.stride / MemoryLayout<integer_t>.stride)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                host_statistics(mach_host_self(), HOST_CPU_LOAD_INFO, $0, &count)
+            }
+        }
+        guard result == KERN_SUCCESS else { return nil }
+        // cpu_ticks order: CPU_STATE_USER, SYSTEM, IDLE, NICE.
+        let t = info.cpu_ticks
+        return CPUTicks(user: t.0, system: t.1, idle: t.2, nice: t.3)
+    }
+
     public func gpuBusyFraction() -> Double? {
         var iterator: io_iterator_t = 0
         guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &iterator) == KERN_SUCCESS
