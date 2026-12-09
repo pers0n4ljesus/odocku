@@ -38,5 +38,6 @@ public enum SettingsKey {
     public static let showWindowPreviews = "showWindowPreviews"
 
     /// Double seconds, default 0.25. Hover time on an app before its previews appear.
+    /// (Double seconds, default 0.)
     public static let previewHoverDelay = "previewHoverDelay"
 }

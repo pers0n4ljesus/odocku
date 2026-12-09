@@ -102,7 +102,11 @@ public enum GlassTokens {
         /// Clear space between the ring (or popped icon) and the nearest thumbnail.
         public static let gapFromRing: CGFloat = 18
         public static let screenMargin: CGFloat = 12
-        public static let defaultHoverDelay: Double = 0.25
+        /// Previews show the moment an app is hovered (user decision 2026-12-09); the setting can add a delay.
+        public static let defaultHoverDelay: Double = 0
+        /// Longest wait for thumbnails before the previews show anyway (app icons stand in until they land).
+        /// Prefetched ones are ready in well under a frame.
+        public static let revealTimeout: Double = 0.08
         /// Time the pointer may spend between slot and thumbnails before they close.
         public static let gracePeriod: Double = 0.3
         /// Thumbnails grow out of the edge facing the ring.

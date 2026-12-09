@@ -6,6 +6,10 @@ import SwiftUI
 enum PreviewMetrics {
     private typealias P = GlassTokens.Preview
 
+    static var thumbnailMaxPoints: (width: Double, height: Double) {
+        (Double(P.thumbnailWidth), Double(P.thumbnailHeight))
+    }
+
     static func grid(count: Int, availableWidth: Double = .infinity) -> PreviewGrid {
         PreviewGrid(count: count, availableWidth: availableWidth, tileWidth: P.thumbnailWidth, spacing: P.tileSpacing)
     }

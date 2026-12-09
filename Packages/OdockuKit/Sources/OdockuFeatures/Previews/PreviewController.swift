@@ -28,6 +28,9 @@ final class PreviewController {
     @ObservationIgnored private let model: RingViewModel
     @ObservationIgnored private let windowService: any WindowService
     @ObservationIgnored private let thumbnailService: any ThumbnailService
+    @ObservationIgnored private let warmup: PreviewWarmup
+    /// Laid out and loading thumbnails; becomes `target` once they land (or after `revealTimeout`).
+    @ObservationIgnored private var pending: Target?
     @ObservationIgnored private var screenSize = CGSize.zero
     @ObservationIgnored private var ringCenter = CGPoint.zero
     @ObservationIgnored private var scale = 2.0
@@ -43,6 +46,7 @@ final class PreviewController {
         self.model = model
         self.windowService = windowService
         self.thumbnailService = thumbnailService
+        warmup = PreviewWarmup(windowService: windowService, thumbnailService: thumbnailService)
     }
 
     /// Called when the ring opens: `ringCenter` and `screenSize` are overlay-local (y down).
@@ -51,6 +55,11 @@ final class PreviewController {
         self.ringCenter = ringCenter
         self.screenSize = screenSize
         self.scale = Double(scale)
+        let running = model.placements.compactMap { placement -> AppItem? in
+            guard case .app(let app, _)? = model.item(for: placement), app.isRunning else { return nil }
+            return app
+        }
+        warmup.start(apps: running, session: session(), scale: Double(scale))
     }
 
     /// Ring hid: cancel everything and drop the panel.
@@ -60,6 +69,7 @@ final class PreviewController {
         loadTask?.cancel()
         slotHovered = false
         panelHovered = false
+        warmup.reset()
         dismiss()
     }
 
@@ -67,11 +77,12 @@ final class PreviewController {
     func hoverChanged(_ id: String?) {
         slotHovered = id != nil
         delayTask?.cancel()
-        if let id, id == target?.app.id {
+        let current = target ?? pending
+        if let id, id == current?.app.id {
             graceTask?.cancel()
             return
         }
-        if target != nil {
+        if current != nil {
             if id == nil {
                 if !panelHovered { scheduleGrace() }
                 return
@@ -80,6 +91,7 @@ final class PreviewController {
         }
         guard let id, case .app(let app, _)? = model.model.item(id: id), app.isRunning, Self.isEnabled else { return }
         let delay = Self.hoverDelay
+        guard delay > 0 else { return show(for: app) }
         delayTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled else { return }
@@ -91,7 +103,7 @@ final class PreviewController {
         panelHovered = over
         if over {
             graceTask?.cancel()
-        } else if !slotHovered, target != nil {
+        } else if !slotHovered, target ?? pending != nil {
             scheduleGrace()
         }
     }
@@ -121,6 +133,7 @@ final class PreviewController {
     private func dismiss() {
         graceTask?.cancel()
         loadTask?.cancel()
+        pending = nil
         target = nil
         thumbnails = [:]
         model.previewCount = nil
@@ -128,7 +141,7 @@ final class PreviewController {
 
     private func show(for app: AppItem) {
         guard let pid = AppMonitor.pid(for: app), let slot = slotGeometry(for: app.id) else { return }
-        let windows = windowService.windows(forPID: pid)
+        let windows = warmup.windows(pid: pid)
         guard !windows.isEmpty else { return }
         var grid = PreviewMetrics.grid(count: windows.count)
         var size = PreviewMetrics.panelSize(grid: grid, windowCount: windows.count)
@@ -138,9 +151,16 @@ final class PreviewController {
             size = PreviewMetrics.panelSize(grid: grid, windowCount: windows.count)
             placement = layout(slot: slot, size: size)
         }
-        target = Target(app: app, windows: windows, grid: grid, placement: placement)
-        model.previewCount = (app.id, windows.count)
-        loadThumbnails(windows)
+        let next = Target(app: app, windows: windows, grid: grid, placement: placement)
+        pending = next
+        loadThumbnails(for: next)
+    }
+
+    /// Shows `next` unless it was dismissed or replaced meanwhile.
+    private func reveal(_ next: Target) {
+        guard target == nil, pending?.app.id == next.app.id else { return }
+        target = next
+        model.previewCount = (next.app.id, next.windows.count)
     }
 
     private func layout(slot: (centre: CGPoint, halfExtent: Double), size: (width: Double, height: Double))
@@ -164,14 +184,22 @@ final class PreviewController {
         return (centre, g.slotSize * GlassTokens.Ring.popScale / 2)
     }
 
-    private func loadThumbnails(_ windows: [WindowInfo]) {
+    /// Loads `next`'s thumbnails and reveals it once they are all in (instant when prefetched), or after
+    /// `revealTimeout` with app icons standing in for the rest.
+    private func loadThumbnails(for next: Target) {
         let service = thumbnailService
         let session = session()
         let scale = scale
-        let max = (width: Double(P.thumbnailWidth), height: Double(P.thumbnailHeight))
+        let max = PreviewMetrics.thumbnailMaxPoints
         loadTask = Task { [weak self] in
+            let fallback = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(P.revealTimeout))
+                guard !Task.isCancelled else { return }
+                self?.reveal(next)
+            }
+            defer { fallback.cancel() }
             await withTaskGroup(of: (UInt32, CGImage?).self) { group in
-                for window in windows where !window.isMinimized {
+                for window in next.windows where !window.isMinimized {
                     group.addTask { (window.id, await service.thumbnail(for: window, maxPoints: max, scale: scale, session: session)) }
                 }
                 for await (id, image) in group {
@@ -179,6 +207,8 @@ final class PreviewController {
                     if let image { self?.thumbnails[id] = image }
                 }
             }
+            guard !Task.isCancelled else { return }
+            self?.reveal(next)
         }
     }
 }

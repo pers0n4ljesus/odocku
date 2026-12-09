@@ -51,7 +51,7 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
 - Idle: **0% CPU**, **≤ 40 MB** RSS. Ring open: ≤ 90 MB, first frame **< 50 ms** after trigger.
 - Event-driven only — no timers/polling loops. Observe, don't poll.
 - One ring `NSPanel`, created on first use then reused (`orderOut`, never re-created). Non-activating, `.canJoinAllSpaces`, `.fullScreenAuxiliary`.
-- Thumbnails: capture only after hover delay, only visible windows, at display size; drop the cache when the ring closes.
+- Thumbnails: previews must appear the instant an app is hovered (user decision 2026-12-09), so each ring opening, once its open animation ends, lists the windows of the running apps on the ring once (cached for the opening) and prefetches their thumbnails (4 at a time, at thumbnail size, inside the 24 MB LRU). Minimised windows are never captured. Everything is dropped when the ring closes; nothing runs while it is closed.
 - Icons cached at the exact pixel size drawn; never keep full-resolution `NSImage`s.
 - Settings/Onboarding windows are created on demand and released on close.
 - `@Observable` models; keep view bodies cheap; avoid `AnyView`; no per-frame allocations in ring animation.
