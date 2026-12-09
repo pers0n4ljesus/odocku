@@ -80,35 +80,33 @@ public enum GlassTokens {
         public static let restFill = SwiftUI.Color.primary.opacity(0.08)
     }
 
-    /// Window preview panel (`02-hover-window-previews.png`).
+    /// Window previews beside the ring: bare thumbnails, no platter or text (user decision 2026-12-09).
     public enum Preview {
         public static let thumbnailWidth: CGFloat = 200
         public static let thumbnailHeight: CGFloat = 125
         public static let thumbnailCorner: CGFloat = 10
         public static let tileSpacing: CGFloat = 12
-        public static let titleSpacing: CGFloat = 6
-        public static let titleHeight: CGFloat = 16
-        public static let panelPadding: CGFloat = 18
-        public static let panelCorner: CGFloat = 22
-        public static let headerHeight: CGFloat = 22
-        public static let headerSpacing: CGFloat = 12
-        /// Fits a small stock button (the Screen Recording "Turn On…").
-        public static let footerHeight: CGFloat = 20
-        public static let footerSpacing: CGFloat = 10
-        public static let headerSubtitleSpacing: CGFloat = 8
-        /// Clear space between the ring (or popped icon) and the tail's tip.
-        public static let gapFromRing: CGFloat = 14
-        public static let tailWidth: CGFloat = 16
-        public static let tailLength: CGFloat = 8
-        public static let screenMargin: CGFloat = 12
+        /// Lifts the thumbnails off the desktop (they are screenshots, not glass).
+        public static let shadowOpacity: Double = 0.3
+        public static let shadowRadius: CGFloat = 10
+        public static let shadowY: CGFloat = 4
+        /// App icon shown instead of a thumbnail (minimised window, no Screen Recording).
+        public static let iconSize: CGFloat = 64
         public static let fadedOpacity: Double = 0.45
         public static let hoverStrokeWidth: CGFloat = 2
-        public static let iconSize: CGFloat = 48
+        /// One dot per window under the thumbnails; the hovered window's dot is lit.
+        public static let dotSize: CGFloat = 5
+        public static let dotSpacing: CGFloat = 5
+        public static let dotsTopSpacing: CGFloat = 10
+        public static let dotDimOpacity: Double = 0.4
+        /// Clear space between the ring (or popped icon) and the nearest thumbnail.
+        public static let gapFromRing: CGFloat = 18
+        public static let screenMargin: CGFloat = 12
         public static let defaultHoverDelay: Double = 0.25
-        /// Time the pointer may spend between slot and panel before the panel closes.
+        /// Time the pointer may spend between slot and thumbnails before they close.
         public static let gracePeriod: Double = 0.3
-        /// Panel growth out of the tail tip; the glass animates its real frame (never scaled or faded).
-        public static let openScale: CGFloat = 0.2
+        /// Thumbnails grow out of the edge facing the ring.
+        public static let openScale: CGFloat = 0.6
         public static let openDuration: Double = 0.18
     }
 }

@@ -8,7 +8,7 @@ struct PreviewPanelLayoutTests {
     ) -> PreviewPanelLayout.Placement {
         PreviewPanelLayout.place(
             screen: screen, ringCenter: ring, platterRadius: 280, slotCenter: slot, slotHalfExtent: 40,
-            panel: panel, gap: 14, margin: 12, tailInset: 30)
+            panel: panel, gap: 14, margin: 12)
     }
 
     @Test func prefersTheSlotsSide() {
@@ -24,7 +24,7 @@ struct PreviewPanelLayoutTests {
         // A popped icon sticking out past the platter pushes the panel further.
         let popped = PreviewPanelLayout.place(
             screen: (1440, 900), ringCenter: (720, 450), platterRadius: 280, slotCenter: (1000, 450),
-            slotHalfExtent: 40, panel: (300, 200), gap: 14, margin: 12, tailInset: 30)
+            slotHalfExtent: 40, panel: (300, 200), gap: 14, margin: 12)
         #expect(popped.x >= 1040 + 14)
     }
 
@@ -46,16 +46,13 @@ struct PreviewPanelLayoutTests {
     @Test func clampsVerticallyIntoScreen() {
         let top = place(slot: (900, 20))
         #expect(top.y == 12)
-        #expect(top.tailY == 30)  // clamped clear of the corner
         let bottom = place(slot: (900, 890))
         #expect(bottom.y + bottom.height == 900 - 12)
-        #expect(bottom.tailY == bottom.height - 30)
     }
 
-    @Test func tailFollowsTheSlotWhenThereIsRoom() {
+    @Test func centresOnTheSlotWhenThereIsRoom() {
         let p = place(slot: (900, 400))
         #expect(p.y == 250)
-        #expect(p.tailY == 150)
     }
 
     @Test func nearEdgeFacesTheRing() {

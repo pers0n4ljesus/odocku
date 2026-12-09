@@ -3,35 +3,30 @@ import OdockuDesign
 import OdockuSystem
 import SwiftUI
 
-/// One window: aspect-fit thumbnail (app icon while there is none), title below. Faded windows are
-/// minimised or on another Space. The hover highlight is a stroke on the content, never on the glass.
+/// One window: its thumbnail alone (the app icon while there is none). Faded = minimised, on another Space
+/// or hidden. The title is only a tooltip and accessibility label; the hover stroke is on the thumbnail.
 struct PreviewTileView: View {
     let window: WindowInfo
     let app: AppItem
     let image: CGImage?
+    let isHovered: Bool
+    let onHover: (Bool) -> Void
     let onTap: () -> Void
 
-    @State private var hovered = false
     private typealias P = GlassTokens.Preview
+    private var title: String { window.title.isEmpty ? app.name : window.title }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: P.titleSpacing) {
-            thumbnail
-                .frame(width: P.thumbnailWidth, height: P.thumbnailHeight)
-            Text(window.title.isEmpty ? app.name : window.title)
-                .font(.caption)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .foregroundStyle(hovered ? .primary : .secondary)
-                .frame(width: P.thumbnailWidth, height: P.titleHeight, alignment: .leading)
-        }
-        .opacity(window.isFaded ? P.fadedOpacity : 1)
-        .contentShape(Rectangle())
-        .onHover { hovered = $0 }
-        .onTapGesture(perform: onTap)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(window.title.isEmpty ? app.name : window.title)
-        .accessibilityAddTraits(.isButton)
+        thumbnail
+            .frame(width: P.thumbnailWidth, height: P.thumbnailHeight)
+            .opacity(window.isFaded ? P.fadedOpacity : 1)
+            .contentShape(Rectangle())
+            .onHover(perform: onHover)
+            .onTapGesture(perform: onTap)
+            .help(title)
+            .accessibilityElement()
+            .accessibilityLabel(title)
+            .accessibilityAddTraits(.isButton)
     }
 
     @ViewBuilder
@@ -42,18 +37,14 @@ struct PreviewTileView: View {
                 .resizable()
                 .scaledToFit()
                 .clipShape(shape)
-                .overlay { highlight(shape) }
+                .overlay { shape.strokeBorder(.white, lineWidth: P.hoverStrokeWidth).opacity(isHovered ? 1 : 0) }
+                .shadow(color: .black.opacity(P.shadowOpacity), radius: P.shadowRadius, y: P.shadowY)
         } else {
             Image(nsImage: IconCache.shared.icon(for: app, pointSize: P.iconSize))
                 .resizable()
                 .frame(width: P.iconSize, height: P.iconSize)
-                .frame(width: P.thumbnailWidth, height: P.thumbnailHeight)
-                .background(shape.fill(.white.opacity(GlassTokens.Ring.chipFill)))
-                .overlay { highlight(shape) }
+                .scaleEffect(isHovered ? GlassTokens.Ring.hoverScale : 1)
+                .animation(GlassTokens.Ring.hoverSpring, value: isHovered)
         }
-    }
-
-    private func highlight(_ shape: RoundedRectangle) -> some View {
-        shape.strokeBorder(.white, lineWidth: P.hoverStrokeWidth).opacity(hovered ? 1 : 0)
     }
 }

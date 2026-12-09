@@ -2,11 +2,9 @@ import OdockuCore
 import OdockuDesign
 import SwiftUI
 
-/// Sizes of the preview panel, derived from the grid. Content-fitted, like the ring.
+/// Sizes of the preview block (thumbnail grid + count dots), derived from the grid. Content-fitted.
 enum PreviewMetrics {
     private typealias P = GlassTokens.Preview
-
-    static var tileHeight: CGFloat { P.thumbnailHeight + P.titleSpacing + P.titleHeight }
 
     static func grid(count: Int, availableWidth: Double = .infinity) -> PreviewGrid {
         PreviewGrid(count: count, availableWidth: availableWidth, tileWidth: P.thumbnailWidth, spacing: P.tileSpacing)
@@ -14,19 +12,20 @@ enum PreviewMetrics {
 
     static func gridHeight(_ grid: PreviewGrid) -> CGFloat {
         let rows = CGFloat(grid.rows)
-        return rows * tileHeight + max(0, rows - 1) * P.tileSpacing
+        return rows * P.thumbnailHeight + max(0, rows - 1) * P.tileSpacing
     }
 
-    /// Panel size including the tail's length on the side facing the ring.
-    static func panelSize(grid: PreviewGrid, hasFooter: Bool) -> (width: Double, height: Double) {
-        let width = grid.visibleWidth + 2 * P.panelPadding + P.tailLength
-        var height = 2 * P.panelPadding + P.headerHeight + P.headerSpacing + gridHeight(grid)
-        if hasFooter { height += P.footerSpacing + P.footerHeight }
-        return (width, height)
+    static func dotsWidth(windowCount: Int) -> CGFloat {
+        let n = CGFloat(max(0, windowCount))
+        return n * P.dotSize + max(0, n - 1) * P.dotSpacing
     }
 
-    /// Width left for the grid when the panel is narrowed to `panelWidth`.
-    static func gridWidth(forPanelWidth panelWidth: Double) -> Double {
-        max(0, panelWidth - 2 * P.panelPadding - P.tailLength)
+    /// Grid plus the row of count dots under it.
+    static func panelSize(grid: PreviewGrid, windowCount: Int) -> (width: Double, height: Double) {
+        let width = max(grid.visibleWidth, dotsWidth(windowCount: windowCount))
+        return (width, gridHeight(grid) + P.dotsTopSpacing + P.dotSize)
     }
+
+    /// Width left for the grid when the block is narrowed to `panelWidth`.
+    static func gridWidth(forPanelWidth panelWidth: Double) -> Double { max(0, panelWidth) }
 }
