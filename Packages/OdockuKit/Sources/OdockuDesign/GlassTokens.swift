@@ -166,6 +166,8 @@ public enum GlassTokens {
     public enum Stack {
         public static let gapFromRing: CGFloat = 18
         public static let screenMargin: CGFloat = 12
+        /// List: the stock menu's assumed size, used only to pick its side and position beside the ring.
+        public static let listEstimate = CGSize(width: 240, height: 300)
         public static let iconSize: CGFloat = 48
         /// Fan: at most this many items including the Open in Finder chip; each takes `fanStep` of height.
         public static let maxFanItems = 10

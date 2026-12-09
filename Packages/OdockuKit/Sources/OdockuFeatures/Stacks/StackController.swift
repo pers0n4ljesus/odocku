@@ -102,7 +102,7 @@ final class StackController {
                 max(Double(S.gridMinWidth), Double(grid.columns) * Double(S.gridCellWidth) + 2 * Double(S.gridPadding)),
                 Double(S.gridHeaderHeight) + Double(grid.visibleRows) * Double(S.gridCellHeight) + 2 * Double(S.gridPadding))
         case .list:
-            size = (240, 300)
+            size = (Double(S.listEstimate.width), Double(S.listEstimate.height))
         }
         let placement = PreviewPanelLayout.place(
             screen: (screenSize.width, screenSize.height), ringCenter: (ringCenter.x, ringCenter.y),
