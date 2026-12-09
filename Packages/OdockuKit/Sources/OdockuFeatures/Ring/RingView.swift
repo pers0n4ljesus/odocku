@@ -8,7 +8,7 @@ import SwiftUI
 /// the glass bands behind it.
 struct RingView: View {
     @Bindable var model: RingViewModel
-    /// Apps and inner items; the Bin handles its own taps (later task).
+    /// Apps, inner items and the Bin.
     let onOpen: (RingItem) -> Void
     let onDismiss: () -> Void
 
@@ -69,10 +69,18 @@ struct RingView: View {
                 }
                 .opacity(section == .recent ? R.recentOpacity : 1)
             case .bin:
-                // Bin actions come in a later task; tapping does nothing yet.
+                let iconName = (model.binCount ?? 0) > 0 ? NSImage.trashFullName : NSImage.trashEmptyName
                 slot(id: item.id, name: "Bin", isRunning: false, outward: outward) {
-                    Image(nsImage: NSImage(named: NSImage.trashEmptyName) ?? NSImage()).resizable()
-                } action: {}
+                    Image(nsImage: NSImage(named: iconName) ?? NSImage()).resizable()
+                } action: {
+                    onOpen(item)
+                }
+                .dropDestination(for: URL.self) { urls, _ in
+                    model.onBinDrop?(urls) ?? false
+                } isTargeted: { targeted in
+                    // `.onHover` doesn't fire mid-drag: pop the Bin as the drop target instead.
+                    if targeted { model.hoveredID = item.id } else if model.hoveredID == item.id { model.hoveredID = nil }
+                }
             case .inner(let inner):
                 // Inner ring off: items are regular Dock-style slots, with Finder's icon where there is a file.
                 slot(id: inner.id, name: inner.displayName, isRunning: false, outward: outward) {

@@ -19,6 +19,10 @@ final class RingViewModel {
     @ObservationIgnored var onHoveredChange: ((String?) -> Void)?
     /// Opens Odocku's Settings window; set by `RingView`, which owns SwiftUI's `openSettings`.
     @ObservationIgnored var openSettings: (() -> Void)?
+    /// Items in the Bin, fetched when the ring opens; nil when unreadable.
+    var binCount: Int?
+    /// Moves/ejects files dropped on the Bin slot (true if handled); set by `RingPanelController`.
+    @ObservationIgnored var onBinDrop: (([URL]) -> Bool)?
     /// True while a held mouse button drives hover (hold-to-peek); SwiftUI hover then stands aside so the two
     /// never fight over `hoveredID`.
     var pointerDrivesHover = false
@@ -76,6 +80,7 @@ final class RingViewModel {
 
     /// "Running" for running apps; nothing for everything else (counts for stacks/windows come later).
     var hubSubtitle: String? {
+        if hoveredID == RingItem.bin.id { return BinText.subtitle(count: binCount) }
         guard let id = hoveredID, case .app(let app, _)? = model.item(id: id), app.isRunning else { return nil }
         if let preview = previewCount, preview.id == id { return preview.count == 1 ? "1 window" : "\(preview.count) windows" }
         return "Running"

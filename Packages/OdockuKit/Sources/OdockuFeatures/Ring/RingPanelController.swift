@@ -52,11 +52,15 @@ public final class RingPanelController {
     private let appActions: any AppActions
     /// Retained while its menu is up (NSMenu items only hold it weakly).
     private var contextMenu: AppContextMenu?
+    private var binMenu: BinContextMenu?
+    private let trash: any TrashService
 
     public init(
         launcher: any AppLauncher = LiveAppLauncher(), windowService: any WindowService = LiveWindowService(),
-        thumbnails: any ThumbnailService = LiveThumbnailService(), appActions: any AppActions = LiveAppActions()
+        thumbnails: any ThumbnailService = LiveThumbnailService(), appActions: any AppActions = LiveAppActions(),
+        trash: any TrashService = LiveTrashService()
     ) {
+        self.trash = trash
         self.appActions = appActions
         self.launcher = launcher
         self.windowService = windowService
@@ -66,6 +70,7 @@ public final class RingPanelController {
             _ = self?.windowService.focus(window)
             self?.hide()
         }
+        model.onBinDrop = { [weak self] urls in self?.handleBinDrop(urls) ?? false }
         model.onHoveredChange = { [weak preview] id in preview?.hoverChanged(id) }
         // Event-driven: a display change while open would leave the ring on a stale frame.
         NotificationCenter.default.addObserver(
@@ -122,6 +127,7 @@ public final class RingPanelController {
         panel.alphaValue = reduceMotion ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
         model.gauges.start()
+        refreshBinCount()
         if reduceMotion { fade(panel, to: 1) {} }
         log.info("Ring shown with \(self.model.appCount) apps")
     }
@@ -174,9 +180,90 @@ public final class RingPanelController {
         let screenPoint = panel.convertPoint(toScreen: event.locationInWindow)
         let local = (x: g.center.x + screenPoint.x - ringCenter.x, y: g.center.y - (screenPoint.y - ringCenter.y))
         guard let id = RingHitTest.itemID(at: local, geometry: g, outer: model.placements, inner: model.innerPlacements),
-            case .app(let app, _)? = model.model.item(id: id)
+            let item = model.model.item(id: id)
         else { return false }
-        showContextMenu(for: app, at: content.convert(event.locationInWindow, from: nil), in: content)
+        let point = content.convert(event.locationInWindow, from: nil)
+        switch item {
+        case .app(let app, _): showContextMenu(for: app, at: point, in: content)
+        case .bin: showBinMenu(at: point, in: content)
+        case .inner: return false
+        }
+        return true
+    }
+
+    private func showBinMenu(at point: NSPoint, in view: NSView) {
+        model.hoveredID = RingItem.bin.id
+        preview.reset()
+        let handler = BinContextMenu { [weak self] action in
+            switch action {
+            case .open: self?.openBin()
+            case .empty: self?.emptyBin()
+            }
+        }
+        binMenu = handler
+        handler.menu(canEmpty: model.binCount != 0).popUp(positioning: nil, at: point, in: view)
+        binMenu = nil
+    }
+
+    private func refreshBinCount() {
+        let token = generation
+        Task { [weak self, trash] in
+            let count = await trash.itemCount()
+            guard let self, self.generation == token, self.isOpen else { return }
+            self.model.binCount = count
+        }
+    }
+
+    private func openBin() {
+        hide()
+        trash.openInFinder()
+    }
+
+    /// Closes the ring, confirms with a stock alert on the ring's screen, then empties via Finder.
+    private func emptyBin() {
+        let screen = NSScreen.screens.first { $0.frame.contains(ringCenter) }
+        let count = model.binCount
+        hide()
+        // Defer past the menu's tracking loop and the ring's close.
+        Task { [trash, log] in
+            guard EmptyBinAlert.confirm(count: count, on: screen) else { return }
+            if await !trash.empty() {
+                NSSound.beep()
+                log.error("Empty Bin failed or was denied")
+            }
+        }
+    }
+
+    /// Volumes are ejected, everything else goes to the Bin; the ring then closes.
+    /// Returns whether anything was done with the drop.
+    private func handleBinDrop(_ urls: [URL]) -> Bool {
+        let keys: Set<URLResourceKey> = [
+            .isVolumeKey, .volumeIsEjectableKey, .volumeIsRemovableKey, .volumeIsRootFileSystemKey, .volumeIsInternalKey,
+        ]
+        let candidates = urls.map { url -> BinDropCandidate in
+            let values = try? url.resourceValues(forKeys: keys)
+            let ejectable = values?.volumeIsEjectable == true || values?.volumeIsRemovable == true
+            return BinDropCandidate(
+                url: url, isVolume: values?.isVolume == true, isEjectable: ejectable,
+                isRoot: values?.volumeIsRootFileSystem == true, isInternal: values?.volumeIsInternal == true)
+        }
+        let actions = BinDrop.classify(candidates)
+        guard !actions.isEmpty else { return false }
+        hide()
+        Task { [trash, log] in
+            var toTrash: [URL] = []
+            for action in actions {
+                switch action {
+                case .eject(let url):
+                    do { try await trash.unmount(url) } catch {
+                        NSSound.beep()
+                        log.error("Unmount failed: \(error.localizedDescription)")
+                    }
+                case .trash(let url): toTrash.append(url)
+                }
+            }
+            if !toTrash.isEmpty { await trash.moveToTrash(toTrash) }
+        }
         return true
     }
 
@@ -224,7 +311,7 @@ public final class RingPanelController {
             hide()
             if target == .settings { model.openSettings?() } else { launcher.open(target) }
         case .bin:
-            break
+            openBin()
         }
     }
 

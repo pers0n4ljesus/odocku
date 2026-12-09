@@ -65,6 +65,7 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
 Single `@Observable SettingsStore` (OdockuDesign/Features) backed by `UserDefaults`, schema + defaults + JSON export/import in `OdockuCore.Settings`. Keys are typed; no stringly-typed `@AppStorage` scattered in views.
 
 ## Risks / research spikes
+- **Bin** (`TrashService`): the item count needs Full Disk Access or an already-granted Finder Automation (never prompted on ring open; nil → subtitle omitted). Empty Bin uses Finder Automation (AppleScript; first-use prompt).
 - **Hub GPU gauge**: GPU utilisation comes from undocumented `IOAccelerator` `PerformanceStatistics` keys ("Device Utilization %", fallback "GPU Activity(%)"); degrades to an empty gauge if missing.
 - **Window listing/focus** (`WindowService`): AX↔CG match uses private `_AXUIElementGetWindow` via `dlsym` (title + frame fallback if missing); AX calls use a 0.25 s messaging timeout so a hung app can't stall the main thread.
   - Cross-Space focus: AX doesn't list other Spaces' windows, so focus just activates the app (macOS switches Space per the user's setting); exact cross-Space focus needs private SkyLight, not used.
