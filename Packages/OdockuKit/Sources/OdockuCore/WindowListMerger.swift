@@ -49,16 +49,16 @@ public enum WindowListMerger {
 
         /// Kept only because they're off-screen on some Space, with no AX window behind them.
         var speculative = Set<UInt32>()
-        /// No AX window and readably untitled: maybe a panel drawn as a window of its own.
-        var untitledUnmatched = Set<UInt32>()
+        /// Untitled in both CG and AX: maybe a panel drawn as a window of its own (AX may list it, too).
+        var untitled = Set<UInt32>()
         for record in candidates {
             let match = takeAX(for: record)
-            if match == nil, record.title?.isEmpty == true { untitledUnmatched.insert(record.id) }
             if match == nil && !record.isOnScreen {
                 guard keepUnmatchedOffscreen(record) else { continue }
                 speculative.insert(record.id)
             }
             let isMinimized = match?.isMinimized ?? false
+            if !isMinimized, (match?.title ?? "").isEmpty, (record.title ?? "").isEmpty { untitled.insert(record.id) }
             let title = match.flatMap { $0.title.isEmpty ? nil : $0.title } ?? record.title ?? ""
             // Minimised and hidden windows live on no Space of their own, so they are not "other Space".
             let onSpace = record.isOnScreen || isMinimized || appHidden
@@ -81,11 +81,13 @@ public enum WindowListMerger {
             speculative.contains(window.id) && confirmed.contains(DuplicateKey(title: window.title, frame: window.frame))
         }
         // Apps like Lightroom draw their side panels and toolbars as separate untitled windows on top of the
-        // main one. Such a window lying inside another listed window is part of it, not a window of its own.
+        // main one. Such a window lying inside (and smaller than) another listed window is part of it.
         let all = current + otherSpaces + minimized
-        let hosts = all.filter { !untitledUnmatched.contains($0.id) }
+        let hosts = all.filter { !untitled.contains($0.id) }
         func isPanel(_ window: WindowInfo) -> Bool {
-            untitledUnmatched.contains(window.id) && hosts.contains { $0.id != window.id && $0.frame.contains(window.frame) }
+            untitled.contains(window.id) && hosts.contains {
+                $0.id != window.id && $0.frame != window.frame && $0.frame.contains(window.frame)
+            }
         }
         return all.filter { !isCopy($0) && !isPanel($0) }
     }

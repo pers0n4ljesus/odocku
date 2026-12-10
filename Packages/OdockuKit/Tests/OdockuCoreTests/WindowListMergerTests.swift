@@ -155,4 +155,13 @@ struct WindowListMergerTests {
             [cg(1, frame: main, title: "Doc"), cg(2, frame: apart, title: "")], [ax(1, "Doc")])
         #expect(result.map(\.id) == [1, 2])
     }
+
+    @Test func dropsUntitledPanelsEvenWhenAXListsThem() {
+        let main = WindowFrame(x: 0, y: 0, width: 1280, height: 720)
+        let right = WindowFrame(x: 945, y: 88, width: 335, height: 492)
+        let result = merge(
+            [cg(1, frame: main, title: "Catalog - Lightroom"), cg(2, frame: right, title: "")],
+            [ax(1, "Catalog - Lightroom"), ax(2, "")])
+        #expect(result.map(\.id) == [1])
+    }
 }
