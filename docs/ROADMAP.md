@@ -51,7 +51,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Stacks (Downloads/Documents) as Fan / Grid / List
 - [x] Ring full → second ring or pages
 - [x] [spike] Notification badges feasibility — AX `AXStatusLabel`, read on ring open + hub tick (user decision 2026-12-10)
-- [ ] Notification badges on ring icons (`BadgeService` via Dock AX; Settings toggle, default on; verify with Dock autohidden)
+- [x] Notification badges on ring icons (`BadgeService` via Dock AX; Settings toggle, default on; verify with Dock autohidden)
 
 ## M6 · Settings, menu bar, onboarding
 - [ ] `SettingsStore` with every key from DESIGN.md + JSON export/import + reset

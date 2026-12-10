@@ -120,6 +120,7 @@ public final class RingPanelController {
         panel.alphaValue = reduceMotion ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
         model.gauges.start()
+        model.badges.start { [weak model] in model.map { $0.model.pinned + $0.model.recent } ?? [] }
         refreshBinCount()
         if reduceMotion { fade(panel, to: 1) {} }
         log.info("Ring shown with \(self.model.appCount) apps")
@@ -137,6 +138,7 @@ public final class RingPanelController {
         model.cancelDrag()
         model.hoveredID = nil
         model.gauges.stop()
+        model.badges.stop()
         preview.reset()
         stacks.close()
         if !animated {

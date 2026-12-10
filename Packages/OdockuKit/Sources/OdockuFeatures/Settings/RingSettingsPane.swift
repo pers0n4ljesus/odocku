@@ -5,6 +5,8 @@ import SwiftUI
 struct RingSettingsPane: View {
     @AppStorage(SettingsKey.hubStatsStyle) private var statsStyle: HubStatsStyle = .default
 
+    @AppStorage(SettingsKey.notificationBadges) private var notificationBadges = true
+
     var body: some View {
         Form {
             Section("Hub") {
@@ -19,6 +21,9 @@ struct RingSettingsPane: View {
                     Text("Centre shows")
                     Text("Live memory and GPU as fluid, or CPU, GPU and RAM as percentages. Updates only while the ring is open.")
                 }
+            }
+            Section("Indicators") {
+                Toggle("Notification badges", isOn: $notificationBadges)
             }
         }
         .formStyle(.grouped)

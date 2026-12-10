@@ -56,3 +56,8 @@ extension SettingsKey {
     /// `RingFullMode` raw value, default secondRing. What the ring does when it is too full for the screen.
     public static let ringFullMode = "ringFullMode"
 }
+
+extension SettingsKey {
+    /// Bool, default true (read with `object(forKey:) as? Bool ?? true`). Dock-style notification badges on ring icons (read ~1 Hz only while the ring is open).
+    public static let notificationBadges = "notificationBadges"
+}

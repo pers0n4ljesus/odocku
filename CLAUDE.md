@@ -29,7 +29,7 @@ Imports only point downward: Features → Design, System → Core.
 
 ## Rules
 - Swift 6 strict concurrency. UI/AppKit code is `@MainActor`; heavy work in actors. No `@unchecked Sendable` without a comment saying why.
-- Event-driven only: no polling timers. One exception: the hub gauges sample ~1 Hz while the ring is visible, never while it's closed (user decision 2026-12-09). Respect the perf budget in ARCHITECTURE.md (idle 0% CPU, ≤40 MB).
+- Event-driven only: no polling timers. One exception: the hub gauges sample ~1 Hz while the ring is visible, and so do Dock badge reads (AX), never while it's closed (user decisions 2026-12-09, 2026-12-10). Respect the perf budget in ARCHITECTURE.md (idle 0% CPU, ≤40 MB).
 - Liquid Glass via native APIs only (`.glassEffect`, `GlassEffectContainer`, `NSGlassEffectView`). Colors/metrics come from `GlassTokens` — no magic numbers in views.
 - Stock controls for settings/menus/alerts; they already match the design.
 - One type per file, files < ~250 lines. New service = protocol + live impl in OdockuSystem.

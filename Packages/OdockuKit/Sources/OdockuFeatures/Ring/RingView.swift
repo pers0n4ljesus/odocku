@@ -83,7 +83,7 @@ struct RingView: View {
             switch item {
             case .app(let app, let section):
                 // Rasterised at the popped size so magnified icons stay sharp.
-                slot(id: app.id, name: app.name, isRunning: app.isRunning, outward: outward) {
+                slot(id: app.id, name: app.name, isRunning: app.isRunning, badge: model.badges.labels[app.id], outward: outward) {
                     Image(nsImage: IconCache.shared.icon(for: app, pointSize: slotSize * R.popScale)).resizable()
                 } action: {
                     onOpen(item)
@@ -136,7 +136,7 @@ struct RingView: View {
     }
 
     private func slot<Icon: View>(
-        id: String, name: String, isRunning: Bool, outward: (x: Double, y: Double),
+        id: String, name: String, isRunning: Bool, badge: String? = nil, outward: (x: Double, y: Double),
         @ViewBuilder icon: () -> Icon, action: @escaping () -> Void
     ) -> some View {
         let hovered = model.hoveredID == id
@@ -149,12 +149,16 @@ struct RingView: View {
                     .offset(y: R.runningDot + R.runningDotGap)
                     .opacity(isRunning ? 1 : 0)
             }
+            .overlay(alignment: .topTrailing) {
+                if let badge { RingBadgeView(label: badge).offset(x: GlassTokens.Badge.offsetX, y: -GlassTokens.Badge.offsetY) }
+            }
             .scaleEffect(hovered ? R.popScale : 1)
             .offset(x: outward.x * lift, y: outward.y * lift)
             .animation(R.hoverSpring, value: hovered)
             .onHover { model.hoverChanged($0, id: id) }
             .onTapGesture(perform: action)
             .accessibilityLabel(name)
+            .accessibilityValue(badge.map(DockBadge.accessibilityValue) ?? "")
             .accessibilityAddTraits(.isButton)
     }
 }

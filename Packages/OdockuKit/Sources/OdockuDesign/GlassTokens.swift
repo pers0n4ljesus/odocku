@@ -119,6 +119,18 @@ public enum GlassTokens {
         public static let fadeDuration: Double = 0.18
     }
 
+    /// Dock-style notification badge on a ring icon's top-trailing corner.
+    public enum Badge {
+        public static let height: CGFloat = 16
+        public static let fontSize: CGFloat = 11
+        public static let horizontalPadding: CGFloat = 4
+        /// Shift outward from the icon's corner (x right, y up).
+        public static let offsetX: CGFloat = 5
+        public static let offsetY: CGFloat = 5
+        public static let color = SwiftUI.Color.red
+        public static let textColor = SwiftUI.Color.white
+    }
+
     /// Hint pill at the bottom of the screen (`01-ring-invoked.png`).
     public enum Hint {
         public static let bottomMargin: CGFloat = 46

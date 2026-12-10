@@ -54,6 +54,7 @@ final class RingViewModel {
     var isPresented = false
 
     let gauges = HubGaugeModel()
+    let badges = BadgeModel()
     private let dockPrefs: any DockPrefsReading
 
     init(dockPrefs: any DockPrefsReading = LiveDockPrefs()) {
