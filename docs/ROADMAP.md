@@ -69,7 +69,9 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Stacks: pointer heading to an open stack doesn't hover-close it (user decision 2026-12-10)
 
 ## M7 · Ship
+- [x] Open source under GPL-3.0 (`LICENSE`); free distribution, no paid Apple account needed (user decision 2026-12-10)
 - [ ] Performance pass: Instruments numbers vs budget in ARCHITECTURE.md
 - [ ] Sparkle updates + appcast (+ General › auto-check toggle, About › Check for Updates, Sparkle credit)
-- [ ] Developer ID signing, notarization, DMG script
+- [ ] Free release: ad-hoc signed DMG script, GitHub Releases, README install steps (Open Anyway; re-grant Accessibility after updates)
+- [ ] Optional, later: Developer ID signing + notarization ($99/yr Apple Developer Program; removes the Gatekeeper warning and keeps Accessibility across updates)
 - [x] App icon — concept D, light with a blue-violet ring and hub (user decision 2026-12-10); `App/Resources/AppIcon.icon` (Icon Composer)
