@@ -17,7 +17,7 @@
 ```
 Odocku.app (LSUIElement agent: no Dock icon, menu bar extra only)
  └─ DockGuard (M3, SMAppService LaunchAgent, ~1 MB, Contents/MacOS/DockGuard): on-demand via MachServices
-    `app.odocku.Odocku.DockGuard` (peers must be Odocku signed by our team). The app says hello; the guard arms a
+    `app.odocku.Odocku.DockGuard` (peers must have the identifier `app.odocku.Odocku`; no team check so ad-hoc builds work). The app says hello; the guard arms a
     kqueue exit watch on the peer pid, then replies, and only then does the app hide the Dock. When the last watched
     pid exits (or at startup with no Odocku running) it restores from `dockOriginals` and exits (`DockGuardPolicy`).
     Hide is refused, and the Dock restored, if the agent isn't approved in Login Items or the connection goes invalid.
