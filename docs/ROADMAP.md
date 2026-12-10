@@ -50,7 +50,8 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Drag to reorder / drag off to remove / drop from Finder to pin (sync on: write back to `persistent-apps` + Dock restart); must also make the context menu's Keep in Odocku work with sync on
 - [x] Stacks (Downloads/Documents) as Fan / Grid / List
 - [x] Ring full → second ring or pages
-- [ ] [spike] Notification badges feasibility
+- [x] [spike] Notification badges feasibility — AX `AXStatusLabel`, read on ring open + hub tick (user decision 2026-12-10)
+- [ ] Notification badges on ring icons (`BadgeService` via Dock AX; Settings toggle, default on; verify with Dock autohidden)
 
 ## M6 · Settings, menu bar, onboarding
 - [ ] `SettingsStore` with every key from DESIGN.md + JSON export/import + reset
