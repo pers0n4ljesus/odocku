@@ -30,7 +30,7 @@ struct ActivationSettingsPane: View {
                     Text("Toggle: press to open, press again to close. Hold: ring shows while held; releasing launches the hovered app.")
                 }
             }
-            Section("Mouse & trackpad") {
+            Section("Mouse") {
                 LabeledContent {
                     Toggle("Middle mouse button", isOn: $middleClick)
                         .labelsHidden()
@@ -71,6 +71,7 @@ struct ActivationSettingsPane: View {
                     Text("At the pointer (fastest reach), or the centre of the screen the pointer is on.")
                 }
             }
+            DisabledAppsSection()
         }
         .formStyle(.grouped)
         .navigationTitle("Activation")

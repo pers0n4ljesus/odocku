@@ -8,7 +8,6 @@ extension SettingsSchema {
         .bool(SettingsKey.middleClickTrigger, true),
         .string(SettingsKey.otherMouseButton, OtherMouseButton.default.rawValue,
                 allowed: OtherMouseButton.allCases.map(\.rawValue)),
-        .string(SettingsKey.trackpadGesture, "off"),
         .string(SettingsKey.hotCorner, HotCorner.default.rawValue, allowed: HotCorner.allCases.map(\.rawValue)),
         .string(SettingsKey.ringAnchor, RingAnchor.default.rawValue, allowed: RingAnchor.allCases.map(\.rawValue)),
         .stringArray(SettingsKey.disabledApps),

@@ -148,6 +148,11 @@ public enum GlassTokens {
         public static let ringClearance: CGFloat = 8
     }
 
+    /// App rows in Settings lists (Activation › Disabled in these apps).
+    public enum SettingsList {
+        public static let iconSize: CGFloat = 16
+    }
+
     /// Shortcut recorder pill (`glass-ui-kit.png`, `wire-05` "Shortcut recorder — states").
     public enum Recorder {
         public static let minWidth: CGFloat = 132

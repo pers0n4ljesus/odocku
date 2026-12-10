@@ -6,7 +6,7 @@ extension SettingsKey {
         showInnerRing, middleClickTrigger, disabledApps, shortcut, shortcutBehaviour, ringAnchor, otherMouseButton,
         hotCorner, hideNativeDock, syncWithMacDock, ownPinnedApps, showWindowPreviews, previewHoverDelay,
         hubStatsStyle, stacksView, ringFullMode, notificationBadges,
-        launchAtLogin, showInMenuBar, theme, liquidGlassRing, reduceMotion, autoCheckUpdates, trackpadGesture,
+        launchAtLogin, showInMenuBar, theme, liquidGlassRing, reduceMotion, autoCheckUpdates,
         ringSize, iconSize, magnification, magnificationAmount,
         showLaunchpad, showDownloads, showDocuments, showMinimisedWindows, showApplicationsFolder,
         showRecentApps, recentAppsCount, minimiseIntoAppIcon, runningDots, animateOpeningApps,
