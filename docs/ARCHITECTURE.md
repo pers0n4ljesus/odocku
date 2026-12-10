@@ -9,7 +9,8 @@
 | Min OS / CPU | macOS 26 Tahoe, Apple silicon only (arm64) | Native glass; one arch = smaller binary, no Rosetta paths |
 | Project | XcodeGen (`project.yml`) + local SwiftPM package `OdockuKit` | Text-only project (no pbxproj churn), fast module-level `swift test` |
 | Tests | Swift Testing (`import Testing`) | Modern, parallel, concise |
-| Distribution | Developer ID + notarized DMG, Sparkle updates (milestone M7) | App Store sandbox forbids Dock/event-tap/AX features |
+| License | GPL-3.0, open source (`LICENSE`) | Free for the community; derivatives stay open |
+| Distribution | Free: ad-hoc signed DMG on GitHub Releases, Sparkle updates (M7). Developer ID + notarization optional later | App Store sandbox forbids Dock/event-tap/AX features; no paid Apple account needed for now |
 | Signing (dev) | Apple Development, personal team `5RGYZWDBKL` | Stable signature ⇒ TCC permissions survive rebuilds |
 
 ## Process model
