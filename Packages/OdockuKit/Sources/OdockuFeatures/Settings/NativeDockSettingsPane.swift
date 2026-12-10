@@ -1,12 +1,10 @@
-import AppKit
 import OdockuCore
 import SwiftUI
 
-/// Settings › Native Dock (DESIGN.md › Settings › Native Dock). Dock options live in macOS prefs:
-/// read when the pane appears or the window regains focus, written (diffed) on every change.
+/// Settings › Native Dock (DESIGN.md › Settings › Native Dock). No mirrored Dock options: System Settings
+/// › Desktop & Dock already has them (user decision 2026-12-10).
 struct NativeDockSettingsPane: View {
     @AppStorage(SettingsKey.syncWithMacDock) private var syncWithMacDock = true
-    @State private var options = DockOptions()
     @State private var confirmImport = false
 
     private var coordinator: AppCoordinator { .shared }
@@ -41,22 +39,6 @@ struct NativeDockSettingsPane: View {
                         get: { syncWithMacDock },
                         set: { coordinator.setSyncWithMacDock($0) }))
             }
-            Section("Dock options (system-wide)") {
-                Picker("Minimise windows using", selection: $options.minimizeEffect) {
-                    Text("Genie").tag(MinimizeEffect.genie)
-                    Text("Scale").tag(MinimizeEffect.scale)
-                }
-                .pickerStyle(.segmented)
-                .fixedSize()
-                Picker("Double-click a window's title bar to", selection: $options.titleBarDoubleClick) {
-                    Text("Fill").tag(TitleBarDoubleClick.fill)
-                    Text("Zoom").tag(TitleBarDoubleClick.zoom)
-                    Text("Minimise").tag(TitleBarDoubleClick.minimize)
-                    Text("Do Nothing").tag(TitleBarDoubleClick.nothing)
-                }
-                Toggle("Minimise windows into app icon", isOn: $options.minimizeToApplication)
-                Toggle("Suggested & recent apps in macOS Dock", isOn: $options.showRecents)
-            }
             Section {
                 LabeledContent("Restore native Dock now") {
                     Button("Restore") { coordinator.setDockHidden(false) }
@@ -69,10 +51,5 @@ struct NativeDockSettingsPane: View {
         .confirmationDialog("Replace Odocku's items with the macOS Dock's?", isPresented: $confirmImport) {
             Button("Replace") { coordinator.importFromMacDock() }
         }
-        .onAppear(perform: reload)
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in reload() }
-        .onChange(of: options) { _, new in coordinator.dockOptions.apply(new) }  // no-op when equal to the live prefs
     }
-
-    private func reload() { options = coordinator.dockOptions.read() }
 }

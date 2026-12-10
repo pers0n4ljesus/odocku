@@ -32,7 +32,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] [spike] Confirm Dock hide/restore approach on macOS 26/27; document exact defaults keys
 - [x] `DockController.hide()/restore()` saving user originals; restore on quit
 - [x] DockGuard LaunchAgent helper (SMAppService) restoring Dock on crash
-- [x] Dock options applied system-wide (minimise effect, double-click title bar, recents)
+- [x] Dock options applied system-wide — dropped later: System Settings already has them (user decision 2026-12-10)
 - [x] Keep in sync with macOS Dock
 
 ## M4 · Windows & previews
@@ -60,7 +60,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] [ui] Ring pane
 - [x] [ui] Window Previews pane
 - [x] [ui] Native Dock pane
-  (+ Minimise windows into app icon, `minimize-to-application`, added to `DockOptions`)
+  (no mirrored Dock options: System Settings › Desktop & Dock has them, user decision 2026-12-10)
 - [ ] [ui] About pane
 - [ ] [ui] Menu bar extra to spec
 - [ ] [ui] Onboarding (permissions pager) to spec

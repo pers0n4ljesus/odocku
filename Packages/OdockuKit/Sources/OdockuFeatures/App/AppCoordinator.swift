@@ -13,8 +13,6 @@ public final class AppCoordinator {
     public let ring: RingPanelController
     public let permissions = LivePermissions()
     let thumbnails: ThumbnailService
-    /// System-wide Dock options (Settings › Native Dock); macOS prefs are the source of truth.
-    let dockOptions: any DockOptionsService = LiveDockOptionsService()
     private let dock = DockHidingCoordinator()
     /// Mirrors `dock.isHidden` so the menu bar checkmark updates (DockController isn't observable).
     public private(set) var dockHidden = false
