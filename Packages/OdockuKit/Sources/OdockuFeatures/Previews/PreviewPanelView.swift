@@ -41,7 +41,9 @@ struct PreviewPanelView: View {
                             window: window, app: target.app, image: controller.thumbnails[window.id],
                             isHovered: controller.selectedWindow == window.id,
                             onHover: { controller.tileHoverChanged($0, id: window.id) },
-                            onTap: { controller.activate(window) })
+                            onTap: { controller.activate(window) },
+                            tile: target.tile,
+                            onClose: controller.closeEnabled ? { controller.close(window) } : nil)
                         .id(window.id)
                     }
                 }
@@ -56,9 +58,9 @@ struct PreviewPanelView: View {
                         withAnimation(.easeOut(duration: P.openDuration)) { reader.scrollTo(id) }
                     }
             }
-            .frame(width: grid.visibleWidth, height: PreviewMetrics.gridHeight(grid))
+            .frame(width: grid.visibleWidth, height: PreviewMetrics.gridHeight(grid, tile: target.tile))
         } else {
-            columns.frame(width: grid.visibleWidth, height: PreviewMetrics.gridHeight(grid))
+            columns.frame(width: grid.visibleWidth, height: PreviewMetrics.gridHeight(grid, tile: target.tile))
         }
     }
 

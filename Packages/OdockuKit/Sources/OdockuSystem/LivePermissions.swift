@@ -61,7 +61,8 @@ public final class LivePermissions: Permissions {
         NSWorkspace.shared.open(kind.settingsURL)
     }
 
-    private func refresh() {
+    /// Re-reads both statuses (also done on app activation and AX trust changes).
+    public func refresh() {
         let ax = AXIsProcessTrusted()
         let sr = CGPreflightScreenCaptureAccess()
         if ax != accessibilityGranted {

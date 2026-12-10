@@ -6,17 +6,23 @@ import SwiftUI
 enum PreviewMetrics {
     private typealias P = GlassTokens.Preview
 
-    static var thumbnailMaxPoints: (width: Double, height: Double) {
-        (Double(P.thumbnailWidth), Double(P.thumbnailHeight))
+    /// Thumbnail size from the Thumbnail size setting (read when the ring opens).
+    static func currentTile() -> CGSize {
+        let width = ThumbnailSize.loadWidth()
+        return CGSize(width: width, height: ThumbnailSize.height(forWidth: width))
     }
 
-    static func grid(count: Int, availableWidth: Double = .infinity) -> PreviewGrid {
-        PreviewGrid(count: count, availableWidth: availableWidth, tileWidth: P.thumbnailWidth, spacing: P.tileSpacing)
+    static func thumbnailMaxPoints(_ tile: CGSize) -> (width: Double, height: Double) {
+        (Double(tile.width), Double(tile.height))
     }
 
-    static func gridHeight(_ grid: PreviewGrid) -> CGFloat {
+    static func grid(count: Int, tile: CGSize, availableWidth: Double = .infinity) -> PreviewGrid {
+        PreviewGrid(count: count, availableWidth: availableWidth, tileWidth: tile.width, spacing: P.tileSpacing)
+    }
+
+    static func gridHeight(_ grid: PreviewGrid, tile: CGSize) -> CGFloat {
         let rows = CGFloat(grid.rows)
-        return rows * P.thumbnailHeight + max(0, rows - 1) * P.tileSpacing
+        return rows * tile.height + max(0, rows - 1) * P.tileSpacing
     }
 
     static func dotsWidth(windowCount: Int) -> CGFloat {
@@ -28,10 +34,11 @@ enum PreviewMetrics {
     static func showsDots(windowCount: Int) -> Bool { windowCount > 1 }
 
     /// Grid plus the row of count dots under it (when shown).
-    static func panelSize(grid: PreviewGrid, windowCount: Int) -> (width: Double, height: Double) {
-        guard showsDots(windowCount: windowCount) else { return (grid.visibleWidth, gridHeight(grid)) }
+    static func panelSize(grid: PreviewGrid, tile: CGSize, windowCount: Int) -> (width: Double, height: Double) {
+        let height = gridHeight(grid, tile: tile)
+        guard showsDots(windowCount: windowCount) else { return (grid.visibleWidth, height) }
         let width = max(grid.visibleWidth, dotsWidth(windowCount: windowCount))
-        return (width, gridHeight(grid) + P.dotsTopSpacing + P.dotSize)
+        return (width, height + P.dotsTopSpacing + P.dotSize)
     }
 
     /// Width left for the grid when the block is narrowed to `panelWidth`.

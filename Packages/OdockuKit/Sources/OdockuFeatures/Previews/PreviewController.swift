@@ -15,6 +15,8 @@ final class PreviewController {
         let windows: [WindowInfo]
         let grid: PreviewGrid
         let placement: PreviewPanelLayout.Placement
+        /// Thumbnail size at the time the ring opened.
+        let tile: CGSize
     }
 
     private(set) var target: Target?
@@ -37,6 +39,8 @@ final class PreviewController {
     @ObservationIgnored private var screenSize = CGSize.zero
     @ObservationIgnored private var ringCenter = CGPoint.zero
     @ObservationIgnored private var scale = 2.0
+    @ObservationIgnored private var tile = CGSize(width: ThumbnailSize.defaultWidth, height: ThumbnailSize.height(forWidth: ThumbnailSize.defaultWidth))
+    @ObservationIgnored private(set) var closeEnabled = true
     @ObservationIgnored private var slotHovered = false
     @ObservationIgnored private var panelHovered = false
     @ObservationIgnored private var delayTask: Task<Void, Never>?
@@ -58,8 +62,11 @@ final class PreviewController {
         self.ringCenter = ringCenter
         self.screenSize = screenSize
         self.scale = Double(scale)
+        tile = PreviewMetrics.currentTile()
+        closeEnabled = UserDefaults.standard.object(forKey: SettingsKey.closeFromPreview) as? Bool ?? true
         let running = (model.model.pinned + model.model.recent).filter(\.isRunning)
-        warmup.start(apps: running, session: session(), scale: Double(scale))
+        warmup.start(
+            apps: running, session: session(), scale: Double(scale), tile: tile, filter: WindowFilter.load())
     }
 
     /// The app's windows from this opening's warmup cache (listed on demand if missing).
@@ -113,6 +120,20 @@ final class PreviewController {
 
     func activate(_ window: WindowInfo) { onActivate(window) }
 
+    /// The × on a thumbnail: closes the window and drops its tile; the last one hides the panel.
+    func close(_ window: WindowInfo) {
+        guard let current = target, current.windows.contains(where: { $0.id == window.id }) else { return }
+        _ = windowService.close(window)
+        warmup.remove(window)
+        thumbnails[window.id] = nil
+        let remaining = current.windows.filter { $0.id != window.id }
+        guard !remaining.isEmpty, let next = makeTarget(app: current.app, windows: remaining) else { return dismiss() }
+        target = next
+        pending = next
+        if selectedWindow == window.id { selectedWindow = remaining.first?.id }
+        model.previewCount = (next.app.id, remaining.count)
+    }
+
     func tileHoverChanged(_ hovering: Bool, id: UInt32) {
         if hovering { selectedWindow = id }
     }
@@ -142,7 +163,7 @@ final class PreviewController {
 
     private static var hoverDelay: Double {
         let value = UserDefaults.standard.object(forKey: SettingsKey.previewHoverDelay) as? Double ?? P.defaultHoverDelay
-        return min(max(value, 0), 2)
+        return min(max(value, 0), 1)
     }
 
     private func scheduleGrace() {
@@ -167,18 +188,27 @@ final class PreviewController {
     private func show(for app: AppItem) {
         guard let pid = AppMonitor.pid(for: app), let slot = slotGeometry(for: app.id) else { return }
         let windows = warmup.windows(pid: pid)
-        guard !windows.isEmpty else { return }
-        var grid = PreviewMetrics.grid(count: windows.count)
-        var size = PreviewMetrics.panelSize(grid: grid, windowCount: windows.count)
-        var placement = layout(slot: slot, size: size)
-        if placement.isNarrowed {  // no room on either side: shrink the grid to fit and scroll
-            grid = PreviewMetrics.grid(count: windows.count, availableWidth: PreviewMetrics.gridWidth(forPanelWidth: placement.width))
-            size = PreviewMetrics.panelSize(grid: grid, windowCount: windows.count)
-            placement = layout(slot: slot, size: size)
-        }
-        let next = Target(app: app, windows: windows, grid: grid, placement: placement)
+        guard !windows.isEmpty, let next = makeTarget(app: app, windows: windows, slot: slot) else { return }
         pending = next
         loadThumbnails(for: next)
+    }
+
+    /// Lays out `windows` beside the app's slot (side-flipped, narrowed to a scrolling grid when cramped).
+    private func makeTarget(
+        app: AppItem, windows: [WindowInfo], slot knownSlot: (centre: CGPoint, halfExtent: Double)? = nil
+    ) -> Target? {
+        guard let slot = knownSlot ?? slotGeometry(for: app.id) else { return nil }
+        var grid = PreviewMetrics.grid(count: windows.count, tile: tile)
+        var size = PreviewMetrics.panelSize(grid: grid, tile: tile, windowCount: windows.count)
+        var placement = layout(slot: slot, size: size)
+        if placement.isNarrowed {  // no room on either side: shrink the grid to fit and scroll
+            grid = PreviewMetrics.grid(
+                count: windows.count, tile: tile,
+                availableWidth: PreviewMetrics.gridWidth(forPanelWidth: placement.width))
+            size = PreviewMetrics.panelSize(grid: grid, tile: tile, windowCount: windows.count)
+            placement = layout(slot: slot, size: size)
+        }
+        return Target(app: app, windows: windows, grid: grid, placement: placement, tile: tile)
     }
 
     /// Shows `next` unless it was dismissed or replaced meanwhile.
@@ -217,7 +247,7 @@ final class PreviewController {
         let service = thumbnailService
         let session = session()
         let scale = scale
-        let max = PreviewMetrics.thumbnailMaxPoints
+        let max = PreviewMetrics.thumbnailMaxPoints(tile)
         loadTask = Task { [weak self] in
             let fallback = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(P.revealTimeout))

@@ -32,6 +32,8 @@ import Testing
         #expect(d(SettingsKey.shortcutBehaviour) == .string(ShortcutBehaviour.default.rawValue))
         #expect(d(SettingsKey.stacksView) == .string(StackViewStyle.default.rawValue))
         #expect(d(SettingsKey.ringFullMode) == .string(RingFullMode.default.rawValue))
+        #expect(d(SettingsKey.clickAppWithWindows) == .string(AppClickAction.default.rawValue))
+        #expect(d(SettingsKey.thumbnailSize) == .double(ThumbnailSize.defaultWidth))
     }
 
     @Test func registerDefaultsMakesAbsentKeysReadAsDefaults() {

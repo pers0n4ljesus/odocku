@@ -12,21 +12,45 @@ struct PreviewTileView: View {
     let isHovered: Bool
     let onHover: (Bool) -> Void
     let onTap: () -> Void
+    let tile: CGSize
+    /// Nil hides the × (Close windows from preview is off).
+    let onClose: (() -> Void)?
+
+    @State private var pointerInside = false
 
     private typealias P = GlassTokens.Preview
     private var title: String { window.title.isEmpty ? app.name : window.title }
 
     var body: some View {
         thumbnail
-            .frame(width: P.thumbnailWidth, height: P.thumbnailHeight)
+            .frame(width: tile.width, height: tile.height)
             .opacity(window.isFaded ? P.fadedOpacity : 1)
             .contentShape(Rectangle())
-            .onHover(perform: onHover)
+            .onHover { inside in
+                pointerInside = inside
+                onHover(inside)
+            }
             .onTapGesture(perform: onTap)
+            .overlay(alignment: .topLeading) {
+                if let onClose, pointerInside { closeButton(onClose) }
+            }
             .help(title)
             .accessibilityElement()
             .accessibilityLabel(title)
             .accessibilityAddTraits(.isButton)
+    }
+
+    private func closeButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.system(size: P.closeGlyphSize, weight: .bold))
+                .frame(width: P.closeButtonSize, height: P.closeButtonSize)
+                .glassEffect(.regular.interactive(), in: .circle)
+        }
+        .buttonStyle(.plain)
+        .padding(P.closeButtonInset)
+        .help("Close window")
+        .accessibilityLabel("Close \(title)")
     }
 
     @ViewBuilder

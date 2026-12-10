@@ -177,6 +177,10 @@ public enum GlassTokens {
         /// App icon shown instead of a thumbnail (minimised window, no Screen Recording).
         public static let iconSize: CGFloat = 64
         public static let fadedOpacity: Double = 0.45
+        /// Close (x) button on the hovered thumbnail's top-leading corner.
+        public static let closeButtonSize: CGFloat = 22
+        public static let closeButtonInset: CGFloat = 6
+        public static let closeGlyphSize: CGFloat = 10
         public static let hoverStrokeWidth: CGFloat = 2
         /// One dot per window under the thumbnails; the hovered window's dot is lit.
         public static let dotSize: CGFloat = 5

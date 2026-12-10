@@ -58,7 +58,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] [ui] Settings window shell (sidebar) + General pane
 - [x] [ui] Activation pane — disabled-apps list; trackpad gesture dropped (user decision 2026-12-10)
 - [x] [ui] Ring pane
-- [ ] [ui] Window Previews pane
+- [x] [ui] Window Previews pane
 - [ ] [ui] Native Dock pane
   (+ Minimise windows into app icon, `minimize-to-application`, added to `DockOptions`)
 - [ ] [ui] About pane

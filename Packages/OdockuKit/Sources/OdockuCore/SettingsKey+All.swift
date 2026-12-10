@@ -10,7 +10,7 @@ extension SettingsKey {
         iconSize, magnification, magnificationAmount,
         showDownloads, showDocuments, showMinimisedWindows, showApplicationsFolder,
         showRecentApps, recentAppsCount, runningDots,
-        thumbnailSize, showWindowTitles, includeMinimisedWindows, includeOtherSpaces, includeHiddenApps,
+        thumbnailSize, includeMinimisedWindows, includeOtherSpaces, includeHiddenApps,
         clickAppWithWindows, closeFromPreview,
     ]
 }
