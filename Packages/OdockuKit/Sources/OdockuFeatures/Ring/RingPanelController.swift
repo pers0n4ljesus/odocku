@@ -177,11 +177,6 @@ public final class RingPanelController {
     func open(_ item: RingItem, allowsStack: Bool = true) {
         switch item {
         case .app(let app, _):
-            if let window = cycleTarget(for: app) {  // read before hide() drops the window cache
-                hide()
-                if !windowService.focus(window) { launcher.open(app) }
-                return
-            }
             hide()
             launcher.open(app)
         case .inner(let inner):
@@ -197,14 +192,6 @@ public final class RingPanelController {
         case .bin:
             openBin()
         }
-    }
-
-    /// With "Cycle windows": the window to focus instead of activating `app`. Nil → plain open.
-    private func cycleTarget(for app: AppItem) -> WindowInfo? {
-        guard AppClickAction.load() == .cycle, app.isRunning, let pid = AppMonitor.pid(for: app) else { return nil }
-        let windows = preview.windows(forPID: pid)
-        let front = appActions.isFrontmost(app) ? windows.first?.id : nil
-        return WindowCycle.next(in: windows, frontID: front)
     }
 
     /// ← → ↑ ↓ choose a window preview, Return focuses it. Other keys (Esc) go on as usual.

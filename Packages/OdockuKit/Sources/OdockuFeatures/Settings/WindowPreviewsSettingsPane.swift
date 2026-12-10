@@ -13,7 +13,6 @@ struct WindowPreviewsSettingsPane: View {
     @AppStorage(SettingsKey.includeOtherSpaces) private var includeOtherSpaces = true
     @AppStorage(SettingsKey.includeHiddenApps) private var includeHiddenApps = true
 
-    @AppStorage(SettingsKey.clickAppWithWindows) private var clickAction: AppClickAction = .default
     @AppStorage(SettingsKey.closeFromPreview) private var closeFromPreview = true
 
     private let permissions = AppCoordinator.shared.permissions
@@ -39,14 +38,6 @@ struct WindowPreviewsSettingsPane: View {
                 Toggle("Include windows of hidden apps", isOn: $includeHiddenApps)
             }
             Section("Actions") {
-                LabeledContent("Clicking an app with windows") {
-                    Picker("Clicking an app with windows", selection: $clickAction) {
-                        Text("Bring all forward").tag(AppClickAction.bringAllForward)
-                        Text("Cycle windows").tag(AppClickAction.cycle)
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
                 Toggle("Close windows from preview", isOn: $closeFromPreview)
             }
             Section {

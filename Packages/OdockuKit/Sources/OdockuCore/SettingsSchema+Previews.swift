@@ -8,7 +8,6 @@ extension SettingsSchema {
         .bool(SettingsKey.includeMinimisedWindows, true),
         .bool(SettingsKey.includeOtherSpaces, true),
         .bool(SettingsKey.includeHiddenApps, true),
-        .string(SettingsKey.clickAppWithWindows, AppClickAction.default.rawValue, allowed: AppClickAction.allCases.map(\.rawValue)),
         .bool(SettingsKey.closeFromPreview, true),
     ]
 }

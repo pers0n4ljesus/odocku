@@ -10,8 +10,6 @@ extension SettingsKey {
     public static let includeOtherSpaces = "includeOtherSpaces"
     /// Bool, default true. Include windows of hidden apps.
     public static let includeHiddenApps = "includeHiddenApps"
-    /// String: "bringAllForward" | "cycle" (`AppClickAction`), default "bringAllForward". What clicking an app with windows does.
-    public static let clickAppWithWindows = "clickAppWithWindows"
     /// Bool, default true. Show a close button on a hovered preview.
     public static let closeFromPreview = "closeFromPreview"
 }

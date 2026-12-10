@@ -11,6 +11,6 @@ extension SettingsKey {
         showDownloads, showDocuments, showMinimisedWindows, showApplicationsFolder,
         showRecentApps, recentAppsCount, runningDots,
         thumbnailSize, includeMinimisedWindows, includeOtherSpaces, includeHiddenApps,
-        clickAppWithWindows, closeFromPreview,
+        closeFromPreview,
     ]
 }
