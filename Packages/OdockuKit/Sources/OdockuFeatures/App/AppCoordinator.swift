@@ -46,6 +46,7 @@ public final class AppCoordinator {
     }
 
     public func start() {
+        SettingsStore().registerDefaults() // before anything reads a setting
         Theme.system.apply()
         shortcut = ShortcutStore.load()
         resumeShortcut()
@@ -89,6 +90,32 @@ public final class AppCoordinator {
     public func setSyncWithMacDock(_ on: Bool) {
         if !on, PinnedAppsStore.load() == nil { importFromMacDock() }
         UserDefaults.standard.set(on, forKey: SettingsKey.syncWithMacDock)
+    }
+
+    /// Settings as a JSON file (General › Export…).
+    public func exportSettings() throws -> Data { try SettingsStore().exportJSON() }
+
+    /// Applies a settings file (General › Import…), then re-applies what is not observed live.
+    public func importSettings(_ data: Data) throws -> SettingsImportReport {
+        let report = try SettingsStore().importJSON(data)
+        reapplySettings()
+        return report
+    }
+
+    /// Restores every setting to its default (keeps pinned items) and brings the native Dock back.
+    public func resetSettings() {
+        SettingsStore().reset()
+        reapplySettings()
+    }
+
+    /// Shortcut, Dock hiding and mouse trigger are applied imperatively; the hot corner follows `UserDefaults` itself.
+    private func reapplySettings() {
+        shortcut = ShortcutStore.load()
+        HotkeyService.shared.unregister()
+        hotkeyAvailable = true
+        resumeShortcut()
+        if UserDefaults.standard.bool(forKey: SettingsKey.hideNativeDock) { dock.hide() } else { dock.restore() }
+        updateMouseTrigger()
     }
 
     private func syncDockState() {

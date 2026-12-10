@@ -54,7 +54,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Notification badges on ring icons (`BadgeService` via Dock AX; Settings toggle, default on; verify with Dock autohidden)
 
 ## M6 · Settings, menu bar, onboarding
-- [ ] `SettingsStore` with every key from DESIGN.md + JSON export/import + reset
+- [x] `SettingsStore` with every key from DESIGN.md + JSON export/import + reset
 - [ ] [ui] Settings window shell (sidebar) + General pane
 - [ ] [ui] Activation pane · Ring pane · Window Previews pane · Native Dock pane · About pane (one task each)
 - [ ] [ui] Menu bar extra to spec
