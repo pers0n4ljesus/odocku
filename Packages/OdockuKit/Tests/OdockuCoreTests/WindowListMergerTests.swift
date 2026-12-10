@@ -135,4 +135,24 @@ struct WindowListMergerTests {
             ], [ax(2, "New Tab")])
         #expect(Set(result.map(\.id)) == [1, 2])
     }
+
+    @Test func dropsUntitledPanelsInsideTheMainWindow() {
+        // Lightroom on screen: the main window (in AX) plus untitled panel windows on top of it (not in AX).
+        let main = WindowFrame(x: 0, y: 0, width: 1280, height: 720)
+        let left = WindowFrame(x: 0, y: 88, width: 324, height: 492)
+        let filmstrip = WindowFrame(x: 0, y: 570, width: 1280, height: 150)
+        let result = merge(
+            [cg(3400, frame: main, title: "Catalog - Lightroom"), cg(3403, frame: left, title: ""),
+             cg(3401, frame: filmstrip, title: "")],
+            [ax(3400, "Catalog - Lightroom")])
+        #expect(result.map(\.id) == [3400])
+    }
+
+    @Test func keepsUntitledWindowOutsideOthers() {
+        let main = WindowFrame(x: 0, y: 0, width: 1280, height: 720)
+        let apart = WindowFrame(x: 1400, y: 0, width: 400, height: 300)
+        let result = merge(
+            [cg(1, frame: main, title: "Doc"), cg(2, frame: apart, title: "")], [ax(1, "Doc")])
+        #expect(result.map(\.id) == [1, 2])
+    }
 }

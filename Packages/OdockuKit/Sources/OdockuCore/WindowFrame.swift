@@ -13,4 +13,9 @@ public struct WindowFrame: Hashable, Sendable {
         self.width = width
         self.height = height
     }
+
+    /// Whether `other` lies entirely within this frame (edges may touch).
+    public func contains(_ other: WindowFrame) -> Bool {
+        other.x >= x && other.y >= y && other.x + other.width <= x + width && other.y + other.height <= y + height
+    }
 }

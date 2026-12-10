@@ -49,8 +49,11 @@ public enum WindowListMerger {
 
         /// Kept only because they're off-screen on some Space, with no AX window behind them.
         var speculative = Set<UInt32>()
+        /// No AX window and readably untitled: maybe a panel drawn as a window of its own.
+        var untitledUnmatched = Set<UInt32>()
         for record in candidates {
             let match = takeAX(for: record)
+            if match == nil, record.title?.isEmpty == true { untitledUnmatched.insert(record.id) }
             if match == nil && !record.isOnScreen {
                 guard keepUnmatchedOffscreen(record) else { continue }
                 speculative.insert(record.id)
@@ -77,7 +80,14 @@ public enum WindowListMerger {
         func isCopy(_ window: WindowInfo) -> Bool {
             speculative.contains(window.id) && confirmed.contains(DuplicateKey(title: window.title, frame: window.frame))
         }
-        return (current + otherSpaces + minimized).filter { !isCopy($0) }
+        // Apps like Lightroom draw their side panels and toolbars as separate untitled windows on top of the
+        // main one. Such a window lying inside another listed window is part of it, not a window of its own.
+        let all = current + otherSpaces + minimized
+        let hosts = all.filter { !untitledUnmatched.contains($0.id) }
+        func isPanel(_ window: WindowInfo) -> Bool {
+            untitledUnmatched.contains(window.id) && hosts.contains { $0.id != window.id && $0.frame.contains(window.frame) }
+        }
+        return all.filter { !isCopy($0) && !isPanel($0) }
     }
 
     private struct DuplicateKey: Hashable {
