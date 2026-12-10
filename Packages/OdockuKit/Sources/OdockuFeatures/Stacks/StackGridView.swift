@@ -41,7 +41,7 @@ struct StackGridView: View {
         }
         .padding(S.gridPadding)
         .frame(width: p.width, height: p.height)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: S.gridCorner, style: .continuous))
+        .ringSurface(.regular, in: RoundedRectangle(cornerRadius: S.gridCorner, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture {}  // taps on the panel's gaps don't dismiss
         .position(x: p.x + p.width / 2 + (shown ? 0 : slide), y: p.y + p.height / 2)

@@ -42,7 +42,7 @@ struct RingOverlayView: View {
             // `.clear` is the fully see-through Liquid Glass variant: no tint, no frosting, like the native Dock.
             Color.clear
                 .frame(width: diameter * scale, height: diameter * scale)
-                .glassEffect(.clear, in: RingGlassShape(edges: model.geometry.glassEdges))
+                .ringSurface(.clear, in: RingGlassShape(edges: model.geometry.glassEdges))
                 .position(x: pointer.x + scale * (ringCenter.x - pointer.x), y: pointer.y + scale * (ringCenter.y - pointer.y))
             // The content (no glass in it) can use cheap transforms, matched to the platter.
             RingView(model: model, onOpen: onOpen, onDismiss: onDismiss)

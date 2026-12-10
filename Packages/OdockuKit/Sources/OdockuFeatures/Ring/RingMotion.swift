@@ -1,4 +1,5 @@
 import AppKit
+import OdockuCore
 import OdockuDesign
 import SwiftUI
 
@@ -7,7 +8,14 @@ import SwiftUI
 enum RingMotion {
     private typealias M = GlassTokens.Motion
 
-    static var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+    /// General › Reduce motion: "on" / "off" override the system setting.
+    static var reduceMotion: Bool {
+        switch UserDefaults.standard.string(forKey: SettingsKey.reduceMotion) {
+        case "on": true
+        case "off": false
+        default: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        }
+    }
     static let open = Animation.spring(duration: M.openDuration, bounce: M.openBounce)
     static let close = Animation.easeIn(duration: M.closeDuration)
 }

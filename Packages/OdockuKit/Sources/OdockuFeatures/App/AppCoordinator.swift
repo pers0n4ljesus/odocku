@@ -47,7 +47,7 @@ public final class AppCoordinator {
 
     public func start() {
         SettingsStore().registerDefaults() // before anything reads a setting
-        Theme.system.apply()
+        applyStoredTheme()
         shortcut = ShortcutStore.load()
         resumeShortcut()
 
@@ -108,8 +108,14 @@ public final class AppCoordinator {
         reapplySettings()
     }
 
+    /// Applies General › Theme (at launch, after import/reset).
+    public func applyStoredTheme() {
+        (Theme(rawValue: UserDefaults.standard.string(forKey: SettingsKey.theme) ?? "") ?? .system).apply()
+    }
+
     /// Shortcut, Dock hiding and mouse trigger are applied imperatively; the hot corner follows `UserDefaults` itself.
     private func reapplySettings() {
+        applyStoredTheme()
         shortcut = ShortcutStore.load()
         HotkeyService.shared.unregister()
         hotkeyAvailable = true

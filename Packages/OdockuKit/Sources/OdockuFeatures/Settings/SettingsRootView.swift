@@ -34,6 +34,8 @@ public struct SettingsRootView: View {
             .navigationSplitViewColumnWidth(200)
         } detail: {
             switch selection {
+            case .general:
+                GeneralSettingsPane()
             case .activation:
                 ActivationSettingsPane()
             case .ring:

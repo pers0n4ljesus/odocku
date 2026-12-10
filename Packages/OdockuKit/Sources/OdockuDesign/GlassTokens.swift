@@ -10,6 +10,9 @@ public enum GlassTokens {
         public static let success = SwiftUI.Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
         /// Desktop dim behind the open ring.
         public static let scrim = SwiftUI.Color.black.opacity(0.18)
+        /// Ring surfaces when Liquid Glass is off (General › Liquid Glass ring): near-opaque, adapts to light/dark.
+        public static let solidSurface = SwiftUI.Color(nsColor: .windowBackgroundColor).opacity(0.94)
+        public static let solidSurfaceStroke = SwiftUI.Color.primary.opacity(0.12)
     }
 
     /// Ring open/close motion: a small swirl that grows out of the pointer. Reduce Motion keeps only the fade.

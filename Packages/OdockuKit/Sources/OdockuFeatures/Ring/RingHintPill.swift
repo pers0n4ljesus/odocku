@@ -25,7 +25,7 @@ struct RingHintPill: View {
         .foregroundStyle(.primary)
         .padding(.horizontal, H.horizontalPadding)
         .frame(height: H.height)
-        .glassEffect(.clear, in: .capsule)
+        .ringSurface(.clear, in: .capsule)
         .allowsHitTesting(false)  // clicks fall through to the scrim, which closes the ring
         .accessibilityElement(children: .combine)
     }

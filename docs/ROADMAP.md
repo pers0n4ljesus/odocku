@@ -55,14 +55,14 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 
 ## M6 · Settings, menu bar, onboarding
 - [x] `SettingsStore` with every key from DESIGN.md + JSON export/import + reset
-- [ ] [ui] Settings window shell (sidebar) + General pane
+- [x] [ui] Settings window shell (sidebar) + General pane
 - [ ] [ui] Activation pane · Ring pane · Window Previews pane · Native Dock pane · About pane (one task each)
 - [ ] [ui] Menu bar extra to spec
 - [ ] [ui] Onboarding (permissions pager) to spec
-- [ ] Launch at login (SMAppService.mainApp)
+- [ ] Launch at login (SMAppService.mainApp) (+ General › Startup toggle)
 
 ## M7 · Ship
 - [ ] Performance pass: Instruments numbers vs budget in ARCHITECTURE.md
-- [ ] Sparkle updates + appcast
+- [ ] Sparkle updates + appcast (+ General › auto-check toggle)
 - [ ] Developer ID signing, notarization, DMG script
 - [ ] App icon (from cover concept)

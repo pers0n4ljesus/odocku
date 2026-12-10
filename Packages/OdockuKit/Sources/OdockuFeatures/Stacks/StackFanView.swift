@@ -51,7 +51,7 @@ struct StackFanView: View {
                 Image(systemName: "folder").font(.system(size: S.iconSize * 0.42))
                     .foregroundStyle(.primary)
                     .frame(width: S.iconSize, height: S.iconSize)
-                    .glassEffect(.regular, in: .circle)
+                    .ringSurface(.regular, in: .circle)
             }
         }
         .frame(width: S.iconSize, height: S.iconSize)
@@ -70,7 +70,7 @@ struct StackFanView: View {
                     .fixedSize()
                     .padding(.horizontal, S.labelHPadding)
                     .padding(.vertical, S.labelVPadding)
-                    .glassEffect(.regular, in: .capsule)
+                    .ringSurface(.regular, in: .capsule)
                     .offset(x: shift)
             }
         }
