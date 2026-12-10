@@ -61,15 +61,15 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] [ui] Window Previews pane
 - [x] [ui] Native Dock pane
   (no mirrored Dock options: System Settings › Desktop & Dock has them, user decision 2026-12-10)
-- [ ] [ui] About pane
+- [x] [ui] About pane (icon, version, Send feedback; the rest lands with its feature)
 - [ ] [ui] Menu bar extra to spec
-- [ ] [ui] Onboarding (permissions pager) to spec
+- [ ] [ui] Onboarding (permissions pager) to spec (+ About › Show welcome guide again)
 - [ ] Launch at login (SMAppService.mainApp) (+ General › Startup toggle)
 - [x] Launchpad dropped; Applications stack takes its place (user decision 2026-12-10)
 - [x] Stacks: pointer heading to an open stack doesn't hover-close it (user decision 2026-12-10)
 
 ## M7 · Ship
 - [ ] Performance pass: Instruments numbers vs budget in ARCHITECTURE.md
-- [ ] Sparkle updates + appcast (+ General › auto-check toggle)
+- [ ] Sparkle updates + appcast (+ General › auto-check toggle, About › Check for Updates, Sparkle credit)
 - [ ] Developer ID signing, notarization, DMG script
 - [ ] App icon (from cover concept)

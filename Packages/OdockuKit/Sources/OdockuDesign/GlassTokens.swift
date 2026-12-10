@@ -237,4 +237,10 @@ public enum GlassTokens {
         public static let gridMinWidth: CGFloat = 120
         public static let menuIconSize: CGFloat = 16
     }
+
+    /// Settings window metrics (stock controls otherwise).
+    public enum Settings {
+        /// App icon in the About pane header.
+        public static let aboutIconSize: CGFloat = 64
+    }
 }

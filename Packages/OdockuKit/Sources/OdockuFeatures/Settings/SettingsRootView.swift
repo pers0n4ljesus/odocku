@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings window shell (design: wire-05-settings-all-panels.png). Panes land in M6.
+/// Settings window shell (design: wire-05-settings-all-panels.png).
 public struct SettingsRootView: View {
     enum Pane: String, CaseIterable, Identifiable {
         case general = "General"
@@ -44,9 +44,8 @@ public struct SettingsRootView: View {
                 WindowPreviewsSettingsPane()
             case .nativeDock:
                 NativeDockSettingsPane()
-            default:
-                ContentUnavailableView(selection.rawValue, systemImage: selection.symbol, description: Text("Coming in M6"))
-                    .navigationTitle(selection.rawValue)
+            case .about:
+                AboutSettingsPane()
             }
         }
         .frame(minWidth: 680, minHeight: 460)
