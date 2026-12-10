@@ -50,8 +50,26 @@ final class RingViewModel {
     /// SwiftUI `.onHover` for the item `id`.
     func hoverChanged(_ hovering: Bool, id: String) {
         guard !pointerDrivesHover else { return }
+        if hovering, suppressHover?(id) == true {
+            deferredHoverID = id
+            return
+        }
+        if !hovering, deferredHoverID == id { deferredHoverID = nil }
         hoveredID = hovering ? id : (hoveredID == id ? nil : hoveredID)
     }
+
+    /// Menu aim: true while the pointer is heading to an open stack, so hovering `id` must wait.
+    @ObservationIgnored var suppressHover: ((String) -> Bool)?
+    /// The hover held back by `suppressHover`; applied once the pointer settles or turns away.
+    @ObservationIgnored private(set) var deferredHoverID: String?
+
+    func applyDeferredHover() {
+        guard let id = deferredHoverID, !pointerDrivesHover else { return }
+        deferredHoverID = nil
+        hoveredID = id
+    }
+
+    func clearDeferredHover() { deferredHoverID = nil }
 
     /// Outward lift of a popped outer icon: keeps its inner edge on the track; none when magnification is off.
     var popLift: Double {

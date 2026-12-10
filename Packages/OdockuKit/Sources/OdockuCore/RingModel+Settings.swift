@@ -9,9 +9,8 @@ extension RingModel.Options {
     public static func load(from defaults: UserDefaults = .standard, dividerSpan: Double = 1) -> RingModel.Options {
         func flag(_ key: String, _ fallback: Bool = true) -> Bool { defaults.object(forKey: key) as? Bool ?? fallback }
         let toggles: [(InnerItem, String)] = [
-            (.launchpad, SettingsKey.showLaunchpad), (.downloads, SettingsKey.showDownloads),
+            (.applications, SettingsKey.showApplicationsFolder), (.downloads, SettingsKey.showDownloads),
             (.documents, SettingsKey.showDocuments), (.minimisedWindows, SettingsKey.showMinimisedWindows),
-            (.applications, SettingsKey.showApplicationsFolder),
         ]
         let enabled = Set(toggles.filter { flag($0.1, InnerItem.defaultEnabled.contains($0.0)) }.map(\.0))
         // Settings is always present; `allCases` order puts it last.

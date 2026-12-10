@@ -200,6 +200,8 @@ public enum GlassTokens {
 
     /// Stacks (Downloads, Documents, Applications) beside the ring (user decision 2026-12-09).
     public enum Stack {
+        /// Menu aim: the pointer must pause this long (seconds) on an app before it takes the hover from a stack it was heading to.
+        public static let aimGrace: Double = 0.3
         public static let gapFromRing: CGFloat = 18
         public static let screenMargin: CGFloat = 12
         /// List: the stock menu's assumed size, used only to pick its side and position beside the ring.

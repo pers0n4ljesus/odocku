@@ -9,11 +9,10 @@ struct RingSettingsPane: View {
     @AppStorage(SettingsKey.ringFullMode) private var fullMode: RingFullMode = .default
 
     @AppStorage(SettingsKey.showInnerRing) private var showInnerRing = true
-    @AppStorage(SettingsKey.showLaunchpad) private var showLaunchpad = true
     @AppStorage(SettingsKey.showDownloads) private var showDownloads = true
     @AppStorage(SettingsKey.showDocuments) private var showDocuments = true
     @AppStorage(SettingsKey.showMinimisedWindows) private var showMinimised = true
-    @AppStorage(SettingsKey.showApplicationsFolder) private var showApplications = false
+    @AppStorage(SettingsKey.showApplicationsFolder) private var showApplications = true
     @AppStorage(SettingsKey.showRecentApps) private var showRecent = true
     @AppStorage(SettingsKey.recentAppsCount) private var recentCount = RingModel.Options().recentLimit
     @AppStorage(SettingsKey.stacksView) private var stacksView: StackViewStyle = .default
@@ -52,11 +51,10 @@ struct RingSettingsPane: View {
             }
             Section {
                 Toggle("Show inner ring", isOn: $showInnerRing)
-                Toggle("Launchpad", isOn: $showLaunchpad)
+                Toggle("Applications", isOn: $showApplications)
                 Toggle("Downloads", isOn: $showDownloads)
                 Toggle("Documents", isOn: $showDocuments)
                 Toggle("Minimised windows", isOn: $showMinimised)
-                Toggle("Applications folder", isOn: $showApplications)
                 Toggle("Show recent apps", isOn: $showRecent)
                 if showRecent {
                     Picker("Recent apps", selection: $recentCount) {

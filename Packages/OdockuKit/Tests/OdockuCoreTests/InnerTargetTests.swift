@@ -7,10 +7,6 @@ import Testing
 struct InnerTargetTests {
     private let home = URL(fileURLWithPath: "/Users/test", isDirectory: true)
 
-    @Test func launchpadOpensTheAppsLauncher() {
-        #expect(InnerItem.launchpad.target(home: home) == .app(URL(fileURLWithPath: "/System/Applications/Apps.app")))
-    }
-
     @Test func foldersHangOffHome() {
         #expect(InnerItem.downloads.target(home: home) == .folder(URL(fileURLWithPath: "/Users/test/Downloads/")))
         #expect(InnerItem.documents.target(home: home) == .folder(URL(fileURLWithPath: "/Users/test/Documents/")))

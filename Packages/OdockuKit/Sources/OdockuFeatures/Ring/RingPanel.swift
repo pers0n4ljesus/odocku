@@ -13,10 +13,14 @@ final class RingPanel: NSPanel {
     /// Sees scroll-wheel events first; return true to consume them (page changes).
     var onScroll: ((NSEvent) -> Bool)?
 
+    /// Sees pointer moves first (window coordinates, y up); never consumes them (stack menu aim).
+    var onMouseMoved: ((NSPoint) -> Void)?
+
     override func sendEvent(_ event: NSEvent) {
         let isSecondary = event.type == .rightMouseDown
             || (event.type == .leftMouseDown && event.modifierFlags.contains(.control))
         if isSecondary, onSecondaryClick?(event) == true { return }
+        if event.type == .mouseMoved { onMouseMoved?(event.locationInWindow) }
         if event.type == .scrollWheel, onScroll?(event) == true { return }
         if event.type == .keyDown, onKeyDown?(event) == true { return }
         super.sendEvent(event)

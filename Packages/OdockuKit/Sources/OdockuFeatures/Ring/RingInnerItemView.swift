@@ -3,8 +3,7 @@ import OdockuDesign
 import OdockuSystem
 import SwiftUI
 
-/// An inner-ring item that grows on hover: the real app icon for app targets (Launchpad shows the macOS
-/// launcher's own icon), a symbol chip for the rest. (With the inner ring off, items sit on the outer track
+/// An inner-ring item that grows on hover: the real app icon for app targets , a symbol chip for the rest. (With the inner ring off, items sit on the outer track
 /// as regular slots instead.)
 struct RingInnerItemView: View {
     let item: InnerItem

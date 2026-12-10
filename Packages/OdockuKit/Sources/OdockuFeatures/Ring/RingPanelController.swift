@@ -34,15 +34,13 @@ public final class RingPanelController {
     var binMenu: BinContextMenu?
     let trash: any TrashService
     let pinsWriter: any DockPinsWriting
-    let appsGrid: any AppsGridOpening
+    let aim = StackAimTracker()
 
     public init(
         launcher: any AppLauncher = LiveAppLauncher(), windowService: any WindowService = LiveWindowService(),
         thumbnails: any ThumbnailService = LiveThumbnailService(), appActions: any AppActions = LiveAppActions(),
-        trash: any TrashService = LiveTrashService(), pinsWriter: any DockPinsWriting = LiveDockPinsWriter(),
-        appsGrid: any AppsGridOpening = LiveAppsGridOpener()
+        trash: any TrashService = LiveTrashService(), pinsWriter: any DockPinsWriting = LiveDockPinsWriter()
     ) {
-        self.appsGrid = appsGrid
         self.pinsWriter = pinsWriter
         self.trash = trash
         self.appActions = appActions
@@ -57,6 +55,8 @@ public final class RingPanelController {
         model.onBinDrop = { [weak self] urls in self?.handleBinDrop(urls) ?? false }
         model.onPinEdit = { [weak self] edit in self?.apply(edit) }
         stacks.onList = { [weak self] request in self?.presentStackList(request) }
+        model.suppressHover = { [weak self] id in self?.shouldDeferHover(of: id) ?? false }
+        aim.onSettle = { [weak self] in self?.model.applyDeferredHover() }
         model.onHoveredChange = { [weak self] id in self?.hoveredChanged(id) }
         // Event-driven: a display change while open would leave the ring on a stale frame.
         NotificationCenter.default.addObserver(
@@ -126,9 +126,7 @@ public final class RingPanelController {
         log.info("Ring shown with \(self.model.appCount) apps")
     }
 
-    /// `animated: false` removes the ring at once, for things that open over it (Spotlight's app grid would
-    /// otherwise appear only after the ring's close animation, under the fading scrim).
-    public func hide(animated: Bool = true) {
+    public func hide() {
         guard isOpen, let panel else { return }
         isOpen = false
         flushPendingPins()
@@ -141,9 +139,9 @@ public final class RingPanelController {
         model.badges.stop()
         preview.reset()
         stacks.close()
-        if !animated {
-            finishHide(token)
-        } else if RingMotion.reduceMotion {
+        aim.reset()
+        model.clearDeferredHover()
+        if RingMotion.reduceMotion {
             fade(panel, to: 0) { [weak self] in self?.finishHide(token) }
         } else {
             withAnimation(RingMotion.close) {
@@ -185,13 +183,12 @@ public final class RingPanelController {
             let target = inner.target()
             guard target != .unavailable else { return }
             if allowsStack, case .folder(let url) = target { return toggleStack(for: inner, folder: url) }
-            hide(animated: inner != .launchpad)
+            hide()
             guard target != .settings else {
                 model.openSettings?()
                 return
             }
-            // Launchpad: Spotlight's app grid (the Apps app's toggle shows nothing on macOS 27); the app if that fails.
-            if inner != .launchpad || !appsGrid.open() { launcher.open(target) }
+            launcher.open(target)
         case .bin:
             openBin()
         }
@@ -235,6 +232,7 @@ public final class RingPanelController {
         let panel = RingPanel(
             contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         panel.isOpaque = false
+        panel.acceptsMouseMovedEvents = true
         panel.backgroundColor = .clear
         panel.hasShadow = false
         panel.level = .popUpMenu
@@ -244,6 +242,7 @@ public final class RingPanelController {
         panel.onCancel = { [weak self] in self?.hide() }
         panel.onEscape = { [weak self] in self?.cancel() }
         panel.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
+        panel.onMouseMoved = { [weak self] point in self?.pointerMoved(toWindowPoint: point) }
         panel.onScroll = { [weak self] event in self?.handleScroll(event) ?? false }
         panel.onSecondaryClick = { [weak self] event in self?.handleSecondaryClick(event) ?? false }
         return panel

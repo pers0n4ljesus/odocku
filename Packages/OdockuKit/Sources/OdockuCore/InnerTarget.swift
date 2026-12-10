@@ -13,14 +13,11 @@ public enum InnerTarget: Equatable, Sendable {
 }
 
 extension InnerItem {
-    /// macOS 26 replaced Launchpad with the Apps launcher (`com.apple.apps.launcher`).
-    public static let appsLauncherURL = URL(fileURLWithPath: "/System/Applications/Apps.app", isDirectory: true)
     public static let applicationsURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
 
     /// The target for this item. Folder names on disk are not localised, so they hang off `home`.
     public func target(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> InnerTarget {
         switch self {
-        case .launchpad: .app(Self.appsLauncherURL)
         case .downloads: .folder(home.appending(path: "Downloads", directoryHint: .isDirectory))
         case .documents: .folder(home.appending(path: "Documents", directoryHint: .isDirectory))
         case .applications: .folder(Self.applicationsURL)

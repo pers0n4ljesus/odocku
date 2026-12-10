@@ -8,7 +8,7 @@ extension SettingsKey {
         hubStatsStyle, stacksView, ringFullMode, notificationBadges,
         launchAtLogin, showInMenuBar, theme, liquidGlassRing, reduceMotion, autoCheckUpdates,
         iconSize, magnification, magnificationAmount,
-        showLaunchpad, showDownloads, showDocuments, showMinimisedWindows, showApplicationsFolder,
+        showDownloads, showDocuments, showMinimisedWindows, showApplicationsFolder,
         showRecentApps, recentAppsCount, runningDots,
         thumbnailSize, showWindowTitles, includeMinimisedWindows, includeOtherSpaces, includeHiddenApps,
         clickAppWithWindows, closeFromPreview,

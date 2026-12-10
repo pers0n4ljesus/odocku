@@ -9,15 +9,13 @@ extension SettingsKey {
     /// Double scale, default 1.6 (`GlassTokens.Ring.popScale`). How far a magnified icon grows.
     public static let magnificationAmount = "magnificationAmount"
 
-    /// Bool, default true. Inner ring item: Launchpad.
-    public static let showLaunchpad = "showLaunchpad"
     /// Bool, default true. Inner ring item: Downloads stack.
     public static let showDownloads = "showDownloads"
     /// Bool, default true. Inner ring item: Documents stack.
     public static let showDocuments = "showDocuments"
     /// Bool, default true. Inner ring item: minimised windows.
     public static let showMinimisedWindows = "showMinimisedWindows"
-    /// Bool, default false. Inner ring item: Applications folder.
+    /// Bool, default true. Inner ring item: Applications folder (replaced Launchpad).
     public static let showApplicationsFolder = "showApplicationsFolder"
 
     /// Bool, default true. Show running, unpinned apps after the pinned ones.

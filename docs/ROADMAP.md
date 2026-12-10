@@ -65,6 +65,8 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [ ] [ui] Menu bar extra to spec
 - [ ] [ui] Onboarding (permissions pager) to spec
 - [ ] Launch at login (SMAppService.mainApp) (+ General › Startup toggle)
+- [x] Launchpad dropped; Applications stack takes its place (user decision 2026-12-10)
+- [x] Stacks: pointer heading to an open stack doesn't hover-close it (user decision 2026-12-10)
 
 ## M7 · Ship
 - [ ] Performance pass: Instruments numbers vs budget in ARCHITECTURE.md

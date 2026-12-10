@@ -18,7 +18,7 @@ struct RingSettingsLoadTests {
 
     @Test func eachInnerItemCanBeTurnedOff() {
         for (item, key) in [
-            (InnerItem.launchpad, SettingsKey.showLaunchpad), (.downloads, SettingsKey.showDownloads),
+            (InnerItem.applications, SettingsKey.showApplicationsFolder), (.downloads, SettingsKey.showDownloads),
             (.documents, SettingsKey.showDocuments), (.minimisedWindows, SettingsKey.showMinimisedWindows),
         ] {
             let d = defaults(); d.set(false, forKey: key)
@@ -27,17 +27,16 @@ struct RingSettingsLoadTests {
         }
     }
 
-    @Test func applicationsFolderCanBeTurnedOn() {
+    @Test func allInnerItemsCanBeOn() {
         let d = defaults(); d.set(true, forKey: SettingsKey.showApplicationsFolder)
         #expect(RingModel.Options.load(from: d).innerItems == InnerItem.allCases)
     }
 
     @Test func innerOrderIsFixedWithSettingsLast() {
         let d = defaults()
-        d.set(true, forKey: SettingsKey.showApplicationsFolder)
         d.set(false, forKey: SettingsKey.showDownloads)
         let items = RingModel.Options.load(from: d).innerItems
-        #expect(items == [.launchpad, .documents, .minimisedWindows, .applications, .settings])
+        #expect(items == [.applications, .documents, .minimisedWindows, .settings])
     }
 
     @Test func recentOffAndCountClamp() {

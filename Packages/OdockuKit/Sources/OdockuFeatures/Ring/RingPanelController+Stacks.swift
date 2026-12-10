@@ -10,7 +10,7 @@ extension RingPanelController {
         if stacks.isOpen { stacks.close() } else { hide() }
     }
 
-    /// Hover changed: the pointer moving onto an app (window previews) closes the stack.
+    /// Hover changed: the pointer settling on an app (window previews) closes the stack.
     func hoveredChanged(_ id: String?) {
         if stacks.isOpen, let id, case .app? = model.model.item(id: id) { stacks.close() }
         preview.hoverChanged(id)
@@ -58,5 +58,22 @@ extension RingPanelController {
             return (centre(placement, radius: g.innerItemRadius), g.innerItemDiameter * GlassTokens.Ring.hoverScale / 2)
         }
         return nil
+    }
+}
+
+/// Menu aim: while a stack is open, a pointer heading toward it doesn't take the ring's hover on the way.
+extension RingPanelController {
+    /// `point` is in window coordinates (y up); the overlay and stack placement are y down from the screen's top-left.
+    func pointerMoved(toWindowPoint point: NSPoint) {
+        guard let panel else { return }
+        let local = CGPoint(x: point.x, y: panel.frame.height - point.y)
+        let frame = stacks.target.map { CGRect(x: $0.placement.x, y: $0.placement.y, width: $0.placement.width, height: $0.placement.height) }
+        aim.move(to: local, panel: frame)
+    }
+
+    /// True when hovering `id` should wait: the pointer is heading into the open stack (its own item never waits).
+    func shouldDeferHover(of id: String) -> Bool {
+        guard let target = stacks.target, id != target.item.id else { return false }
+        return aim.isAiming
     }
 }

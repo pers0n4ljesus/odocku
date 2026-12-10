@@ -80,10 +80,10 @@ struct RingModelTests {
     @Test func innerRingOnUsesFixedOrder() {
         let model = RingModel(
             pinned: [], recent: [], running: [],
-            options: .init(innerItems: [.minimisedWindows, .launchpad, .launchpad, .applications]))
+            options: .init(innerItems: [.minimisedWindows, .applications, .applications, .settings]))
         #expect(
             model.innerEntries == [
-                .item(id: "inner.launchpad"), .item(id: "inner.minimisedWindows"), .item(id: "inner.applications"),
+                .item(id: "inner.applications"), .item(id: "inner.minimisedWindows"), .item(id: "inner.settings"),
             ])
         #expect(model.outerEntries == [.item(id: "bin")])
     }
@@ -94,7 +94,7 @@ struct RingModelTests {
         #expect(model.innerEntries.isEmpty)
         #expect(
             ids(model.outerEntries) == [
-                "p", "|1", "r", "|1", "inner.launchpad", "inner.downloads", "inner.documents",
+                "p", "|1", "r", "|1", "inner.applications", "inner.downloads", "inner.documents",
                 "inner.minimisedWindows", "inner.settings", "bin",
             ])
     }
@@ -109,7 +109,7 @@ struct RingModelTests {
         let model = RingModel(pinned: [], recent: [], running: [], options: .init(showInnerRing: false))
         #expect(
             ids(model.outerEntries) == [
-                "inner.launchpad", "inner.downloads", "inner.documents", "inner.minimisedWindows",
+                "inner.applications", "inner.downloads", "inner.documents", "inner.minimisedWindows",
                 "inner.settings", "bin",
             ])
     }
