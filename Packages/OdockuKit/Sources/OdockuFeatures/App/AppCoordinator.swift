@@ -13,6 +13,8 @@ public final class AppCoordinator {
     public let ring: RingPanelController
     public let permissions = LivePermissions()
     let thumbnails: ThumbnailService
+    /// System-wide Dock options (Settings › Native Dock); macOS prefs are the source of truth.
+    let dockOptions: any DockOptionsService = LiveDockOptionsService()
     private let dock = DockHidingCoordinator()
     /// Mirrors `dock.isHidden` so the menu bar checkmark updates (DockController isn't observable).
     public private(set) var dockHidden = false
@@ -46,12 +48,12 @@ public final class AppCoordinator {
     }
 
     public func start() {
-        SettingsStore().registerDefaults() // before anything reads a setting
+        SettingsStore().registerDefaults()  // before anything reads a setting
         applyStoredTheme()
         shortcut = ShortcutStore.load()
         resumeShortcut()
 
-        terminationSignal.start { NSApp.terminate(nil) } // before hide(), so SIGTERM can't skip the restore
+        terminationSignal.start { NSApp.terminate(nil) }  // before hide(), so SIGTERM can't skip the restore
         // Restore (setting off) also repairs a Dock left hidden by a previous crash.
         dock.onChange = { [weak self] in self?.syncDockState() }
         if UserDefaults.standard.bool(forKey: SettingsKey.hideNativeDock) { dock.hide() } else { dock.restore() }
@@ -68,8 +70,8 @@ public final class AppCoordinator {
     }
 
     public func stop() {
-        ring.flushPendingPins() // an edit made just before quitting still reaches the Dock
-        dock.restore() // first: quitting must always bring the native Dock back
+        ring.flushPendingPins()  // an edit made just before quitting still reaches the Dock
+        dock.restore()  // first: quitting must always bring the native Dock back
         mouseTrigger.stop()
         hotCorner.stop()
         HotkeyService.shared.unregister()

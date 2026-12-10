@@ -42,6 +42,8 @@ public struct SettingsRootView: View {
                 RingSettingsPane()
             case .windowPreviews:
                 WindowPreviewsSettingsPane()
+            case .nativeDock:
+                NativeDockSettingsPane()
             default:
                 ContentUnavailableView(selection.rawValue, systemImage: selection.symbol, description: Text("Coming in M6"))
                     .navigationTitle(selection.rawValue)

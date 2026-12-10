@@ -46,4 +46,15 @@ struct DockOptionsTests {
         #expect(c == .init(minimizeEffect: .scale, titleBarDoubleClick: nil, showRecents: nil))
         #expect(c.restartDock)
     }
+
+    @Test func minimizeToApplicationChangeRestartsDock() {
+        let c = DockOptions.changes(from: DockOptions(), to: DockOptions(minimizeToApplication: true))
+        #expect(c == .init(minimizeEffect: nil, titleBarDoubleClick: nil, showRecents: nil, minimizeToApplication: true))
+        #expect(c.restartDock)
+        #expect(!c.isEmpty)
+    }
+
+    @Test func minimizeToApplicationDefaultsOff() {
+        #expect(!DockOptions().minimizeToApplication)
+    }
 }

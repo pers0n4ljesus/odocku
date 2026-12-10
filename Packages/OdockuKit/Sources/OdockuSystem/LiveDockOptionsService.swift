@@ -7,6 +7,7 @@ public struct LiveDockOptionsService: DockOptionsService {
     private enum Key {
         static let minimizeEffect = "mineffect"
         static let showRecents = "show-recents"
+        static let minimizeToApplication = "minimize-to-application"
         static let titleBarAction = "AppleActionOnDoubleClick"
         static let legacyMiniaturize = "AppleMiniaturizeOnDoubleClick"
     }
@@ -24,7 +25,8 @@ public struct LiveDockOptionsService: DockOptionsService {
             minimizeEffect: MinimizeEffect(prefValue: value(Key.minimizeEffect, dock)),
             titleBarDoubleClick: TitleBarDoubleClick(
                 action: value(Key.titleBarAction, global), legacyMiniaturize: value(Key.legacyMiniaturize, global)),
-            showRecents: (value(Key.showRecents, dock) as? Bool) ?? true)
+            showRecents: (value(Key.showRecents, dock) as? Bool) ?? true,
+            minimizeToApplication: (value(Key.minimizeToApplication, dock) as? Bool) ?? false)
     }
 
     public func apply(_ options: DockOptions) {
@@ -34,6 +36,7 @@ public struct LiveDockOptionsService: DockOptionsService {
         }
         if let effect = changes.minimizeEffect { set(Key.minimizeEffect, effect.rawValue as CFString, dock) }
         if let recents = changes.showRecents { set(Key.showRecents, recents as NSNumber, dock) }
+        if let toApp = changes.minimizeToApplication { set(Key.minimizeToApplication, toApp as NSNumber, dock) }
         if let action = changes.titleBarDoubleClick {
             set(Key.titleBarAction, action.rawValue as CFString, global)
             set(Key.legacyMiniaturize, action.legacyMiniaturize as NSNumber, global)
