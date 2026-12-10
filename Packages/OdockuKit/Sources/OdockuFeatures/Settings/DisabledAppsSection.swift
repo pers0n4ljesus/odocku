@@ -6,7 +6,8 @@ import UniformTypeIdentifiers
 
 /// Settings › Activation › "Disable in these apps": bundle IDs where mouse buttons and the hot corner pass through.
 struct DisabledAppsSection: View {
-    // `@AppStorage` has no `[String]` support: mirror the array and write it back (import/reset refresh it).
+    // `@AppStorage` has no `[String]` support. UserDefaults stays the only source of truth: edits write it first,
+    // and this copy just re-reads it (also after import/reset). A two-way mirror lost edits to a stale re-read.
     @State private var storedIDs: [String] = Self.load()
     private typealias S = GlassTokens.SettingsList
 
@@ -18,7 +19,7 @@ struct DisabledAppsSection: View {
                     Text(Self.name(for: id))
                     Spacer()
                     Button {
-                        storedIDs.removeAll { $0 == id }
+                        save(storedIDs.filter { $0 != id })
                     } label: {
                         Image(systemName: "minus.circle")
                     }
@@ -33,9 +34,6 @@ struct DisabledAppsSection: View {
         } footer: {
             Text("Mouse buttons and the hot corner do nothing while one of these apps is in front.")
         }
-        .onChange(of: storedIDs) { _, ids in
-            if ids != Self.load() { UserDefaults.standard.set(ids, forKey: SettingsKey.disabledApps) }
-        }
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
             let ids = Self.load()
             if ids != storedIDs { storedIDs = ids }
@@ -44,14 +42,21 @@ struct DisabledAppsSection: View {
 
     private static func load() -> [String] { UserDefaults.standard.stringArray(forKey: SettingsKey.disabledApps) ?? [] }
 
+    private func save(_ ids: [String]) {
+        UserDefaults.standard.set(ids, forKey: SettingsKey.disabledApps)
+        storedIDs = ids
+    }
+
     private func addApps() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.application]
         panel.allowsMultipleSelection = true
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         guard panel.runModal() == .OK else { return }
-        let new = panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier }.filter { !storedIDs.contains($0) }
-        storedIDs.append(contentsOf: Array(Set(new)).sorted())
+        let current = Self.load()
+        let new = Set(panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier }).subtracting(current)
+        guard !new.isEmpty else { return }
+        save(current + new.sorted())
     }
 
     private static func url(for id: String) -> URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) }
