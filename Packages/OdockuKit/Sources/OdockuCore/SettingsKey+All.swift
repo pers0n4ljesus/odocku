@@ -7,9 +7,9 @@ extension SettingsKey {
         hotCorner, hideNativeDock, syncWithMacDock, ownPinnedApps, showWindowPreviews, previewHoverDelay,
         hubStatsStyle, stacksView, ringFullMode, notificationBadges,
         launchAtLogin, showInMenuBar, theme, liquidGlassRing, reduceMotion, autoCheckUpdates,
-        ringSize, iconSize, magnification, magnificationAmount,
+        iconSize, magnification, magnificationAmount,
         showLaunchpad, showDownloads, showDocuments, showMinimisedWindows, showApplicationsFolder,
-        showRecentApps, recentAppsCount, minimiseIntoAppIcon, runningDots, animateOpeningApps,
+        showRecentApps, recentAppsCount, runningDots,
         thumbnailSize, showWindowTitles, includeMinimisedWindows, includeOtherSpaces, includeHiddenApps,
         clickAppWithWindows, closeFromPreview,
     ]

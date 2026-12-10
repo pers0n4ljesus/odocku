@@ -57,9 +57,10 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] `SettingsStore` with every key from DESIGN.md + JSON export/import + reset
 - [x] [ui] Settings window shell (sidebar) + General pane
 - [x] [ui] Activation pane — disabled-apps list; trackpad gesture dropped (user decision 2026-12-10)
-- [ ] [ui] Ring pane
+- [x] [ui] Ring pane
 - [ ] [ui] Window Previews pane
 - [ ] [ui] Native Dock pane
+  (+ Minimise windows into app icon, `minimize-to-application`, added to `DockOptions`)
 - [ ] [ui] About pane
 - [ ] [ui] Menu bar extra to spec
 - [ ] [ui] Onboarding (permissions pager) to spec

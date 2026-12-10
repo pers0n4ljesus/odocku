@@ -37,7 +37,7 @@ struct RingView: View {
                 }
             }
 
-            if let drag = model.drag { RingDraggedIcon(drag: drag, slotSize: slotSize).zIndex(2) }
+            if let drag = model.drag { RingDraggedIcon(drag: drag, slotSize: slotSize, popScale: model.popScale).zIndex(2) }
 
             if model.hasPages { RingPageDots(count: model.pageCount, current: model.page, platterDiameter: g.platterDiameter) }
 
@@ -84,7 +84,7 @@ struct RingView: View {
             case .app(let app, let section):
                 // Rasterised at the popped size so magnified icons stay sharp.
                 slot(id: app.id, name: app.name, isRunning: app.isRunning, badge: model.badges.labels[app.id], outward: outward) {
-                    Image(nsImage: IconCache.shared.icon(for: app, pointSize: slotSize * R.popScale)).resizable()
+                    Image(nsImage: IconCache.shared.icon(for: app, pointSize: slotSize * model.popScale)).resizable()
                 } action: {
                     onOpen(item)
                 }
@@ -108,7 +108,7 @@ struct RingView: View {
                 slot(id: inner.id, name: inner.displayName, isRunning: false, outward: outward) {
                     switch inner.target() {
                     case .app(let url), .folder(let url):
-                        Image(nsImage: IconCache.shared.icon(forFileAt: url, pointSize: slotSize * R.popScale))
+                        Image(nsImage: IconCache.shared.icon(forFileAt: url, pointSize: slotSize * model.popScale))
                             .resizable()
                     case .settings, .unavailable:
                         RingSymbolChip(item: inner, diameter: slotSize)
@@ -141,18 +141,18 @@ struct RingView: View {
     ) -> some View {
         let hovered = model.hoveredID == id
         // Dock-style magnification: grow, keeping the inner edge on the track, so the icon pops past the rim.
-        let lift = hovered ? slotSize * (R.popScale - 1) / 2 + R.popLift : 0
+        let lift = hovered ? model.popLift : 0
         return icon()
             .frame(width: slotSize, height: slotSize)
             .overlay(alignment: .bottom) {
                 Circle().fill(.white).frame(width: R.runningDot, height: R.runningDot)
                     .offset(y: R.runningDot + R.runningDotGap)
-                    .opacity(isRunning ? 1 : 0)
+                    .opacity(isRunning && model.showsRunningDots ? 1 : 0)
             }
             .overlay(alignment: .topTrailing) {
                 if let badge { RingBadgeView(label: badge).offset(x: GlassTokens.Badge.offsetX, y: -GlassTokens.Badge.offsetY) }
             }
-            .scaleEffect(hovered ? R.popScale : 1)
+            .scaleEffect(hovered ? model.popScale : 1)
             .offset(x: outward.x * lift, y: outward.y * lift)
             .animation(R.hoverSpring, value: hovered)
             .onHover { model.hoverChanged($0, id: id) }

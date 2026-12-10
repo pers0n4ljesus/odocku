@@ -20,6 +20,10 @@ final class RingViewModel {
         appEntries: [], tail: [], mode: .default, slotSize: RingGeometry.defaultSlot, hasInnerRing: false,
         maxPlatterRadius: nil)
     var page = 0
+    /// Hover magnification (Settings › Ring), read at ring open. 1 when off.
+    private(set) var popScale: CGFloat = GlassTokens.Ring.popScale
+    /// Dot under running apps (Settings › Ring › Running dots), read at ring open.
+    private(set) var showsRunningDots = true
     @ObservationIgnored var maxPlatterRadius: Double?
     var hoveredID: String? {
         didSet { if oldValue != hoveredID { onHoveredChange?(hoveredID) } }
@@ -49,6 +53,11 @@ final class RingViewModel {
         hoveredID = hovering ? id : (hoveredID == id ? nil : hoveredID)
     }
 
+    /// Outward lift of a popped outer icon: keeps its inner edge on the track; none when magnification is off.
+    var popLift: Double {
+        popScale > 1 ? geometry.slotSize * (popScale - 1) / 2 + GlassTokens.Ring.popLift : 0
+    }
+
     var hoveredItem: RingItem? { hoveredID.flatMap { model.item(id: $0) } }
     /// Drives the open/close animation; false while the overlay animates in or out.
     var isPresented = false
@@ -71,16 +80,18 @@ final class RingViewModel {
         if let pinnedOverride { items.pinned = pinnedOverride }
         var running = AppMonitor.runningApps()
         running += RingDebugApps.extra(excluding: Set((items.pinned + running).map(\.id)))
+        let defaults = UserDefaults.standard
+        let slotSize = RingGeometry.loadSlotSize(from: defaults)
+        popScale = RingMagnification.load(from: defaults).scale
+        showsRunningDots = defaults.object(forKey: SettingsKey.runningDots) as? Bool ?? true
         model = RingModel(
             pinned: items.pinned, recent: items.recent, running: running,
-            options: .init(
-                showInnerRing: UserDefaults.standard.object(forKey: SettingsKey.showInnerRing) as? Bool ?? true,
-                showRecent: items.showRecents, dividerSpan: GlassTokens.Ring.dividerSpan))
+            options: .load(from: defaults, dividerSpan: GlassTokens.Ring.dividerSpan))
         overflow = RingOverflow.plan(
             appEntries: model.appEntries, tail: model.tailEntries, mode: RingFullMode.load(),
-            slotSize: items.tileSize, hasInnerRing: !model.innerEntries.isEmpty, maxPlatterRadius: maxPlatterRadius)
+            slotSize: slotSize, hasInnerRing: !model.innerEntries.isEmpty, maxPlatterRadius: maxPlatterRadius)
         page = overflow.clamped(page: page)
-        layOutRings(slotSize: items.tileSize)
+        layOutRings(slotSize: slotSize)
         innerPlacements = RingLayout.place(
             model.innerEntries, startAngle: RingLayout.innerStartAngle(count: model.innerEntries.count))
     }
@@ -95,7 +106,7 @@ final class RingViewModel {
     /// the resting gap.
     func hoverOffsets(in ring: [RingPlacement], step: Double, radius: Double) -> [Double] {
         let hoveredIndex = hoveredID.flatMap { id in ring.firstIndex { $0.entry == .item(id: id) } }
-        let push = geometry.angle(forArc: geometry.slotSize * (GlassTokens.Ring.popScale - 1) / 2, onTrack: radius)
+        let push = geometry.angle(forArc: geometry.slotSize * (popScale - 1) / 2, onTrack: radius)
         return RingHover.offsets(for: ring, hoveredIndex: hoveredIndex, step: step, push: push)
     }
 

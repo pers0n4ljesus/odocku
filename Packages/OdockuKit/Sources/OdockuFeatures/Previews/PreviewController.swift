@@ -204,11 +204,11 @@ final class PreviewController {
         guard let (placement, radius) = model.outerSlot(id: id) else { return nil }
         let g = model.geometry
         let point = RingLayout.point(for: placement, radius: radius, center: g.center)
-        let lift = g.slotSize * (GlassTokens.Ring.popScale - 1) / 2 + GlassTokens.Ring.popLift
+        let lift = model.popLift
         let v = placement.unitVector
         let centre = CGPoint(
             x: ringCenter.x + point.x - g.center.x + v.x * lift, y: ringCenter.y + point.y - g.center.y + v.y * lift)
-        return (centre, g.slotSize * GlassTokens.Ring.popScale / 2)
+        return (centre, g.slotSize * model.popScale / 2)
     }
 
     /// Loads `next`'s thumbnails and reveals it once they are all in (instant when prefetched), or after

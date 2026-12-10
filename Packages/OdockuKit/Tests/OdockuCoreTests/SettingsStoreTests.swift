@@ -93,14 +93,14 @@ import Testing
         let box = Sandbox(); defer { box.done() }
         let report = try box.store.importJSON(json(#"""
         {"mystery": 1, "theme": "purple", "showInMenuBar": "yes", "runningDots": false,
-         "recentAppsCount": 2.5, "ringSize": true, "hotCorner": "topLeft"}
+         "recentAppsCount": 2.5, "magnificationAmount": "big", "hotCorner": "topLeft"}
         """#))
         #expect(report.ignored == ["mystery"])
         #expect(report.applied == ["hotCorner", "runningDots"])
         #expect(report.skipped.contains(.init(key: "theme", reason: .notAllowed("purple"))))
         #expect(report.skipped.contains(.init(key: "showInMenuBar", reason: .wrongType)))
         #expect(report.skipped.contains(.init(key: "recentAppsCount", reason: .wrongType)))
-        #expect(report.skipped.contains(.init(key: "ringSize", reason: .wrongType)))
+        #expect(report.skipped.contains(.init(key: "magnificationAmount", reason: .wrongType)))
         #expect(box.defaults.string(forKey: SettingsKey.hotCorner) == "topLeft")
         #expect(box.defaults.persistentDomain(forName: box.name)?[SettingsKey.theme] == nil)
     }

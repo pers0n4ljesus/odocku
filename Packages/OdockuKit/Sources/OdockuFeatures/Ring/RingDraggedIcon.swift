@@ -6,12 +6,13 @@ import SwiftUI
 struct RingDraggedIcon: View {
     let drag: RingDragState
     let slotSize: CGFloat
+    let popScale: CGFloat
     private typealias R = GlassTokens.Ring
 
     var body: some View {
-        Image(nsImage: IconCache.shared.icon(for: drag.app, pointSize: slotSize * R.popScale)).resizable()
+        Image(nsImage: IconCache.shared.icon(for: drag.app, pointSize: slotSize * popScale)).resizable()
             .frame(width: slotSize, height: slotSize)
-            .scaleEffect(R.popScale)
+            .scaleEffect(popScale)
             .opacity(drag.isOutside ? R.dragOutsideOpacity : 1)
             .animation(R.dragFade, value: drag.isOutside)
             .position(drag.location)

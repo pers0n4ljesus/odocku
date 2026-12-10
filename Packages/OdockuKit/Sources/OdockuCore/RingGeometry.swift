@@ -125,3 +125,10 @@ public struct RingGeometry: Sendable, Equatable {
         radius > 0 ? length / radius * 180 / .pi : 0
     }
 }
+
+extension RingGeometry {
+    /// Reads `SettingsKey.iconSize`, clamped; missing → `defaultSlot`.
+    public static func loadSlotSize(from defaults: UserDefaults = .standard) -> Double {
+        clampedSlot(defaults.object(forKey: SettingsKey.iconSize) as? Double ?? defaultSlot)
+    }
+}
