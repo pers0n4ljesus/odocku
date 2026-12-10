@@ -13,9 +13,6 @@ struct OdockuApp: App {
         MenuBarExtra("Odocku", systemImage: "circle.circle", isInserted: $showInMenuBar) {
             MenuBarContent()
         }
-        Settings {
-            SettingsRootView()
-        }
     }
 }
 
@@ -26,8 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Launching Odocku again (Finder, Spotlight) opens Settings, the way to reach it with the menu bar icon off.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        NSApp.activate()
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        AppCoordinator.shared.showSettings()
         return false
     }
 

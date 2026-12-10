@@ -6,7 +6,7 @@ public enum InnerTarget: Equatable, Sendable {
     case app(URL)
     /// A folder: opens as a stack on click (Finder via the stack's "Open in Finder").
     case folder(URL)
-    /// Odocku's own Settings window. The ring's view opens it (SwiftUI owns `openSettings`).
+    /// Odocku's own Settings window (`AppCoordinator.showSettings`).
     case settings
     /// Nothing yet: needs a service from a later milestone.
     case unavailable

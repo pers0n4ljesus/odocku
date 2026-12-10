@@ -242,5 +242,7 @@ public enum GlassTokens {
     public enum Settings {
         /// App icon in the About pane header.
         public static let aboutIconSize: CGFloat = 64
+        /// First-open size of the Settings window (it remembers the user's size after that).
+        public static let windowSize = CGSize(width: 760, height: 540)
     }
 }

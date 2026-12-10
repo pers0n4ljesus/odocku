@@ -23,15 +23,20 @@ public struct SettingsRootView: View {
     }
 
     @State private var selection: Pane = .general
+    /// Reports the selected pane's name; the AppKit-hosted window doesn't bridge `navigationTitle` into its title.
+    private let onPaneChange: (String) -> Void
 
-    public init() {}
+    public init(onPaneChange: @escaping (String) -> Void = { _ in }) {
+        self.onPaneChange = onPaneChange
+    }
 
     public var body: some View {
         NavigationSplitView {
             List(Pane.allCases, selection: $selection) { pane in
                 Label(pane.rawValue, systemImage: pane.symbol)
             }
-            .navigationSplitViewColumnWidth(200)
+            .frame(minWidth: 200) // the hosted split view ignores navigationSplitViewColumnWidth
+            .toolbar(removing: .sidebarToggle) // System Settings has none; it sat on its own row under the traffic lights
         } detail: {
             switch selection {
             case .general:
@@ -48,6 +53,7 @@ public struct SettingsRootView: View {
                 AboutSettingsPane()
             }
         }
+        .onChange(of: selection, initial: true) { _, pane in onPaneChange(pane.rawValue) }
         .frame(minWidth: 680, minHeight: 460)
     }
 }

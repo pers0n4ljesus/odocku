@@ -31,8 +31,6 @@ final class RingViewModel {
     /// Window count of the hovered app once its previews have loaded (shown in the hub).
     var previewCount: (id: String, count: Int)?
     @ObservationIgnored var onHoveredChange: ((String?) -> Void)?
-    /// Opens Odocku's Settings window; set by `RingView`, which owns SwiftUI's `openSettings`.
-    @ObservationIgnored var openSettings: (() -> Void)?
     /// Items in the Bin, fetched when the ring opens; nil when unreadable.
     var binCount: Int?
     /// Moves/ejects files dropped on the Bin slot (true if handled); set by `RingPanelController`.

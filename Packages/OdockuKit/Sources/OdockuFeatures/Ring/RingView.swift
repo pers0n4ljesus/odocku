@@ -12,7 +12,6 @@ struct RingView: View {
     let onOpen: (RingItem) -> Void
     let onDismiss: () -> Void
 
-    @Environment(\.openSettings) private var openSettings
     private typealias R = GlassTokens.Ring
     private var g: RingGeometry { model.geometry }
     private var slotSize: CGFloat { g.slotSize }
@@ -48,13 +47,6 @@ struct RingView: View {
         .contentShape(.circle)  // clicks on the platter between slots don't fall through to the scrim
         // Apps dragged in from Finder pin at the nearest slot. The Bin's own drop target nests inside and wins.
         .dropDestination(for: URL.self) { urls, location in model.dropFiles(urls, at: location) }
-        .onAppear {
-            // Only SwiftUI can open the Settings scene; hand the action to the controller.
-            model.openSettings = { [openSettings] in
-                NSApp.activate()  // menu bar app + non-activating panel: bring Settings to the front
-                openSettings()
-            }
-        }
     }
 
     /// One outer track's dividers and slots, nudged by the hover/drag `offsets`.

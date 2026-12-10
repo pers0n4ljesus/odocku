@@ -25,7 +25,7 @@ public struct MenuBarContent: View {
             Button("Grant Accessibility Access…") { AppCoordinator.shared.permissions.request(.accessibility) }
         }
         Divider()
-        SettingsLink { Text("Settings…") }
+        Button("Settings…") { AppCoordinator.shared.showSettings() }
             .keyboardShortcut(",", modifiers: .command)
         Divider()
         Button("Quit Odocku") { NSApp.terminate(nil) }

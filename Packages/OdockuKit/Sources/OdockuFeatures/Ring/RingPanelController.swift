@@ -13,6 +13,8 @@ public final class RingPanelController {
     public private(set) var thumbnailSession = 0
     /// Called once the ring has finished hiding, with the session that just ended.
     var onHidden: (@MainActor (_ endedSession: Int) -> Void)?
+    /// The ring's Settings item; set by `AppCoordinator`, which owns the Settings window.
+    var openSettings: (@MainActor () -> Void)?
     let model = RingViewModel()
     let log = Logger(subsystem: "app.odocku", category: "ring")
     /// Logical state: false as soon as closing starts, while the panel is still fading out.
@@ -185,7 +187,7 @@ public final class RingPanelController {
             if allowsStack, case .folder(let url) = target { return toggleStack(for: inner, folder: url) }
             hide()
             guard target != .settings else {
-                model.openSettings?()
+                openSettings?()
                 return
             }
             launcher.open(target)

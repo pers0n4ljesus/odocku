@@ -14,6 +14,7 @@ public final class AppCoordinator {
     public let permissions = LivePermissions()
     let thumbnails: ThumbnailService
     private let dock = DockHidingCoordinator()
+    private let settingsWindow = SettingsWindowController()
     /// Mirrors `dock.isHidden` so the menu bar checkmark updates (DockController isn't observable).
     public private(set) var dockHidden = false
     /// True when hiding was refused until the user allows Odocku's helper in Login Items.
@@ -43,6 +44,7 @@ public final class AppCoordinator {
         ring = RingPanelController(thumbnails: thumbnails)
         // Calls carry the session number, so this unordered Task can't wipe a newer session.
         ring.onHidden = { ended in Task { await thumbnails.endSession(ended) } }
+        ring.openSettings = { [weak self] in self?.showSettings() }
     }
 
     public func start() {
@@ -130,6 +132,9 @@ public final class AppCoordinator {
     }
 
     public func openLoginItemsSettings() { dock.openLoginItemsSettings() }
+
+    /// Opens (or brings forward) Odocku's Settings window: menu bar, ring, relaunch.
+    public func showSettings() { settingsWindow.show() }
 
     /// Validates, conflict-checks and registers `combo` (nil clears). A failed attempt keeps the previous shortcut.
     public func setShortcut(_ combo: KeyCombo?) -> ShortcutResult {
