@@ -72,4 +72,4 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [ ] Performance pass: Instruments numbers vs budget in ARCHITECTURE.md
 - [ ] Sparkle updates + appcast (+ General › auto-check toggle, About › Check for Updates, Sparkle credit)
 - [ ] Developer ID signing, notarization, DMG script
-- [ ] App icon (from cover concept)
+- [x] App icon — concept D, light with a blue-violet ring and hub (user decision 2026-12-10); `App/Resources/AppIcon.icon` (Icon Composer)

@@ -84,6 +84,9 @@ click app → launch/activate → close · hover app → thumbnails → click th
 hover/right-click Bin → menu → Empty? → erase, Bin icon empty → close · right-click app → Options/Hide/Quit ·
 Esc / click outside / trigger again → close.
 
+## App icon
+`App/Resources/AppIcon.icon` (Icon Composer; macOS renders the Liquid Glass and the Dark/Clear/Tinted variants). Concept D from `docs/design/icon/concepts.png` (user decision 2026-12-10): white automatic-gradient background, ring (r 307, stroke 123 on the 1024 canvas) and hub (r 108), both glass, gradient #5AC8FA → #0A84FF → #7D5CFF. Edit the SVG layers in `Assets/` or open the file in Icon Composer.
+
 ## Settings (sidebar window, macOS System Settings style)
 - **General** — Startup: Launch at login, Show in menu bar (off ⇒ open Settings by pressing shortcut twice). Appearance: Theme (System/Light/Dark segmented), Liquid Glass ring (off = solid, faster), Reduce motion (Use system setting / On / Off; fade instead of scale-and-spin). Updates & Data: auto-check updates (daily), Export…/Import… config (JSON), Reset… (destructive; restores Dock, keeps pinned items).
 - **Activation** — Keyboard: Shortcut (recorder; states Rest / Recording / Conflict e.g. "Used by Spotlight — choose another"), Shortcut behaviour (Toggle | Hold to peek: release launches hovered app). Mouse: Middle mouse button, Other mouse button (None/4/5), Hot corner (None/corners) — no trackpad gesture: no public API, macOS owns multi-finger gestures (user decision 2026-12-10). Placement: Open ring at (Pointer position / Screen centre), Disable in these apps (list).
