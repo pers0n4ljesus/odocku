@@ -18,6 +18,7 @@ struct OdockuApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppCoordinator.shared.updater = SparkleUpdater()
         AppCoordinator.shared.start()
     }
 

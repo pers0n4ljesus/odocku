@@ -13,6 +13,8 @@ public final class AppCoordinator {
     public let ring: RingPanelController
     public let permissions = LivePermissions()
     public let loginItem = LiveLoginItemService()
+    /// Set by the app target (Sparkle); nil in tests and previews, which hides the update UI.
+    public var updater: (any UpdateChecking)?
     let thumbnails: ThumbnailService
     private let dock = DockHidingCoordinator()
     private let settingsWindow = SettingsWindowController()

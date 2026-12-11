@@ -4,7 +4,7 @@ import OdockuSystem
 import SwiftUI
 
 /// Settings › General (design: 05-settings-general-ring.png). Launch at login reflects `SMAppService` (not a
-/// stored setting). The update toggle joins with its own task (M7).
+/// stored setting); the update toggle reflects Sparkle (user decision 2026-12-11), which persists it itself.
 struct GeneralSettingsPane: View {
     @AppStorage(SettingsKey.showInMenuBar) private var showInMenuBar = true
     @AppStorage(SettingsKey.theme) private var theme: Theme = .system
@@ -50,6 +50,13 @@ struct GeneralSettingsPane: View {
                 if !liquidGlass { Text("Off uses solid backgrounds, which are faster.") }
             }
             Section("Updates & Data") {
+                if let updater = AppCoordinator.shared.updater {
+                    Toggle(
+                        "Check for updates automatically",
+                        isOn: Binding(
+                            get: { updater.automaticallyChecksForUpdates },
+                            set: { updater.automaticallyChecksForUpdates = $0 }))
+                }
                 LabeledContent("Settings") {
                     HStack {
                         Button("Export…") { SettingsTransfer.export() }

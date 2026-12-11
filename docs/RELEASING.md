@@ -1,0 +1,31 @@
+# Releasing Odocku
+
+Free release: an ad-hoc signed DMG on GitHub Releases, updates through Sparkle with the appcast on GitHub Pages
+(user decision 2026-12-11). No Apple Developer account involved.
+
+## Once
+- **Signing key.** Sparkle's EdDSA private key is in the maintainer's login Keychain, account `odocku`. The public
+  half is `SUPublicEDKey` in `project.yml`. Back the private key up somewhere safe (a password manager), never in
+  the repo. Without it no update can ever be shipped to existing users:
+  `build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys --account odocku -x odocku-sparkle-key.txt`
+  (tools appear there after `xcodebuild -resolvePackageDependencies -project Odocku.xcodeproj -scheme Odocku -clonedSourcePackagesDirPath build/SourcePackages`).
+- **Pages.** The repo must be public. Create an orphan `gh-pages` branch holding only `appcast.xml`, then
+  GitHub › Settings › Pages › Deploy from branch `gh-pages`, folder `/`. The feed URL is
+  `https://pers0n4ljesus.github.io/odocku/appcast.xml` (`SUFeedURL`).
+
+## Each release
+1. Bump `CFBundleShortVersionString` (e.g. 0.2.0) **and** `CFBundleVersion` (always increase: Sparkle compares it)
+   in `project.yml`. Commit.
+2. `scripts/test.sh` then `scripts/release.sh` → `build/release/Odocku-<version>.dmg` and `build/release/appcast.xml`
+   (the published appcast plus this version, signed).
+3. Smoke test the DMG: install, open (Privacy & Security › Open Anyway), grant permissions, hide the Dock,
+   force-quit Odocku (`kill -9`) and check the Dock comes back.
+4. Tag and publish: `gh release create v<version> build/release/Odocku-<version>.dmg --title "Odocku <version>" --notes "…"`.
+   The DMG must be live at `…/releases/download/v<version>/Odocku-<version>.dmg` before the appcast goes out.
+5. Publish the appcast: copy `build/release/appcast.xml` onto the `gh-pages` branch, commit, push.
+6. Check: an older install finds the update from Settings › About › Check for Updates….
+
+## What users see (README covers it)
+- First open: Gatekeeper blocks the ad-hoc app → System Settings › Privacy & Security › Open Anyway.
+- After each update: macOS treats the new build as a different app for Accessibility and Screen Recording, so the
+  permissions must be granted again. DockGuard re-registers itself; hiding the Dock resumes within ~20 s.
