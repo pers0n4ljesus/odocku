@@ -13,6 +13,7 @@ struct RingOverlayView: View {
     let preview: PreviewController
     let stacks: StackController
     let canvas: RingCanvasModel
+    let appearance: RingAppearance
     let ringCenter: CGPoint
     /// Where the pointer was; differs from `ringCenter` when the ring is clamped near a screen edge.
     let pointer: CGPoint
@@ -29,21 +30,23 @@ struct RingOverlayView: View {
         let scale = shown ? 1 : M.openScale
         let origin = canvas.rect.origin
         ZStack {
-            // Catches clicks on empty space; draws nothing (no desktop dim: the panel isn't full-screen).
+            // Catches clicks on empty space; draws nothing (the desktop dim is its own window, `RingDimPanel`).
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onDismiss)
-            // The bands grow by animating their real size and position. Glass is never scaled, rotated or
-            // faded: transformed glass renders differently and visibly pops when the animation settles.
+            // The platter either grows out of the pointer by animating its real size and position, or (Glass
+            // animation › Fade) stays full size while the controller fades the window: resizing glass makes Core
+            // Animation allocate ~70 MB of GPU memory each time. Glass is never scaled, rotated or faded in SwiftUI.
             // `.clear` is the fully see-through Liquid Glass variant: no tint, no frosting, like the native Dock.
+            let platter = appearance.platterFades ? 1 : scale
             Color.clear
-                .frame(width: diameter * scale, height: diameter * scale)
-                .ringSurface(.clear, in: RingGlassShape(edges: model.geometry.glassEdges))
+                .frame(width: diameter * platter, height: diameter * platter)
+                .ringSurface(.clear, in: RingGlassShape(edges: model.geometry.glassEdges), role: .platter)
                 .position(
-                    x: pointer.x + scale * (ringCenter.x - pointer.x), y: pointer.y + scale * (ringCenter.y - pointer.y)
-                )
+                    x: pointer.x + platter * (ringCenter.x - pointer.x), y: pointer.y + platter * (ringCenter.y - pointer.y))
             // The content (no glass in it) can use cheap transforms, matched to the platter.
             RingView(model: model, onOpen: onOpen, onDismiss: onDismiss)
+                .bareShadow(appearance.background == .none)
                 .rotationEffect(.degrees(shown ? 0 : M.openSpin))
                 .scaleEffect(scale, anchor: growAnchor)
                 .position(ringCenter)

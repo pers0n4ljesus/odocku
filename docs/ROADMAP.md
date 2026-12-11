@@ -71,8 +71,8 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 ## M7 · Ship
 - [x] Open source under GPL-3.0 (`LICENSE`); free distribution, no paid Apple account needed (user decision 2026-12-10)
 - [x] Performance pass: Instruments numbers vs budget in ARCHITECTURE.md (2026-12-12: idle 19 MB / 0% CPU, open 35–38 MB, closed 32–34 MB, first frame ~34 ms; Bin count no longer compiles AppleScript, running apps tracked by events, hosting view reused)
-- [x] Ring-sized panel: the ring panel covers only the ring and grows for previews, stacks and drags; no desktop dim; key hints in their own small panel (user decision 2026-12-12)
-- [ ] Ring open/close memory peak: it's mostly Liquid Glass re-rendering while it resizes (ARCHITECTURE › Peak). Decide whether the glass fades in/out at full size (peak ~93 MB, no close spike) or keeps growing/shrinking (~130 MB)
+- [x] Ring-sized panel: the ring panel covers only the ring and grows for previews, stacks and drags; key hints in their own small panel (user decision 2026-12-12)
+- [x] Ring appearance settings: Background (Liquid Glass / Solid / None), Glass animation (Fade in, default / Grow from pointer), Dim the desktop (its own window, stronger than the old scrim); costs in the footer. The open/close memory peak is now ~95 MB with the default look and ~33 MB with Solid or None (ARCHITECTURE › Peak; user decision 2026-12-12)
 - [x] Sparkle updates + appcast (+ General › auto-check toggle, About › Check for Updates, Sparkle credit); EdDSA key in the maintainer's Keychain, appcast on GitHub Pages, never installs silently (user decision 2026-12-11)
 - [x] Verify DockGuard on an ad-hoc build: Dock hides and restores, a wrong-identifier peer is rejected, Login Items approval survives an update (ad-hoc launch constraints pin the helper's cdhash, so after an update the app re-registers the agent; hiding resumes in ~15–20 s)
 - [x] Free release: ad-hoc signed DMG script, GitHub Releases, README install steps (Open Anyway; re-grant Accessibility after updates) — v0.1.0 published 2026-12-11, appcast live on GitHub Pages (`gh-pages`)

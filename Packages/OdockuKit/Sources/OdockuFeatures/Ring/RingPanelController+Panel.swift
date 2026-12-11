@@ -3,10 +3,13 @@ import OdockuDesign
 
 /// The ring panel itself and its window-level fade.
 extension RingPanelController {
-    /// Window-level fade (Reduce Motion). Unlike a SwiftUI opacity, it keeps the glass sampling the desktop.
-    func fade(_ panels: [NSPanel], to alpha: CGFloat, then done: @escaping @MainActor @Sendable () -> Void) {
+    /// Window-level fade. Unlike a SwiftUI opacity, it keeps the glass sampling the desktop.
+    func fade(
+        _ panels: [NSPanel], to alpha: CGFloat, duration: Double = GlassTokens.Motion.fadeDuration,
+        then done: @escaping @MainActor @Sendable () -> Void
+    ) {
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = GlassTokens.Motion.fadeDuration
+            context.duration = duration
             for panel in panels { panel.animator().alphaValue = alpha }
         } completionHandler: {
             MainActor.assumeIsolated { done() }

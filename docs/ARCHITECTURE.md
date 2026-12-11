@@ -78,10 +78,13 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
     |---|---|---|
     | Full-screen panel, glass grows/shrinks (before) | ~135–147 MB | ~108–116 MB |
     | Ring-sized panel, glass grows/shrinks | ~116–136 MB | ~105–110 MB |
-    | Ring-sized panel, glass fixed size + window fade | ~92–95 MB | none (~36 MB) |
-    | No open animation at all (floor) | ~97 MB | — |
+    | Ring-sized panel, glass fixed size + window fade (default) | ~92–98 MB | none (~35 MB) |
+    | No open animation at all (glass floor) | ~97 MB | — |
+    | Solid or None background (any dim) | ~33 MB | none |
 
-    So with glass the budget can't drop below ~90 MB for that second; what's avoidable is resizing glass.
+    So with glass the budget can't drop below ~90 MB for that second; what's avoidable is resizing glass, which
+    is why Fade is the default and Grow is opt-in (General › Ring). The desktop dim (`RingDimPanel`) is a window
+    with only a background colour, filled by the window server: no measurable cost.
   - How: `footprint` sampled every ~0.1 s through scripted ⌥Space open/close cycles; first frame from a
     synthetic ⌥Space to `CGWindowList` showing the panel, plus in-app timestamps on the same clock; Time Profiler
     (`xctrace`) for the first 60 ms of each opening; `heap` + `MallocStackLogging` for what stays after closing.

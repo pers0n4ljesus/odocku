@@ -15,6 +15,13 @@ public final class RingPanelController {
     let canvas = RingCanvasModel()
     var screenFrame: CGRect = .zero
     lazy var hint = RingHintPanelController(model: model)
+    /// General › Ring appearance, read on each opening.
+    var appearance = RingAppearance()
+    lazy var dim: RingDimPanel = {
+        let dim = RingDimPanel()
+        dim.onClick = { [weak self] in self?.cancel() }
+        return dim
+    }()
     /// Thumbnail session of the current (or next) opening; bumped each time the ring finishes hiding.
     public private(set) var thumbnailSession = 0
     /// Called once the ring has finished hiding, with the session that just ended.
@@ -98,6 +105,7 @@ public final class RingPanelController {
         model.hoveredID = nil
         model.pointerDrivesHover = false
         let reduceMotion = RingMotion.reduceMotion
+        appearance = RingAppearance.load()
         // Normal: RingOverlayView animates it in on appear. Reduce Motion: start presented, fade the window.
         model.isPresented = reduceMotion
         isOpen = true
@@ -122,6 +130,7 @@ public final class RingPanelController {
             preview: preview,
             stacks: stacks,
             canvas: canvas,
+            appearance: appearance,
             ringCenter: CGPoint(x: x, y: y),
             pointer: pointer,
             screenSize: frame.size,
@@ -138,13 +147,14 @@ public final class RingPanelController {
         }
         if panel.contentView !== hosting { panel.contentView = hosting }
         panel.ignoresMouseEvents = false
-        panel.alphaValue = reduceMotion ? 0 : 1
+        if appearance.dimsDesktop { dim.show(on: frame) } else { dim.orderOut(nil) }  // ordered in before the panel
+        panel.alphaValue = windowFades(reduceMotion: reduceMotion) ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
         showHint(ringCenter: CGPoint(x: x, y: y), alpha: reduceMotion ? 0 : 1)
         model.gauges.start()
         model.badges.start { [weak model] in model.map { $0.model.pinned + $0.model.recent } ?? [] }
         refreshBinCount()
-        if reduceMotion { fade([panel, hint.panel].compactMap { $0 }, to: 1) {} }
+        fadeIn(panel, reduceMotion: reduceMotion)
         log.info("Ring shown with \(self.model.appCount) apps")
     }
 
@@ -164,8 +174,9 @@ public final class RingPanelController {
         aim.reset()
         model.clearDeferredHover()
         if RingMotion.reduceMotion {
-            fade([panel, hint.panel].compactMap { $0 }, to: 0) { [weak self] in self?.finishHide(token) }
+            fadeOut(panel, reduceMotion: true) { [weak self] in self?.finishHide(token) }
         } else {
+            fadeOut(panel, reduceMotion: false) {}
             withAnimation(RingMotion.close) {
                 model.isPresented = false
             } completion: { [weak self] in
@@ -233,6 +244,7 @@ public final class RingPanelController {
         guard generation == token, let panel else { return }  // reopened meanwhile
         panel.orderOut(nil)
         hint.hide()
+        dim.orderOut(nil)
         hosting?.rootView = RingOverlayRoot(overlay: nil)  // release the SwiftUI tree + icons while closed
         panel.alphaValue = 1
         log.info("Ring hidden")

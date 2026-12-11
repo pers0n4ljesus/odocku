@@ -25,7 +25,7 @@ struct RingHintPill: View {
         .foregroundStyle(.primary)
         .padding(.horizontal, H.horizontalPadding)
         .frame(height: H.height)
-        .ringSurface(.clear, in: .capsule)
+        .ringSurface(.clear, in: .capsule, role: .panel)
         .allowsHitTesting(false)  // its panel ignores the mouse too
         .accessibilityElement(children: .combine)
     }

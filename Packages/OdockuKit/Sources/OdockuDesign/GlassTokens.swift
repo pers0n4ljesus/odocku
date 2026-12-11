@@ -8,6 +8,10 @@ public enum GlassTokens {
         public static let separator = SwiftUI.Color.white.opacity(0.40)
         public static let danger = SwiftUI.Color(red: 1, green: 0x3B / 255, blue: 0x30 / 255)
         public static let success = SwiftUI.Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
+        /// Desktop dim behind the open ring (General › Dim the desktop); was 0.18 with the old full-screen scrim.
+        public static let dim = NSColor.black.withAlphaComponent(0.28)
+        /// Shadow under bare icons and hub text when the ring has no platter (Ring background › None).
+        public static let bareShadow = SwiftUI.Color.black.opacity(0.45)
         /// Ring surfaces when Liquid Glass is off (General › Liquid Glass ring): near-opaque, adapts to light/dark.
         public static let solidSurface = SwiftUI.Color(nsColor: .windowBackgroundColor).opacity(0.94)
         public static let solidSurfaceStroke = SwiftUI.Color.primary.opacity(0.12)
@@ -32,6 +36,8 @@ public enum GlassTokens {
         /// Room the ring panel keeps around its contents for glass shadows; around the platter it adds a
         /// popped icon's size on top (see `RingCanvas`).
         public static let canvasPadding: CGFloat = 32
+        /// Blur radius of `Color.bareShadow`.
+        public static let bareShadowRadius: CGFloat = 3
         public static let runningDot: CGFloat = 4
         public static let runningDotGap: CGFloat = 3
         public static let recentOpacity: Double = 0.62
