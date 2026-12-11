@@ -14,4 +14,6 @@ extension SettingsKey {
     public static let reduceMotion = "reduceMotion"
     /// Bool, default true. Check for updates daily.
     public static let autoCheckUpdates = "autoCheckUpdates"
+    /// Bool, default false. The welcome guide was shown (closed, skipped or finished); it opens once on first launch.
+    public static let onboardingSeen = "onboardingSeen"
 }

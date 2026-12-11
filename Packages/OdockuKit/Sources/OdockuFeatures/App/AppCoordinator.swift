@@ -15,6 +15,7 @@ public final class AppCoordinator {
     let thumbnails: ThumbnailService
     private let dock = DockHidingCoordinator()
     private let settingsWindow = SettingsWindowController()
+    private let onboardingWindow = OnboardingWindowController()
     /// Mirrors `dock.isHidden` so the menu bar checkmark updates (DockController isn't observable).
     public private(set) var dockHidden = false
     /// True when hiding was refused until the user allows Odocku's helper in Login Items.
@@ -61,6 +62,8 @@ public final class AppCoordinator {
         hotCorner.start()
         updateMouseTrigger()
         permissions.onRefresh = { [weak self] in self?.updateMouseTrigger() }
+
+        if !UserDefaults.standard.bool(forKey: SettingsKey.onboardingSeen) { showOnboarding() }
 
         // Dev/agent hook: `open Odocku.app --args -OdockuOpenRingOnLaunch YES` shows the ring immediately,
         // so UI can be screenshotted without sending a global hotkey.
@@ -135,6 +138,9 @@ public final class AppCoordinator {
 
     /// Opens (or brings forward) Odocku's Settings window: menu bar, ring, relaunch.
     public func showSettings() { settingsWindow.show() }
+
+    /// Opens the welcome guide (first launch; Settings › About › Show welcome guide again).
+    public func showOnboarding() { onboardingWindow.show(coordinator: self) }
 
     /// Validates, conflict-checks and registers `combo` (nil clears). A failed attempt keeps the previous shortcut.
     public func setShortcut(_ combo: KeyCombo?) -> ShortcutResult {
