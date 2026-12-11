@@ -6,9 +6,11 @@ import os
 public struct LiveTrashService: TrashService {
     private static let log = Logger(subsystem: "app.odocku", category: "bin")
     private static let finderID = "com.apple.finder"
-    /// NSAppleScript blocks until the event is answered (up to the AE timeout), so it gets its own serial
-    /// queue instead of a cooperative-pool thread.
-    private static let scriptQueue = DispatchQueue(label: "app.odocku.bin.applescript", qos: .utility)
+    /// Apple events block until answered (up to their timeout), so they get their own serial queue instead
+    /// of a cooperative-pool thread.
+    private static let eventQueue = DispatchQueue(label: "app.odocku.bin.appleevents", qos: .utility)
+    private static let countTimeout: TimeInterval = 2
+    private static let emptyTimeout: TimeInterval = 600
     private static let countInFlight = OSAllocatedUnfairLock(initialState: false)
 
     public init() {}
@@ -47,13 +49,11 @@ public struct LiveTrashService: TrashService {
         guard Self.finderAutomationGranted,
             !NSRunningApplication.runningApplications(withBundleIdentifier: Self.finderID).isEmpty
         else { return nil }
-        let source = "with timeout of 2 seconds\ntell application \"Finder\" to count items of trash\nend timeout"
-        return await Self.runScript(source).map(Int.init)
+        return await Self.send { try FinderTrashEvent.countItems(timeout: Self.countTimeout) }
     }
 
     public func empty() async -> Bool {
-        let source = "with timeout of 600 seconds\ntell application \"Finder\" to empty trash\nend timeout"
-        return await Self.runScript(source) != nil
+        return await Self.send { try FinderTrashEvent.empty(timeout: Self.emptyTimeout) } != nil
     }
 
     @MainActor public func openInFinder() {
@@ -81,21 +81,17 @@ public struct LiveTrashService: TrashService {
         return AEDeterminePermissionToAutomateTarget(desc, typeWildCard, typeWildCard, false) == noErr
     }
 
-    private static func runScript(_ source: String) async -> Int32? {
+    /// Sends a Finder event on `eventQueue`; nil when it fails (denied, timed out, Finder busy).
+    private static func send<T: Sendable>(_ body: @escaping @Sendable () throws -> T) async -> T? {
         await withCheckedContinuation { continuation in
-            scriptQueue.async { continuation.resume(returning: runScriptSync(source)) }
+            eventQueue.async {
+                do {
+                    continuation.resume(returning: try body())
+                } catch {
+                    log.error("Finder Apple event failed: \((error as NSError).code)")
+                    continuation.resume(returning: nil)
+                }
+            }
         }
-    }
-
-    /// NSAppleScript isn't Sendable, so it is created and run inside this function and never leaves it.
-    private static func runScriptSync(_ source: String) -> Int32? {
-        guard let script = NSAppleScript(source: source) else { return nil }
-        var error: NSDictionary?
-        let result = script.executeAndReturnError(&error)
-        if let error {
-            log.error("AppleScript failed: \(error[NSAppleScript.errorNumber] as? Int ?? 0)")
-            return nil
-        }
-        return result.int32Value
     }
 }

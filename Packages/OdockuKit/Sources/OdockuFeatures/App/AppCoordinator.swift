@@ -63,6 +63,7 @@ public final class AppCoordinator {
         if UserDefaults.standard.bool(forKey: SettingsKey.hideNativeDock) { dock.hide() } else { dock.restore() }
 
         hotCorner.start()
+        AppMonitor.startTracking()  // reads every app's policy once now, not on the first ring opening
         updateMouseTrigger()
         permissions.onRefresh = { [weak self] in self?.updateMouseTrigger() }
 
