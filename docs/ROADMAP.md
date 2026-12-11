@@ -73,6 +73,6 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [ ] Performance pass: Instruments numbers vs budget in ARCHITECTURE.md
 - [x] Sparkle updates + appcast (+ General › auto-check toggle, About › Check for Updates, Sparkle credit); EdDSA key in the maintainer's Keychain, appcast on GitHub Pages, never installs silently (user decision 2026-12-11)
 - [x] Verify DockGuard on an ad-hoc build: Dock hides and restores, a wrong-identifier peer is rejected, Login Items approval survives an update (ad-hoc launch constraints pin the helper's cdhash, so after an update the app re-registers the agent; hiding resumes in ~15–20 s)
-- [ ] Free release: ad-hoc signed DMG script, GitHub Releases, README install steps (Open Anyway; re-grant Accessibility after updates)
+- [x] Free release: ad-hoc signed DMG script, GitHub Releases, README install steps (Open Anyway; re-grant Accessibility after updates) — v0.1.0 published 2026-12-11, appcast live on GitHub Pages (`gh-pages`)
 - [ ] Optional, later: Developer ID signing + notarization ($99/yr Apple Developer Program; removes the Gatekeeper warning and keeps Accessibility across updates)
 - [x] App icon — concept D, light with a blue-violet ring and hub (user decision 2026-12-10); `App/Resources/AppIcon.icon` (Icon Composer)
