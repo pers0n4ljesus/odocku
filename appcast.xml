@@ -1,0 +1,16 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Odocku</title>
+        <item>
+            <title>0.1.0</title>
+            <pubDate>Fri, 11 Dec 2026 23:31:20 +0530</pubDate>
+            <link>https://github.com/pers0n4ljesus/odocku</link>
+            <sparkle:version>1</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/pers0n4ljesus/odocku/releases/download/v0.1.0/Odocku-0.1.0.dmg" length="4349839" type="application/octet-stream" sparkle:edSignature="Mi1z00q0pbhShrEHABKSv3YeKhVAugAENb8frYdcb4pAMbpK6CnbfxZLyzhp2q1RmR6V4GgxlpneiQXupJ8SBA=="/>
+        </item>
+    </channel>
+</rss>
