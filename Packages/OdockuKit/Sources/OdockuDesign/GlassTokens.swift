@@ -245,4 +245,24 @@ public enum GlassTokens {
         /// First-open size of the Settings window (it remembers the user's size after that).
         public static let windowSize = CGSize(width: 760, height: 540)
     }
+
+    /// First-run welcome guide (design: 06-07-menubar-onboarding.png, left window).
+    public enum Onboarding {
+        public static let windowSize = CGSize(width: 560, height: 500)
+        public static let cornerRadius: CGFloat = 28
+        public static let padding: CGFloat = 32
+        public static let iconSize: CGFloat = 112
+        public static let rowIconSize: CGFloat = 36
+        public static let rowCornerRadius: CGFloat = 14
+        public static let rowPadding: CGFloat = 12
+        public static let rowSpacing: CGFloat = 12
+        public static let rowFill: Double = 0.55
+        public static let pendingRowStroke: Double = 0.9
+        public static let dot: CGFloat = 6
+        public static let activeDotWidth: CGFloat = 18
+        public static let dotSpacing: CGFloat = 6
+        public static let inactiveDotOpacity: Double = 0.25
+        public static let contentWidth: CGFloat = 440
+        public static let pageSwitch = Animation.easeInOut(duration: 0.2)
+    }
 }

@@ -101,3 +101,8 @@ Header (app icon, "Odocku", status "Native Dock hidden") · Open Ring ⌥Space �
 ## Onboarding (first run, paged, 3 dots)
 "Your Dock, in a ring" — needs Accessibility (shortcut + middle-click, focus windows) and Screen Recording (thumbnails).
 Rows show Granted ✓ or a primary "Grant…" button. While any permission is pending, Grant… is the only primary action and Continue is muted; once both are granted Continue becomes primary. "Skip for now" always available.
+Three pages with pager dots bottom-left, actions bottom-right (user decision 2026-12-11):
+1. Welcome: app icon, "Your Dock, in a ring", one line on how to open the ring (current shortcut, or middle-click). Continue.
+2. Permissions: the rows above (this is the PNG). Skip for now closes the guide.
+3. Try it: "Hide the macOS Dock" toggle (same as Settings › Native Dock) and a primary Done.
+Opens on first launch only (`onboardingSeen`; closing, Skip and Done set it). Settings › About › "Show welcome guide again" reopens it.

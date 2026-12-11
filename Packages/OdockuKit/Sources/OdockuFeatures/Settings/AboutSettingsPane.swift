@@ -4,7 +4,8 @@ import OdockuDesign
 import SwiftUI
 
 /// Settings › About. User decision 2026-12-10: icon, name, version and Send feedback only; Check for Updates
-/// arrives with Sparkle (M7), Show welcome guide again with onboarding; no Licence/Acknowledgements yet.
+/// arrives with Sparkle (M7); no Licence/Acknowledgements yet. Show welcome guide again reopens onboarding
+/// (user decision 2026-12-11).
 struct AboutSettingsPane: View {
     private let version = AppVersion(infoDictionary: Bundle.main.infoDictionary)
     @Environment(\.openURL) private var openURL
@@ -25,6 +26,9 @@ struct AboutSettingsPane: View {
                 }
             }
             Section {
+                LabeledContent("Welcome guide") {
+                    Button("Show welcome guide again") { AppCoordinator.shared.showOnboarding() }
+                }
                 LabeledContent("Send feedback") {
                     Button("Feedback…") {
                         if let url = FeedbackMail.url(version: version, macOS: macOSVersion) { openURL(url) }

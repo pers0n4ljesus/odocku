@@ -12,5 +12,6 @@ extension SettingsSchema {
         .bool(SettingsKey.hideNativeDock, false),
         .bool(SettingsKey.syncWithMacDock, true, keep: true),
         .json(SettingsKey.ownPinnedApps, keep: true),
+        .bool(SettingsKey.onboardingSeen, false, keep: true),
     ]
 }

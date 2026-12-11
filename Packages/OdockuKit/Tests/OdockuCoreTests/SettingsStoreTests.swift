@@ -23,6 +23,10 @@ import Testing
         #expect(Set(SettingsKey.all).count == SettingsKey.all.count)
     }
 
+    @Test func welcomeGuideDefaultsToUnseen() {
+        #expect(SettingsSchema.definition(for: SettingsKey.onboardingSeen)?.defaultValue == .bool(false))
+    }
+
     @Test func schemaDefaultsMatchEnumDefaults() {
         func d(_ key: String) -> SettingValue? { SettingsSchema.definition(for: key)?.defaultValue }
         #expect(d(SettingsKey.hubStatsStyle) == .string(HubStatsStyle.default.rawValue))
@@ -106,16 +110,17 @@ import Testing
         #expect(box.defaults.persistentDomain(forName: box.name)?[SettingsKey.theme] == nil)
     }
 
-    @Test func resetKeepsPinsAndSyncSwitch() throws {
+    @Test func resetKeepsPinsSyncSwitchAndWelcomeFlag() throws {
         let box = Sandbox(); defer { box.done() }
         box.store.registerDefaults()
         box.defaults.set(true, forKey: SettingsKey.hideNativeDock)
         box.defaults.set(false, forKey: SettingsKey.syncWithMacDock)
         box.defaults.set(Data("[]".utf8), forKey: SettingsKey.ownPinnedApps)
+        box.defaults.set(true, forKey: SettingsKey.onboardingSeen)
         ShortcutStore.save(nil, to: box.defaults)
         box.store.reset()
         let stored = box.defaults.persistentDomain(forName: box.name) ?? [:]
-        #expect(Set(stored.keys) == [SettingsKey.syncWithMacDock, SettingsKey.ownPinnedApps])
+        #expect(Set(stored.keys) == [SettingsKey.syncWithMacDock, SettingsKey.ownPinnedApps, SettingsKey.onboardingSeen])
         #expect(!box.defaults.bool(forKey: SettingsKey.hideNativeDock))
         #expect(ShortcutStore.load(from: box.defaults) == .default)
     }
