@@ -52,6 +52,7 @@ public final class AppCoordinator {
     }
 
     public func start() {
+        RingAppearance.migrateLegacySetting()  // old "Liquid Glass ring" toggle; before defaults are registered
         SettingsStore().registerDefaults()  // before anything reads a setting
         applyStoredTheme()
         shortcut = ShortcutStore.load()

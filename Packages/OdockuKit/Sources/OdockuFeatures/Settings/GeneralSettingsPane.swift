@@ -8,7 +8,9 @@ import SwiftUI
 struct GeneralSettingsPane: View {
     @AppStorage(SettingsKey.showInMenuBar) private var showInMenuBar = true
     @AppStorage(SettingsKey.theme) private var theme: Theme = .system
-    @AppStorage(SettingsKey.liquidGlassRing) private var liquidGlass = true
+    @AppStorage(SettingsKey.ringBackground) private var background: RingBackground = .glass
+    @AppStorage(SettingsKey.glassAnimation) private var glassAnimation: GlassAnimation = .fade
+    @AppStorage(SettingsKey.dimDesktop) private var dimDesktop = true
     @AppStorage(SettingsKey.reduceMotion) private var reduceMotion: ReduceMotionChoice = .system
     @State private var confirmingReset = false
     private var loginItem: LiveLoginItemService { AppCoordinator.shared.loginItem }
@@ -40,15 +42,13 @@ struct GeneralSettingsPane: View {
                     .labelsHidden()
                     .fixedSize()
                 }
-                Toggle("Liquid Glass ring", isOn: $liquidGlass)
                 Picker("Reduce motion", selection: $reduceMotion) {
                     ForEach(ReduceMotionChoice.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 }
             } header: {
                 Text("Appearance")
-            } footer: {
-                if !liquidGlass { Text("Off uses solid backgrounds, which are faster.") }
             }
+            RingAppearanceSection(background: $background, glassAnimation: $glassAnimation, dimDesktop: $dimDesktop)
             Section("Updates & Data") {
                 if let updater = AppCoordinator.shared.updater {
                     Toggle(

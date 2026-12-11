@@ -59,7 +59,7 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
   | Idle after launch | 19 MB, 0% CPU | 19 MB, 0% CPU | ≤ 40 MB |
   | Ring open, settled | ~51 MB, ~0.8% CPU (gauges) | 35–38 MB, ~0.8% CPU | ≤ 90 MB |
   | Closed again | 44–48 MB | 32–34 MB, flat over 5 cycles | ≤ 40 MB |
-  | Open/close peak, ~1.5 s | ~147 MB | ~134 MB | ≤ 90 MB ✗ |
+  | Open/close peak, ~1.5 s | ~147 MB | see *Peak* below | ≤ 90 MB ✗ |
   | Trigger → first frame committed | ~40–45 ms | ~34 ms | < 50 ms |
   | Trigger → window on screen | ~60 ms | ~50–59 ms (median) | — |
 
@@ -70,15 +70,30 @@ OdockuCore       Models, RingLayout geometry, Settings schema, config codec    (
     events (`RegularAppsTracker`). The hosting view is reused (`RingOverlayRoot`, saves the ~15 ms init).
     What's left is SwiftUI building the ring's view graph on the first layout (~30 ms, no single hot spot in
     Time Profiler). *On screen* adds WindowServer compositing, up to a frame.
-  - *Peak*: the panel covers the whole screen (scrim, previews, stacks), and while the ring animates in or out
-    Core Animation renders it into full-screen surfaces in-process: 56 MB each at 5120×2880 px, two during an
-    animation. It scales with the display's pixels (roughly 25 MB more than settled on a 13" MacBook Air) and
-    is gone within ~1.5 s. Closing it fully needs a ring-sized panel, which means dropping the full-screen scrim.
+  - *Peak* (measured again 2026-12-12 after the ring-sized panel): it is mostly Liquid Glass. Core Animation
+    renders the app's glass in-process and allocates ~55–70 MB of GPU memory (many small regions) whenever glass
+    first appears or changes size, freed ~1–1.5 s after it settles. With Liquid Glass off the peak is 27 MB.
+
+    | Variant (5120×2880 px display) | Open peak | Close peak |
+    |---|---|---|
+    | Full-screen panel, glass grows/shrinks (before) | ~135–147 MB | ~108–116 MB |
+    | Ring-sized panel, glass grows/shrinks | ~116–136 MB | ~105–110 MB |
+    | Ring-sized panel, glass fixed size + window fade (default) | ~92–98 MB | none (~35 MB) |
+    | No open animation at all (glass floor) | ~97 MB | — |
+    | Solid or None background (any dim) | ~33 MB | none |
+
+    So with glass the budget can't drop below ~90 MB for that second; what's avoidable is resizing glass, which
+    is why Fade is the default and Grow is opt-in (General › Ring). The desktop dim (`RingDimPanel`) is a window
+    with only a background colour, filled by the window server: no measurable cost.
   - How: `footprint` sampled every ~0.1 s through scripted ⌥Space open/close cycles; first frame from a
     synthetic ⌥Space to `CGWindowList` showing the panel, plus in-app timestamps on the same clock; Time Profiler
     (`xctrace`) for the first 60 ms of each opening; `heap` + `MallocStackLogging` for what stays after closing.
 - Event-driven only — no timers/polling loops. Observe, don't poll. Sole exception: hub gauges (memory, GPU) sample ~1 Hz while the ring is visible and stop on close (user decision 2026-12-09).
 - One ring `NSPanel`, created on first use then reused (`orderOut`, never re-created). Non-activating, `.canJoinAllSpaces`, `.fullScreenAuxiliary`.
+  It covers only the ring (`RingCanvas`: platter + a popped icon + the pointer it grows from) and grows for the
+  opening when previews, a stack or a drag need room; the overlay lays out in screen coordinates and is shifted
+  by the canvas origin. No full-screen scrim: a click on empty panel space closes, a click elsewhere closes as the
+  panel resigns key. The key-hint pill has its own small click-through panel (`RingHintPanelController`).
 - Thumbnails: previews must appear the instant an app is hovered (user decision 2026-12-09), so each ring opening, once its open animation ends, lists the windows of the running apps on the ring once (cached for the opening) and prefetches their thumbnails (4 at a time, at thumbnail size, inside the 24 MB LRU). Minimised windows are never captured. Everything is dropped when the ring closes; nothing runs while it is closed.
 - Icons cached at the exact pixel size drawn; never keep full-resolution `NSImage`s.
 - Settings/Onboarding windows are created on demand and released on close.

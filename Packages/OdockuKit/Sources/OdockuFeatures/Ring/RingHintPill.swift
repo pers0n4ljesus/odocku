@@ -25,8 +25,8 @@ struct RingHintPill: View {
         .foregroundStyle(.primary)
         .padding(.horizontal, H.horizontalPadding)
         .frame(height: H.height)
-        .ringSurface(.clear, in: .capsule)
-        .allowsHitTesting(false)  // clicks fall through to the scrim, which closes the ring
+        .ringSurface(.clear, in: .capsule, role: .panel)
+        .allowsHitTesting(false)  // its panel ignores the mouse too
         .accessibilityElement(children: .combine)
     }
 }

@@ -32,6 +32,8 @@ final class StackController {
 
     private(set) var target: Target?
     @ObservationIgnored var onList: (ListRequest) -> Void = { _ in }
+    /// Called with the area (overlay coordinates) a fan or grid will cover, just before it is shown.
+    @ObservationIgnored var onShow: (CGRect) -> Void = { _ in }
     /// Overlay-local (y down), set when the ring opens.
     @ObservationIgnored private(set) var ringCenter = CGPoint.zero
     @ObservationIgnored private var screenSize = CGSize.zero
@@ -111,8 +113,29 @@ final class StackController {
         if style == .list {
             onList(ListRequest(folder: folder, entries: all, point: CGPoint(x: placement.x, y: placement.y)))
         } else {
-            target = Target(item: item, folder: folder, style: style, entries: entries, placement: placement, slotY: slot.centre.y,
+            let next = Target(
+                item: item, folder: folder, style: style, entries: entries, placement: placement, slotY: slot.centre.y,
                 screenHeight: Double(screenSize.height))
+            onShow(Self.area(of: next))
+            target = next
         }
+    }
+
+    /// What `target` draws: its panel, and for a fan the full column its icons rise along.
+    private static func area(of target: Target) -> CGRect {
+        let p = target.placement
+        let panel = CGRect(x: p.x, y: p.y, width: p.width, height: p.height)
+        guard target.style == .fan else { return panel }
+        let count = target.entries.count + 1
+        let fan = StackFanLayout.layout(
+            count: count, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow), side: p.side)
+        let anchorY = StackFanLayout.anchorY(
+            slotY: target.slotY, count: count, step: Double(S.fanStep), screenHeight: target.screenHeight,
+            margin: Double(S.screenMargin))
+        let dys = fan.items.map(\.dy)
+        let icon = Double(S.iconSize * S.hoverScale)
+        let top = anchorY + (dys.min() ?? 0) - icon
+        let bottom = anchorY + (dys.max() ?? 0) + icon
+        return panel.union(CGRect(x: p.x, y: top, width: p.width, height: bottom - top))
     }
 }

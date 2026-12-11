@@ -35,6 +35,7 @@ extension RingViewModel {
             hoveredID = nil  // hides previews
             pointerDrivesHover = true
             drag = RingDragState(app: app, from: model.pinned.firstIndex { $0.id == id }, location: location)
+            onDragBegan?()
         }
         guard var state = drag, state.id == id else { return }
         let zone = RingDrag.zone(of: (location.x, location.y), geometry: geometry)

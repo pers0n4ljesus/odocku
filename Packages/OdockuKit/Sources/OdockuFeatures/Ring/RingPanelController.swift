@@ -11,6 +11,17 @@ public final class RingPanelController {
     var panel: RingPanel?
     /// The panel's content, created once and reused (see `RingOverlayRoot`).
     private var hosting: NSHostingView<RingOverlayRoot>?
+    /// The part of the screen the panel covers this opening, and that screen's frame (global, y up).
+    let canvas = RingCanvasModel()
+    var screenFrame: CGRect = .zero
+    lazy var hint = RingHintPanelController(model: model)
+    /// General › Ring appearance, read on each opening.
+    var appearance = RingAppearance()
+    lazy var dim: RingDimPanel = {
+        let dim = RingDimPanel()
+        dim.onClick = { [weak self] in self?.cancel() }
+        return dim
+    }()
     /// Thumbnail session of the current (or next) opening; bumped each time the ring finishes hiding.
     public private(set) var thumbnailSession = 0
     /// Called once the ring has finished hiding, with the session that just ended.
@@ -56,6 +67,9 @@ public final class RingPanelController {
             _ = self?.windowService.focus(window)
             self?.hide()
         }
+        preview.onShow = { [weak self] rect in self?.showOnCanvas(rect) }
+        stacks.onShow = { [weak self] rect in self?.showOnCanvas(rect) }
+        model.onDragBegan = { [weak self] in self?.showWholeScreenForDrag() }
         model.onBinDrop = { [weak self] urls in self?.handleBinDrop(urls) ?? false }
         model.onPinEdit = { [weak self] edit in self?.apply(edit) }
         stacks.onList = { [weak self] request in self?.presentStackList(request) }
@@ -80,8 +94,9 @@ public final class RingPanelController {
         guard let index = RingPosition.screenIndex(for: mouse, in: screens.map(\.frame)) else { return }
         let screen = screens[index]
         flushPendingPins() // never drop edits held by a ring that is reopened without closing
-        // Keep the ring out of the camera notch; the panel itself still covers the full frame.
+        // Keep the ring out of the camera notch.
         let frame = screen.frame
+        screenFrame = frame
         var usable = frame
         usable.size.height -= screen.safeAreaInsets.top
         prepareRingFull(usable: usable)
@@ -90,6 +105,7 @@ public final class RingPanelController {
         model.hoveredID = nil
         model.pointerDrivesHover = false
         let reduceMotion = RingMotion.reduceMotion
+        appearance = RingAppearance.load()
         // Normal: RingOverlayView animates it in on appear. Reduce Motion: start presented, fade the window.
         model.isPresented = reduceMotion
         isOpen = true
@@ -97,13 +113,14 @@ public final class RingPanelController {
 
         let panel = self.panel ?? makePanel()
         self.panel = panel
-        panel.setFrame(screen.frame, display: false)
 
         let center = RingPosition.centre(
             anchor: RingAnchor.load(), pointer: mouse, usable: usable, radius: model.footprintRadius)
         ringCenter = center
         let x = center.x - frame.minX
         let y = frame.maxY - center.y
+        let pointer = CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y)
+        startCanvas(ringCenter: CGPoint(x: x, y: y), pointer: pointer)
 
         stacks.configure(ringCenter: CGPoint(x: x, y: y), screenSize: frame.size)
         preview.configure(
@@ -112,9 +129,11 @@ public final class RingPanelController {
             model: model,
             preview: preview,
             stacks: stacks,
+            canvas: canvas,
+            appearance: appearance,
             ringCenter: CGPoint(x: x, y: y),
-            pointer: CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y),
-            screenHeight: frame.height,
+            pointer: pointer,
+            screenSize: frame.size,
             onOpen: { [weak self] item in self?.open(item) },
             onOpenStackEntry: { [weak self] url in self?.openStackEntry(url) },
             onOpenStackFolder: { [weak self] in self?.openStackFolder() },
@@ -122,16 +141,20 @@ public final class RingPanelController {
         if let hosting {
             hosting.rootView = RingOverlayRoot(overlay: overlay, opening: generation)
         } else {
-            hosting = NSHostingView(rootView: RingOverlayRoot(overlay: overlay, opening: generation))
+            let view = NSHostingView(rootView: RingOverlayRoot(overlay: overlay, opening: generation))
+            view.sizingOptions = []  // the controller sizes the panel (`RingCanvas`), never the content
+            hosting = view
         }
         if panel.contentView !== hosting { panel.contentView = hosting }
         panel.ignoresMouseEvents = false
-        panel.alphaValue = reduceMotion ? 0 : 1
+        if appearance.dimsDesktop { dim.show(on: frame) } else { dim.orderOut(nil) }  // ordered in before the panel
+        panel.alphaValue = windowFades(reduceMotion: reduceMotion) ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
+        showHint(ringCenter: CGPoint(x: x, y: y), alpha: reduceMotion ? 0 : 1)
         model.gauges.start()
         model.badges.start { [weak model] in model.map { $0.model.pinned + $0.model.recent } ?? [] }
         refreshBinCount()
-        if reduceMotion { fade(panel, to: 1) {} }
+        fadeIn(panel, reduceMotion: reduceMotion)
         log.info("Ring shown with \(self.model.appCount) apps")
     }
 
@@ -151,8 +174,9 @@ public final class RingPanelController {
         aim.reset()
         model.clearDeferredHover()
         if RingMotion.reduceMotion {
-            fade(panel, to: 0) { [weak self] in self?.finishHide(token) }
+            fadeOut(panel, reduceMotion: true) { [weak self] in self?.finishHide(token) }
         } else {
+            fadeOut(panel, reduceMotion: false) {}
             withAnimation(RingMotion.close) {
                 model.isPresented = false
             } completion: { [weak self] in
@@ -204,7 +228,7 @@ public final class RingPanelController {
     }
 
     /// ← → ↑ ↓ choose a window preview, Return focuses it. Other keys (Esc) go on as usual.
-    private func handleKey(_ event: NSEvent) -> Bool {
+    func handleKey(_ event: NSEvent) -> Bool {
         guard isOpen else { return false }
         switch event.specialKey {
         case .leftArrow?: return preview.moveSelection(.left)
@@ -219,41 +243,13 @@ public final class RingPanelController {
     private func finishHide(_ token: Int) {
         guard generation == token, let panel else { return }  // reopened meanwhile
         panel.orderOut(nil)
+        hint.hide()
+        dim.orderOut(nil)
         hosting?.rootView = RingOverlayRoot(overlay: nil)  // release the SwiftUI tree + icons while closed
         panel.alphaValue = 1
         log.info("Ring hidden")
         let ended = thumbnailSession
         thumbnailSession += 1
         onHidden?(ended)
-    }
-
-    /// Window-level fade (Reduce Motion). Unlike a SwiftUI opacity, it keeps the glass sampling the desktop.
-    private func fade(_ panel: NSPanel, to alpha: CGFloat, then done: @escaping @MainActor @Sendable () -> Void) {
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = GlassTokens.Motion.fadeDuration
-            panel.animator().alphaValue = alpha
-        } completionHandler: {
-            MainActor.assumeIsolated { done() }
-        }
-    }
-
-    private func makePanel() -> RingPanel {
-        let panel = RingPanel(
-            contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        panel.isOpaque = false
-        panel.acceptsMouseMovedEvents = true
-        panel.backgroundColor = .clear
-        panel.hasShadow = false
-        panel.level = .popUpMenu
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
-        panel.isReleasedWhenClosed = false
-        panel.hidesOnDeactivate = false
-        panel.onCancel = { [weak self] in self?.hide() }
-        panel.onEscape = { [weak self] in self?.cancel() }
-        panel.onKeyDown = { [weak self] event in self?.handleKey(event) ?? false }
-        panel.onMouseMoved = { [weak self] point in self?.pointerMoved(toWindowPoint: point) }
-        panel.onScroll = { [weak self] event in self?.handleScroll(event) ?? false }
-        panel.onSecondaryClick = { [weak self] event in self?.handleSecondaryClick(event) ?? false }
-        return panel
     }
 }
