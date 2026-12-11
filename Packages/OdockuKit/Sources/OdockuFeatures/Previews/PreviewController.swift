@@ -29,6 +29,8 @@ final class PreviewController {
     @ObservationIgnored var session: () -> Int = { 0 }
     /// A tile was clicked.
     @ObservationIgnored var onActivate: (WindowInfo) -> Void = { _ in }
+    /// Called with the area (overlay coordinates) the previews will cover, just before they are shown.
+    @ObservationIgnored var onShow: (CGRect) -> Void = { _ in }
 
     @ObservationIgnored private let model: RingViewModel
     @ObservationIgnored private let windowService: any WindowService
@@ -214,6 +216,8 @@ final class PreviewController {
     /// Shows `next` unless it was dismissed or replaced meanwhile.
     private func reveal(_ next: Target) {
         guard target == nil, pending?.app.id == next.app.id else { return }
+        let p = next.placement
+        onShow(CGRect(x: p.x, y: p.y, width: p.width, height: p.height))
         target = next
         // Windows are listed front to back (this Space first), so the first is the most recently active.
         selectedWindow = next.windows.first?.id

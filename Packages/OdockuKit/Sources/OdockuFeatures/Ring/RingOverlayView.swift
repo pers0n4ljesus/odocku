@@ -3,47 +3,45 @@ import OdockuDesign
 import OdockuSystem
 import SwiftUI
 
-/// Full-screen overlay: dim scrim + ring centred at `ringCenter`. Clicking the scrim closes.
+/// The ring centred at `ringCenter`, with its window previews and stacks. Laid out in screen coordinates
+/// (`screenSize`, y down) and shifted so that only `canvas.rect`, the part the panel covers, is shown.
+/// Clicking empty space in the panel closes; clicks outside it close too, as the panel loses key status.
 /// Animates in on appear (a swirl growing out of `pointer`); `RingPanelController` animates it out.
 /// With Reduce Motion the controller fades the window instead and this view stays still.
 struct RingOverlayView: View {
     let model: RingViewModel
     let preview: PreviewController
     let stacks: StackController
+    let canvas: RingCanvasModel
     let ringCenter: CGPoint
     /// Where the pointer was; differs from `ringCenter` when the ring is clamped near a screen edge.
     let pointer: CGPoint
-    /// Height of the screen the overlay covers, to keep the hint pill clear of a ring opened near the bottom.
-    let screenHeight: CGFloat
+    let screenSize: CGSize
     let onOpen: (RingItem) -> Void
     let onOpenStackEntry: (URL) -> Void
     let onOpenStackFolder: () -> Void
     let onDismiss: () -> Void
 
     private typealias M = GlassTokens.Motion
-    private typealias H = GlassTokens.Hint
 
     var body: some View {
         let shown = model.isPresented
         let scale = shown ? 1 : M.openScale
+        let origin = canvas.rect.origin
         ZStack {
-            GlassTokens.Color.scrim
-                .opacity(shown ? 1 : 0)
+            // Catches clicks on empty space; draws nothing (no desktop dim: the panel isn't full-screen).
+            Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onDismiss)
-            // Slides up from below the screen edge by animating its real position (glass is never transformed).
-            if showsHint {
-                RingHintPill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, shown ? H.bottomMargin : -(H.height + H.bottomMargin))
-            }
             // The bands grow by animating their real size and position. Glass is never scaled, rotated or
             // faded: transformed glass renders differently and visibly pops when the animation settles.
             // `.clear` is the fully see-through Liquid Glass variant: no tint, no frosting, like the native Dock.
             Color.clear
                 .frame(width: diameter * scale, height: diameter * scale)
                 .ringSurface(.clear, in: RingGlassShape(edges: model.geometry.glassEdges))
-                .position(x: pointer.x + scale * (ringCenter.x - pointer.x), y: pointer.y + scale * (ringCenter.y - pointer.y))
+                .position(
+                    x: pointer.x + scale * (ringCenter.x - pointer.x), y: pointer.y + scale * (ringCenter.y - pointer.y)
+                )
             // The content (no glass in it) can use cheap transforms, matched to the platter.
             RingView(model: model, onOpen: onOpen, onDismiss: onDismiss)
                 .rotationEffect(.degrees(shown ? 0 : M.openSpin))
@@ -57,6 +55,9 @@ struct RingOverlayView: View {
                     .id(target.item.id)
             }
         }
+        .frame(width: screenSize.width, height: screenSize.height)
+        .offset(x: -origin.x, y: -origin.y)
+        .frame(width: canvas.rect.width, height: canvas.rect.height, alignment: .topLeading)
         .ignoresSafeArea()
         .onAppear {
             withAnimation(RingMotion.open) { model.isPresented = true }
@@ -64,11 +65,6 @@ struct RingOverlayView: View {
     }
 
     private var diameter: CGFloat { model.geometry.platterDiameter }
-
-    /// Hidden when the ring would overlap it (opened near the bottom edge): glass never stacks on glass.
-    private var showsHint: Bool {
-        ringCenter.y + diameter / 2 + H.ringClearance <= screenHeight - H.bottomMargin - H.height
-    }
 
     /// The pointer as a unit point inside the ring's frame, so the content grows out of the cursor.
     private var growAnchor: UnitPoint {

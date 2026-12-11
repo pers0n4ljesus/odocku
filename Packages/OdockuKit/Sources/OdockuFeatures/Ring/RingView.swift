@@ -44,7 +44,7 @@ struct RingView: View {
         }
         .frame(width: g.platterDiameter, height: g.platterDiameter)
         .coordinateSpace(.named(RingSlotDrag.space))
-        .contentShape(.circle)  // clicks on the platter between slots don't fall through to the scrim
+        .contentShape(.circle)  // clicks on the platter between slots don't count as empty space
         // Apps dragged in from Finder pin at the nearest slot. The Bin's own drop target nests inside and wins.
         .dropDestination(for: URL.self) { urls, location in model.dropFiles(urls, at: location) }
     }

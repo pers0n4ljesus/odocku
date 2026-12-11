@@ -44,6 +44,8 @@ final class RingViewModel {
     /// Edited pinned list not yet written to the Dock (sync on); shown instead of the Dock's until flushed.
     var pinnedOverride: [AppItem]?
     @ObservationIgnored var onPinEdit: ((RingPinEdit) -> Void)?
+    /// A slot drag started: the dragged icon may go anywhere on the screen.
+    @ObservationIgnored var onDragBegan: (() -> Void)?
 
     /// SwiftUI `.onHover` for the item `id`.
     func hoverChanged(_ hovering: Bool, id: String) {

@@ -8,8 +8,6 @@ public enum GlassTokens {
         public static let separator = SwiftUI.Color.white.opacity(0.40)
         public static let danger = SwiftUI.Color(red: 1, green: 0x3B / 255, blue: 0x30 / 255)
         public static let success = SwiftUI.Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
-        /// Desktop dim behind the open ring.
-        public static let scrim = SwiftUI.Color.black.opacity(0.18)
         /// Ring surfaces when Liquid Glass is off (General › Liquid Glass ring): near-opaque, adapts to light/dark.
         public static let solidSurface = SwiftUI.Color(nsColor: .windowBackgroundColor).opacity(0.94)
         public static let solidSurfaceStroke = SwiftUI.Color.primary.opacity(0.12)
@@ -31,6 +29,9 @@ public enum GlassTokens {
 
     /// Ring styling constants. Sizes come from `OdockuCore.RingGeometry` (content-fitted).
     public enum Ring {
+        /// Room the ring panel keeps around its contents for glass shadows; around the platter it adds a
+        /// popped icon's size on top (see `RingCanvas`).
+        public static let canvasPadding: CGFloat = 32
         public static let runningDot: CGFloat = 4
         public static let runningDotGap: CGFloat = 3
         public static let recentOpacity: Double = 0.62
@@ -146,6 +147,8 @@ public enum GlassTokens {
         public static let keyCorner: CGFloat = 5
         /// Gap the ring must leave above the pill; closer than this and the pill is not shown.
         public static let ringClearance: CGFloat = 8
+        /// Width of the hint's own panel, centred at the bottom of the screen (wider than the pill).
+        public static let panelWidth: CGFloat = 640
     }
 
     /// App rows in Settings lists (Activation › Disabled in these apps).

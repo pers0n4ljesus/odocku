@@ -5,7 +5,7 @@ import OdockuSystem
 
 /// Stacks: clicking a folder item (Downloads, Documents, Applications) opens its contents beside the ring.
 extension RingPanelController {
-    /// Esc or a click on the scrim: closes an open stack first, otherwise the ring.
+    /// Esc or a click on empty space: closes an open stack first, otherwise the ring.
     func cancel() {
         if stacks.isOpen { stacks.close() } else { hide() }
     }
@@ -37,7 +37,8 @@ extension RingPanelController {
         guard isOpen, let content = panel?.contentView else { return }
         let handler = StackListMenu { [weak self] url in self?.openStackEntry(url) }
         stackMenu = handler
-        handler.menu(folder: request.folder, entries: request.entries).popUp(positioning: nil, at: request.point, in: content)
+        handler.menu(folder: request.folder, entries: request.entries)
+            .popUp(positioning: nil, at: viewPoint(fromOverlay: request.point), in: content)
         stackMenu = nil
     }
 
@@ -65,8 +66,8 @@ extension RingPanelController {
 extension RingPanelController {
     /// `point` is in window coordinates (y up); the overlay and stack placement are y down from the screen's top-left.
     func pointerMoved(toWindowPoint point: NSPoint) {
-        guard let panel else { return }
-        let local = CGPoint(x: point.x, y: panel.frame.height - point.y)
+        guard panel != nil else { return }
+        let local = overlayPoint(fromWindow: point)
         let frame = stacks.target.map { CGRect(x: $0.placement.x, y: $0.placement.y, width: $0.placement.width, height: $0.placement.height) }
         aim.move(to: local, panel: frame)
     }
