@@ -28,5 +28,17 @@
 	<string>Odocku asks Finder to empty the Bin.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string></string>
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
+	<key>SUAutomaticallyUpdate</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://pers0n4ljesus.github.io/odocku/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>hH41yNPnvo3vdTDayEB+Yb71jVrqg+zPLo/xttk4DgI=</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
 </dict>
 </plist>

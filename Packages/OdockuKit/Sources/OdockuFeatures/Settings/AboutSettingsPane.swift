@@ -3,12 +3,13 @@ import OdockuCore
 import OdockuDesign
 import SwiftUI
 
-/// Settings › About. User decision 2026-12-10: icon, name, version and Send feedback only; Check for Updates
-/// arrives with Sparkle (M7); no Licence/Acknowledgements yet. Show welcome guide again reopens onboarding
-/// (user decision 2026-12-11).
+/// Settings › About. User decisions 2026-12-10/11: icon, name, version, Check for Updates (Sparkle), Show welcome
+/// guide again, Feedback (opens a prefilled GitHub issue), one License link row and the Sparkle credit.
 struct AboutSettingsPane: View {
     private let version = AppVersion(infoDictionary: Bundle.main.infoDictionary)
     @Environment(\.openURL) private var openURL
+    private static let repositoryURL = URL(string: FeedbackLink.repository)!
+    private static let sparkleURL = URL(string: "https://sparkle-project.org")!
 
     var body: some View {
         Form {
@@ -31,8 +32,22 @@ struct AboutSettingsPane: View {
                 }
                 LabeledContent("Send feedback") {
                     Button("Feedback…") {
-                        if let url = FeedbackMail.url(version: version, macOS: macOSVersion) { openURL(url) }
+                        if let url = FeedbackLink.url(version: version, macOS: macOSVersion) { openURL(url) }
                     }
+                }
+            }
+            Section {
+                if let updater = AppCoordinator.shared.updater {
+                    LabeledContent("Updates") {
+                        Button("Check for Updates…") { updater.checkForUpdates() }
+                            .disabled(!updater.canCheckForUpdates)
+                    }
+                }
+                LabeledContent("License") {
+                    Link("GPL-3.0 · Source on GitHub", destination: Self.repositoryURL)
+                }
+                LabeledContent("Acknowledgements") {
+                    Link("Updates by Sparkle", destination: Self.sparkleURL)
                 }
             }
         }

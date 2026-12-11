@@ -24,6 +24,9 @@ settings:
 packages:
   OdockuKit:
     path: Packages/OdockuKit
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.10.1
 targets:
   Odocku:
     type: application
@@ -40,6 +43,8 @@ targets:
     dependencies:
       - package: OdockuKit
         product: OdockuFeatures
+      # App target only: DockGuard links OdockuSystem and must stay free of frameworks it can't embed.
+      - package: Sparkle
       - target: DockGuard
         embed: true
         codeSign: true
@@ -55,6 +60,15 @@ targets:
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: ""
         NSAppleEventsUsageDescription: Odocku asks Finder to empty the Bin.
+        # Sparkle (user decision 2026-12-11: appcast on GitHub Pages, DMGs on GitHub Releases).
+        # The EdDSA private key lives in the maintainer's login Keychain (account "odocku"), never in the repo.
+        SUFeedURL: https://pers0n4ljesus.github.io/odocku/appcast.xml
+        SUPublicEDKey: hH41yNPnvo3vdTDayEB+Yb71jVrqg+zPLo/xttk4DgI=
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
+        # Ask before installing: after an ad-hoc update macOS wants Accessibility/Screen Recording granted again.
+        SUAutomaticallyUpdate: false
+        SUAllowsAutomaticUpdates: false
     entitlements:
       path: App/Odocku.entitlements
       properties:
