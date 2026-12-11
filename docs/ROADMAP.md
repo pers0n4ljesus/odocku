@@ -62,7 +62,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] [ui] Native Dock pane
   (no mirrored Dock options: System Settings › Desktop & Dock has them, user decision 2026-12-10)
 - [x] [ui] About pane (icon, version, Send feedback; the rest lands with its feature)
-- [ ] [ui] Menu bar extra to spec
+- [x] [ui] Menu bar extra to spec
 - [x] [ui] Onboarding (permissions pager) to spec (+ About › Show welcome guide again)
 - [x] Launch at login (SMAppService.mainApp) (+ General › Startup toggle)
 - [x] Launchpad dropped; Applications stack takes its place (user decision 2026-12-10)

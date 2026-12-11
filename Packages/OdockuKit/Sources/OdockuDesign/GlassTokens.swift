@@ -238,6 +238,11 @@ public enum GlassTokens {
         public static let menuIconSize: CGFloat = 16
     }
 
+    /// Menu bar extra (stock menu; only the header icon is sized here).
+    public enum MenuBar {
+        public static let headerIconSize: CGFloat = 28
+    }
+
     /// Settings window metrics (stock controls otherwise).
     public enum Settings {
         /// App icon in the About pane header.

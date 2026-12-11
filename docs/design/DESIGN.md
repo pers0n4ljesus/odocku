@@ -96,7 +96,9 @@ Esc / click outside / trigger again → close.
 - **About** — app icon, name, version + build, Send feedback (opens a Mail draft with the versions). User decision 2026-12-10: Check for Updates arrives with Sparkle (M7), Show welcome guide again with onboarding; no Licence or Acknowledgements until there is something to show.
 
 ## Menu bar extra
-Header (app icon, "Odocku", status "Native Dock hidden") · Open Ring ⌥Space · ✓ Hide macOS Dock · ✓ Middle-click opens ring · Edit Ring Items… · Settings… ⌘, · Quit Odocku ⌘Q.
+Header (app icon, "Odocku", status "Native Dock hidden") · Open Ring ⌥Space · ✓ Hide macOS Dock · ✓ Middle-click opens ring · Settings… ⌘, · Quit Odocku ⌘Q.
+Edit Ring Items… dropped: the ring is edited in place by drag (user decision 2026-12-10).
+Header is a non-actionable item (disabled button with icon, title and subtitle: "Native Dock hidden" / "Native Dock shown"). Conditional warnings (Login Items approval, Accessibility) sit right after the toggles.
 
 ## Onboarding (first run, paged, 3 dots)
 "Your Dock, in a ring" — needs Accessibility (shortcut + middle-click, focus windows) and Screen Recording (thumbnails).
