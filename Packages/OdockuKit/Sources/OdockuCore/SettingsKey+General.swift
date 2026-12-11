@@ -1,9 +1,7 @@
 import Foundation
 
-/// General pane (Startup, Appearance, Updates).
+/// General pane (Startup, Appearance, Updates). Launch at login is not a setting: `SMAppService` is the source of truth.
 extension SettingsKey {
-    /// Bool, default false. Start Odocku when the user logs in.
-    public static let launchAtLogin = "launchAtLogin"
     /// Bool, default true. Off: the menu bar icon is hidden; pressing the shortcut twice opens Settings.
     public static let showInMenuBar = "showInMenuBar"
     /// String: "system" | "light" | "dark", default "system". Matches `Theme` raw values.

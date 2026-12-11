@@ -64,7 +64,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] [ui] About pane (icon, version, Send feedback; the rest lands with its feature)
 - [ ] [ui] Menu bar extra to spec
 - [x] [ui] Onboarding (permissions pager) to spec (+ About › Show welcome guide again)
-- [ ] Launch at login (SMAppService.mainApp) (+ General › Startup toggle)
+- [x] Launch at login (SMAppService.mainApp) (+ General › Startup toggle)
 - [x] Launchpad dropped; Applications stack takes its place (user decision 2026-12-10)
 - [x] Stacks: pointer heading to an open stack doesn't hover-close it (user decision 2026-12-10)
 

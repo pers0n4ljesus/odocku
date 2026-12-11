@@ -12,6 +12,7 @@ public final class AppCoordinator {
 
     public let ring: RingPanelController
     public let permissions = LivePermissions()
+    public let loginItem = LiveLoginItemService()
     let thumbnails: ThumbnailService
     private let dock = DockHidingCoordinator()
     private let settingsWindow = SettingsWindowController()
