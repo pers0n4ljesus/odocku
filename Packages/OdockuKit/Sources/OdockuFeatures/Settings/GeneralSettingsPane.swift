@@ -1,24 +1,35 @@
 import OdockuCore
 import OdockuDesign
+import OdockuSystem
 import SwiftUI
 
-/// Settings › General (design: 05-settings-general-ring.png). Launch at login and the update toggle join
-/// with their own tasks (M6 / M7).
+/// Settings › General (design: 05-settings-general-ring.png). Launch at login reflects `SMAppService` (not a
+/// stored setting). The update toggle joins with its own task (M7).
 struct GeneralSettingsPane: View {
     @AppStorage(SettingsKey.showInMenuBar) private var showInMenuBar = true
     @AppStorage(SettingsKey.theme) private var theme: Theme = .system
     @AppStorage(SettingsKey.liquidGlassRing) private var liquidGlass = true
     @AppStorage(SettingsKey.reduceMotion) private var reduceMotion: ReduceMotionChoice = .system
     @State private var confirmingReset = false
+    private var loginItem: LiveLoginItemService { AppCoordinator.shared.loginItem }
 
     var body: some View {
         Form {
             Section {
+                Toggle(
+                    "Launch at login",
+                    isOn: Binding(get: { loginItem.status.isOn }, set: { loginItem.setEnabled($0) }))
                 Toggle("Show in menu bar", isOn: $showInMenuBar)
             } header: {
                 Text("Startup")
             } footer: {
-                if !showInMenuBar { Text("Open Settings from the ring's gear.") }
+                VStack(alignment: .leading, spacing: 6) {
+                    if let note = loginItem.status.footer {
+                        Text(note)
+                        Button("Open Login Items") { loginItem.openSettings() }
+                    }
+                    if !showInMenuBar { Text("Open Settings from the ring's gear.") }
+                }
             }
             Section {
                 LabeledContent("Theme") {

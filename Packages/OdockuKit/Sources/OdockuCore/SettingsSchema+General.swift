@@ -3,7 +3,6 @@ import Foundation
 extension SettingsSchema {
     /// General and Native Dock panes.
     static let general: [SettingDefinition] = [
-        .bool(SettingsKey.launchAtLogin, false),
         .bool(SettingsKey.showInMenuBar, true),
         .string(SettingsKey.theme, "system", allowed: ["system", "light", "dark"]),
         .bool(SettingsKey.liquidGlassRing, true),
