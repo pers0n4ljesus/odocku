@@ -9,8 +9,8 @@ Free release: an ad-hoc signed DMG on GitHub Releases, updates through Sparkle w
   the repo. Without it no update can ever be shipped to existing users:
   `build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys --account odocku -x odocku-sparkle-key.txt`
   (tools appear there after `xcodebuild -resolvePackageDependencies -project Odocku.xcodeproj -scheme Odocku -clonedSourcePackagesDirPath build/SourcePackages`).
-- **Pages.** The repo must be public. Create an orphan `gh-pages` branch holding only `appcast.xml`, then
-  GitHub › Settings › Pages › Deploy from branch `gh-pages`, folder `/`. The feed URL is
+- **Pages.** Done for 0.1.0: the public repo's `gh-pages` branch holds `appcast.xml` (+ `.nojekyll`) and Pages
+  deploys from branch `gh-pages`, folder `/`. The feed URL is
   `https://pers0n4ljesus.github.io/odocku/appcast.xml` (`SUFeedURL`).
 
 ## Each release
