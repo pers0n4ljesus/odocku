@@ -70,7 +70,8 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 
 ## M7 · Ship
 - [x] Open source under GPL-3.0 (`LICENSE`); free distribution, no paid Apple account needed (user decision 2026-12-10)
-- [ ] Performance pass: Instruments numbers vs budget in ARCHITECTURE.md
+- [x] Performance pass: Instruments numbers vs budget in ARCHITECTURE.md (2026-12-12: idle 19 MB / 0% CPU, open 35–38 MB, closed 32–34 MB, first frame ~34 ms; Bin count no longer compiles AppleScript, running apps tracked by events, hosting view reused)
+- [ ] Ring open/close memory peak (~134 MB for ~1.5 s on a 5K-pixel display; full-screen panel surfaces while animating): decide between a ring-sized panel without the full-screen scrim, or accepting it
 - [x] Sparkle updates + appcast (+ General › auto-check toggle, About › Check for Updates, Sparkle credit); EdDSA key in the maintainer's Keychain, appcast on GitHub Pages, never installs silently (user decision 2026-12-11)
 - [x] Verify DockGuard on an ad-hoc build: Dock hides and restores, a wrong-identifier peer is rejected, Login Items approval survives an update (ad-hoc launch constraints pin the helper's cdhash, so after an update the app re-registers the agent; hiding resumes in ~15–20 s)
 - [x] Free release: ad-hoc signed DMG script, GitHub Releases, README install steps (Open Anyway; re-grant Accessibility after updates) — v0.1.0 published 2026-12-11, appcast live on GitHub Pages (`gh-pages`)

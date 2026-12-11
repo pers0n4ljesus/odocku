@@ -9,6 +9,8 @@ import os
 @MainActor
 public final class RingPanelController {
     var panel: RingPanel?
+    /// The panel's content, created once and reused (see `RingOverlayRoot`).
+    private var hosting: NSHostingView<RingOverlayRoot>?
     /// Thumbnail session of the current (or next) opening; bumped each time the ring finishes hiding.
     public private(set) var thumbnailSession = 0
     /// Called once the ring has finished hiding, with the session that just ended.
@@ -106,18 +108,23 @@ public final class RingPanelController {
         stacks.configure(ringCenter: CGPoint(x: x, y: y), screenSize: frame.size)
         preview.configure(
             ringCenter: CGPoint(x: x, y: y), screenSize: frame.size, scale: screen.backingScaleFactor)
-        panel.contentView = NSHostingView(
-            rootView: RingOverlayView(
-                model: model,
-                preview: preview,
-                stacks: stacks,
-                ringCenter: CGPoint(x: x, y: y),
-                pointer: CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y),
-                screenHeight: frame.height,
-                onOpen: { [weak self] item in self?.open(item) },
-                onOpenStackEntry: { [weak self] url in self?.openStackEntry(url) },
-                onOpenStackFolder: { [weak self] in self?.openStackFolder() },
-                onDismiss: { [weak self] in self?.cancel() }))
+        let overlay = RingOverlayView(
+            model: model,
+            preview: preview,
+            stacks: stacks,
+            ringCenter: CGPoint(x: x, y: y),
+            pointer: CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y),
+            screenHeight: frame.height,
+            onOpen: { [weak self] item in self?.open(item) },
+            onOpenStackEntry: { [weak self] url in self?.openStackEntry(url) },
+            onOpenStackFolder: { [weak self] in self?.openStackFolder() },
+            onDismiss: { [weak self] in self?.cancel() })
+        if let hosting {
+            hosting.rootView = RingOverlayRoot(overlay: overlay, opening: generation)
+        } else {
+            hosting = NSHostingView(rootView: RingOverlayRoot(overlay: overlay, opening: generation))
+        }
+        if panel.contentView !== hosting { panel.contentView = hosting }
         panel.ignoresMouseEvents = false
         panel.alphaValue = reduceMotion ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
@@ -212,7 +219,7 @@ public final class RingPanelController {
     private func finishHide(_ token: Int) {
         guard generation == token, let panel else { return }  // reopened meanwhile
         panel.orderOut(nil)
-        panel.contentView = nil  // release the SwiftUI tree + icons while closed
+        hosting?.rootView = RingOverlayRoot(overlay: nil)  // release the SwiftUI tree + icons while closed
         panel.alphaValue = 1
         log.info("Ring hidden")
         let ended = thumbnailSession
