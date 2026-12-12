@@ -18,7 +18,11 @@ struct OdockuApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        AppCoordinator.shared.updater = SparkleUpdater()
+        // Debug builds never update themselves: Sparkle would replace a developer-signed build with the ad-hoc
+        // release in place, and macOS then stops honouring its Accessibility grant (a different signature).
+        #if !DEBUG
+            AppCoordinator.shared.updater = SparkleUpdater()
+        #endif
         AppCoordinator.shared.start()
     }
 
