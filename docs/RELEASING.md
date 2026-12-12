@@ -15,12 +15,13 @@ Free release: an ad-hoc signed DMG on GitHub Releases, updates through Sparkle w
 
 ## Each release
 1. Bump `CFBundleShortVersionString` (e.g. 0.2.0) **and** `CFBundleVersion` (always increase: Sparkle compares it)
-   in `project.yml`. Commit.
+   in `project.yml`. Write `docs/release-notes/<version>.md` (GitHub Release) and `<version>.html` (an HTML
+   fragment, no `<body>`: Sparkle embeds it in the appcast and shows it in the update window). Commit.
 2. `scripts/test.sh` then `scripts/release.sh` → `build/release/Odocku-<version>.dmg` and `build/release/appcast.xml`
    (the published appcast plus this version, signed).
 3. Smoke test the DMG: install, open (Privacy & Security › Open Anyway), grant permissions, hide the Dock,
    force-quit Odocku (`kill -9`) and check the Dock comes back.
-4. Tag and publish: `gh release create v<version> build/release/Odocku-<version>.dmg --title "Odocku <version>" --notes "…"`.
+4. Tag and publish: `gh release create v<version> build/release/Odocku-<version>.dmg --title "Odocku <version>" --notes-file docs/release-notes/<version>.md`.
    The DMG must be live at `…/releases/download/v<version>/Odocku-<version>.dmg` before the appcast goes out.
 5. Publish the appcast: copy `build/release/appcast.xml` onto the `gh-pages` branch, commit, push.
 6. Check: an older install finds the update from Settings › About › Check for Updates….

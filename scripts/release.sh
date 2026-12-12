@@ -54,6 +54,9 @@ trap 'rm -rf "$STAGE" "$FEED"' EXIT
 git fetch -q origin gh-pages 2>/dev/null && git show origin/gh-pages:appcast.xml >"$FEED/appcast.xml" 2>/dev/null \
   || rm -f "$FEED/appcast.xml"
 cp "$DMG" "$FEED/"
+# Release notes shown in Sparkle's update window: docs/release-notes/<version>.html (an HTML fragment, embedded).
+NOTES="docs/release-notes/$VERSION.html"
+[[ -f "$NOTES" ]] && cp "$NOTES" "$FEED/Odocku-$VERSION.html" || echo "warning: no $NOTES — the update window shows no notes"
 "$SPARKLE_BIN/generate_appcast" --account odocku \
   --download-url-prefix "https://github.com/pers0n4ljesus/odocku/releases/download/v$VERSION/" \
   --link "https://github.com/pers0n4ljesus/odocku" "$FEED" >>"$LOG" 2>&1 \
