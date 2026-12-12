@@ -3,6 +3,36 @@
     <channel>
         <title>Odocku</title>
         <item>
+            <title>0.3.0</title>
+            <pubDate>Sat, 12 Dec 2026 11:16:49 +0530</pubDate>
+            <link>https://github.com/pers0n4ljesus/odocku</link>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>Odocku 0.3.0</h2>
+<p>From this version on, <b>updates keep your permissions</b>. Odocku also shows which permissions it has.</p>
+<h3>After this update: grant Accessibility one last time</h3>
+<ol>
+<li>Open System Settings › Privacy &amp; Security › Accessibility.</li>
+<li>Select Odocku and remove it with <b>–</b>. Switching it off and on isn’t enough.</li>
+<li>In Odocku, open Settings › General › Permissions and click <b>Grant…</b>.</li>
+<li>Do the same for Screen Recording if you use window thumbnails.</li>
+</ol>
+<p>Until then, middle-click, hold to peek and badges don’t work, but ⌥Space does.</p>
+<h3>New</h3>
+<ul>
+<li><b>Permissions</b> in Settings › General shows Accessibility, Screen Recording and the Dock helper, each with ✓ Granted or a Grant… button.</li>
+</ul>
+<h3>Changes</h3>
+<ul>
+<li>Releases are signed with a fixed certificate, so future updates keep your permissions.</li>
+<li>The menu bar toggle is now called <b>Show menu bar icon</b>.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/pers0n4ljesus/odocku/releases/download/v0.3.0/Odocku-0.3.0.dmg" length="4434486" type="application/octet-stream" sparkle:edSignature="7alJjrejMa2SlPGGEiKuEr86VHWlX7ZUhmSSQwIw9eBwMl1zD23Pzy5CutU4WbfWJuL2jQskAHYDNhQLR138Aw=="/>
+        </item>
+        <item>
             <title>0.2.0</title>
             <pubDate>Sat, 12 Dec 2026 10:40:09 +0530</pubDate>
             <link>https://github.com/pers0n4ljesus/odocku</link>
