@@ -3,6 +3,26 @@
     <channel>
         <title>Odocku</title>
         <item>
+            <title>0.3.1</title>
+            <pubDate>Sat, 12 Dec 2026 14:15:53 +0530</pubDate>
+            <link>https://github.com/pers0n4ljesus/odocku</link>
+            <sparkle:version>4</sparkle:version>
+            <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>Odocku 0.3.1</h2>
+<p>Fixes middle-click not working after an update, even when System Settings showed Accessibility as on.</p>
+<h3>If middle-click doesn’t work</h3>
+<ol>
+<li>Open Odocku Settings › General › Permissions.</li>
+<li>Click <b>Grant…</b> next to Accessibility, then turn Odocku on when macOS asks.</li>
+<li>Do the same for Screen Recording if you use window thumbnails.</li>
+</ol>
+<p>Grant… now clears the old entry left by the previous version before asking again, so one click is enough. If middle-click already works, there’s nothing to do.</p>
+]]></description>
+            <enclosure url="https://github.com/pers0n4ljesus/odocku/releases/download/v0.3.1/Odocku-0.3.1.dmg" length="4436283" type="application/octet-stream" sparkle:edSignature="kffV2pC31hXox1A8pTg4EG7xZb/RB7uJem+Pv81CNEQJ5+7FEn1EiCgKwFQYEuYwjnSJ3lJRfYjzK+BgW4eFDQ=="/>
+        </item>
+        <item>
             <title>0.3.0</title>
             <pubDate>Sat, 12 Dec 2026 11:16:49 +0530</pubDate>
             <link>https://github.com/pers0n4ljesus/odocku</link>
@@ -65,16 +85,6 @@
 <p><b>After updating,</b> grant Accessibility and Screen Recording again (System Settings › Privacy &amp; Security).</p>
 ]]></description>
             <enclosure url="https://github.com/pers0n4ljesus/odocku/releases/download/v0.2.0/Odocku-0.2.0.dmg" length="4410346" type="application/octet-stream" sparkle:edSignature="HkYDuJYJ2rwfKbMYdJ22sQu+SbrX3/yZ7l1uXAByNh5ZWR7EccFdAKZ1uZADflZOWFYrJ2UTwrUAjnXmCdEPCA=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Fri, 11 Dec 2026 23:31:20 +0530</pubDate>
-            <link>https://github.com/pers0n4ljesus/odocku</link>
-            <sparkle:version>1</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/pers0n4ljesus/odocku/releases/download/v0.1.0/Odocku-0.1.0.dmg" length="4349839" type="application/octet-stream" sparkle:edSignature="Mi1z00q0pbhShrEHABKSv3YeKhVAugAENb8frYdcb4pAMbpK6CnbfxZLyzhp2q1RmR6V4GgxlpneiQXupJ8SBA=="/>
         </item>
     </channel>
 </rss>
