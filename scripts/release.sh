@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
-# Free release build: Release config, ad-hoc signed (no Apple certificate), packed into a DMG.
+# Free release build: Release config, signed with the maintainer's self-signed "Odocku Release Signing"
+# certificate (no Apple account), packed into a DMG.
 # Usage: scripts/release.sh   →   build/release/Odocku-<version>.dmg + build/release/appcast.xml
 # Publishing (GitHub Release + appcast on GitHub Pages) is manual: see docs/RELEASING.md.
-# Ad-hoc signing goes through xcodebuild (not a re-sign afterwards) so each target keeps its own
-# identifier and entitlements; DockGuard accepts peers by bundle identifier only, so this build works with it.
+# Why a certificate and not ad-hoc: macOS ties Accessibility and Screen Recording grants to the app's designated
+# requirement. Ad-hoc code's requirement is its hash, so every update lost its grants; with a certificate it is
+# "identifier + this certificate", the same for every release (user decision 2026-12-12). xcodebuild still signs
+# ad-hoc first (each target keeps its identifier and entitlements), then everything is re-signed inside-out.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+IDENTITY="Odocku Release Signing"
+security find-identity -p codesigning | grep -q "\"$IDENTITY\"" \
+  || { echo "No \"$IDENTITY\" certificate in the Keychain — see docs/RELEASING.md › Once"; exit 1; }
 LOG=build/last-release.log
 DERIVED=build/ReleaseDerivedData
 OUT=build/release
@@ -23,18 +29,26 @@ if ! xcodebuild -project Odocku.xcodeproj -scheme Odocku -configuration Release 
 fi
 
 APP="$DERIVED/Build/Products/Release/Odocku.app"
-# Hardened runtime + ad-hoc: library validation rejects the embedded Sparkle.framework ("different Team IDs":
-# ad-hoc code has none), so the app dies at launch. Re-sign the app bundle only (nested code keeps its own
-# signature) with library validation off. Dev builds share a team ID with their frameworks and don't need this.
+# Hardened runtime without a Team ID (ad-hoc or self-signed): library validation would reject the embedded
+# Sparkle.framework, so the app turns it off. Dev builds share a team ID with their frameworks and don't need this.
 ENTITLEMENTS="$(mktemp "${TMPDIR:-/tmp}/odocku-ent.XXXXXX").plist"
 cp App/Odocku.entitlements "$ENTITLEMENTS"
 /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.disable-library-validation bool true" "$ENTITLEMENTS"
-codesign --force -s - --options runtime --identifier app.odocku.Odocku --entitlements "$ENTITLEMENTS" "$APP" >>"$LOG" 2>&1 \
-  || { echo "AD-HOC RE-SIGN FAILED — $LOG"; exit 1; }
+sign() { codesign --force -s "$IDENTITY" --options runtime --timestamp=none "$@" >>"$LOG" 2>&1; }
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
+{ sign "$SPARKLE/XPCServices/Installer.xpc" \
+  && sign --preserve-metadata=entitlements "$SPARKLE/XPCServices/Downloader.xpc" \
+  && sign "$SPARKLE/Autoupdate" && sign "$SPARKLE/Updater.app" \
+  && sign "$APP/Contents/Frameworks/Sparkle.framework" \
+  && sign --preserve-metadata=identifier,entitlements "$APP/Contents/MacOS/DockGuard"; } \
+  || { echo "SIGNING NESTED CODE FAILED — $LOG"; exit 1; }
+sign --identifier app.odocku.Odocku --entitlements "$ENTITLEMENTS" "$APP" \
+  || { echo "SIGNING FAILED — $LOG"; exit 1; }
 rm -f "$ENTITLEMENTS"
 codesign --verify --deep --strict "$APP" >>"$LOG" 2>&1 || { echo "SIGNATURE CHECK FAILED — $LOG"; exit 1; }
-SIGNATURE=$(codesign -dv "$APP" 2>&1)
-[[ "$SIGNATURE" == *"Signature=adhoc"* ]] || { echo "NOT AD-HOC SIGNED — check $LOG"; exit 1; }
+REQUIREMENT=$(codesign -d -r- "$APP" 2>&1)
+[[ "$REQUIREMENT" == *'identifier "app.odocku.Odocku" and certificate leaf'* ]] \
+  || { echo "UNEXPECTED DESIGNATED REQUIREMENT — $REQUIREMENT"; exit 1; }
 [[ "$(codesign -d --entitlements - "$APP" 2>&1)" != *get-task-allow* ]] || { echo "DEBUG ENTITLEMENT IN RELEASE"; exit 1; }
 
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Contents/Info.plist")
