@@ -43,18 +43,21 @@ public final class LivePermissions: Permissions {
         }
     }
 
+    /// Clears any stale row this app left behind (see `PermissionReset`), then asks: the system prompt for
+    /// Accessibility, or Screen Recording's (System Settings when macOS no longer prompts). Granted: does nothing.
     public func request(_ kind: PermissionKind) {
-        let key = kind == .accessibility ? "OdockuRequestedAccessibility" : "OdockuRequestedScreenRecording"
-        let askedBefore = UserDefaults.standard.bool(forKey: key)
-        UserDefaults.standard.set(true, forKey: key)
-        guard !askedBefore else { return openSettings(for: kind) }
-        switch kind {
-        case .accessibility:
-            _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-        case .screenRecording:
-            if !CGRequestScreenCaptureAccess() { openSettings(for: kind) }
+        guard !isGranted(kind) else { return }
+        let bundleID = Bundle.main.bundleIdentifier ?? "app.odocku.Odocku"
+        Task { @MainActor [weak self] in
+            await PermissionReset.reset(kind, bundleID: bundleID)
+            switch kind {
+            case .accessibility:
+                _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+            case .screenRecording:
+                if !CGRequestScreenCaptureAccess() { self?.openSettings(for: kind) }
+            }
+            self?.refresh()
         }
-        refresh()
     }
 
     public func openSettings(for kind: PermissionKind) {

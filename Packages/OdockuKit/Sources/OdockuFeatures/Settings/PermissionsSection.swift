@@ -28,8 +28,8 @@ struct PermissionsSection: View {
         } footer: {
             if !permissions.accessibilityGranted {
                 Text(
-                    "Already on in System Settings? After an update macOS keeps the previous version's entry. "
-                        + "Select Odocku there, remove it with –, then click Grant… again.")
+                    "Already on in System Settings? That entry belongs to another version of Odocku, so macOS "
+                        + "ignores it. Grant… clears it and asks again; then turn Odocku on.")
             }
         }
     }
