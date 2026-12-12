@@ -78,5 +78,6 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Verify DockGuard on an ad-hoc build: Dock hides and restores, a wrong-identifier peer is rejected, Login Items approval survives an update (ad-hoc launch constraints pin the helper's cdhash, so after an update the app re-registers the agent; hiding resumes in ~15–20 s)
 - [x] Free release: ad-hoc signed DMG script, GitHub Releases, README install steps (Open Anyway; re-grant Accessibility after updates) — v0.1.0 published 2026-12-11, appcast live on GitHub Pages (`gh-pages`)
 - [x] Stable release signing: self-signed "Odocku Release Signing" certificate in the maintainer's Keychain, so updates from 0.3.0 on keep Accessibility and Screen Recording (user decision 2026-12-12)
+- [x] Grant… clears a stale permission row first (`tccutil reset` for Odocku's own bundle ID), so a grant left by another build (ad-hoc update, developer build) no longer blocks middle-click while System Settings shows it as on
 - [ ] Optional, later: Developer ID signing + notarization ($99/yr Apple Developer Program; removes the Gatekeeper warning)
 - [x] App icon — concept D, light with a blue-violet ring and hub (user decision 2026-12-10); `App/Resources/AppIcon.icon` (Icon Composer)
