@@ -77,5 +77,6 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] Sparkle updates + appcast (+ General › auto-check toggle, About › Check for Updates, Sparkle credit); EdDSA key in the maintainer's Keychain, appcast on GitHub Pages, never installs silently (user decision 2026-12-11)
 - [x] Verify DockGuard on an ad-hoc build: Dock hides and restores, a wrong-identifier peer is rejected, Login Items approval survives an update (ad-hoc launch constraints pin the helper's cdhash, so after an update the app re-registers the agent; hiding resumes in ~15–20 s)
 - [x] Free release: ad-hoc signed DMG script, GitHub Releases, README install steps (Open Anyway; re-grant Accessibility after updates) — v0.1.0 published 2026-12-11, appcast live on GitHub Pages (`gh-pages`)
-- [ ] Optional, later: Developer ID signing + notarization ($99/yr Apple Developer Program; removes the Gatekeeper warning and keeps Accessibility across updates)
+- [x] Stable release signing: self-signed "Odocku Release Signing" certificate in the maintainer's Keychain, so updates from 0.3.0 on keep Accessibility and Screen Recording (user decision 2026-12-12)
+- [ ] Optional, later: Developer ID signing + notarization ($99/yr Apple Developer Program; removes the Gatekeeper warning)
 - [x] App icon — concept D, light with a blue-violet ring and hub (user decision 2026-12-10); `App/Resources/AppIcon.icon` (Icon Composer)

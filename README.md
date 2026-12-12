@@ -14,9 +14,11 @@ Requires macOS 26+ on Apple silicon. Free and open source.
    asks, allow Odocku in **System Settings › General › Login Items**: that small helper brings the Dock back if
    Odocku ever quits unexpectedly.
 
-**Updates** arrive through Settings › About › Check for Updates… (or automatically, daily). After each update,
-macOS sees a new build: grant **Accessibility** and **Screen Recording** again (remove the old Odocku entry first if
-it's still listed). Hiding the Dock resumes on its own within about 20 seconds.
+**Updates** arrive through Settings › About › Check for Updates… (or automatically, daily) and keep your
+permissions. One exception: updating from 0.1.0 or 0.2.0 to 0.3.0 or later, grant **Accessibility** and **Screen
+Recording** again — in System Settings, remove the old Odocku entry with – first (switching it off and on isn't
+enough). Settings › General › Permissions shows what's granted. Hiding the Dock resumes on its own within about
+20 seconds.
 
 **Uninstall:** turn off Hide the macOS Dock (or quit Odocku, which always restores it), then move Odocku to the Bin and remove its entry from System Settings › General › Login Items.
 
