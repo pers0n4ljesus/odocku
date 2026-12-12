@@ -25,8 +25,10 @@ Free release: an ad-hoc signed DMG on GitHub Releases, updates through Sparkle w
    The DMG must be live at `…/releases/download/v<version>/Odocku-<version>.dmg` before the appcast goes out.
 5. Publish the appcast: copy `build/release/appcast.xml` onto the `gh-pages` branch, commit, push.
 6. Check: an older install finds the update from Settings › About › Check for Updates….
+   Debug builds never check for updates (Sparkle would replace a dev build with the ad-hoc release in place).
 
 ## What users see (README covers it)
 - First open: Gatekeeper blocks the ad-hoc app → System Settings › Privacy & Security › Open Anyway.
 - After each update: macOS treats the new build as a different app for Accessibility and Screen Recording, so the
-  permissions must be granted again. DockGuard re-registers itself; hiding the Dock resumes within ~20 s.
+  permissions must be granted again. Its old entry still shows as on but no longer counts, and switching it off and
+  on doesn't help: remove it with – and grant again (Settings › General › Permissions shows the real status). DockGuard re-registers itself; hiding the Dock resumes within ~20 s.

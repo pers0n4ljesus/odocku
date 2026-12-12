@@ -21,7 +21,7 @@ struct GeneralSettingsPane: View {
                 Toggle(
                     "Launch at login",
                     isOn: Binding(get: { loginItem.status.isOn }, set: { loginItem.setEnabled($0) }))
-                Toggle("Show in menu bar", isOn: $showInMenuBar)
+                Toggle("Show menu bar icon", isOn: $showInMenuBar)
             } header: {
                 Text("Startup")
             } footer: {
@@ -30,7 +30,7 @@ struct GeneralSettingsPane: View {
                         Text(note)
                         Button("Open Login Items") { loginItem.openSettings() }
                     }
-                    if !showInMenuBar { Text("Open Settings from the ring's gear.") }
+                    if !showInMenuBar { Text("Open Settings from the ring's gear, or open Odocku again from Applications.") }
                 }
             }
             Section {
@@ -49,6 +49,7 @@ struct GeneralSettingsPane: View {
                 Text("Appearance")
             }
             RingAppearanceSection(background: $background, glassAnimation: $glassAnimation, dimDesktop: $dimDesktop)
+            PermissionsSection()
             Section("Updates & Data") {
                 if let updater = AppCoordinator.shared.updater {
                     Toggle(
