@@ -54,8 +54,8 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Odocku
-        CFBundleShortVersionString: "0.2.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "0.3.0"
+        CFBundleVersion: "3"
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: ""
