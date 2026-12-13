@@ -10,8 +10,6 @@ public enum GlassTokens {
         public static let success = SwiftUI.Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
         /// Desktop dim behind the open ring (General › Dim the desktop); was 0.18 with the old full-screen scrim.
         public static let dim = NSColor.black.withAlphaComponent(0.28)
-        /// Shadow under bare icons and hub text when the ring has no platter (Ring background › None).
-        public static let bareShadow = SwiftUI.Color.black.opacity(0.45)
         /// Ring surfaces when Liquid Glass is off (General › Liquid Glass ring): near-opaque, adapts to light/dark.
         public static let solidSurface = SwiftUI.Color(nsColor: .windowBackgroundColor).opacity(0.94)
         public static let solidSurfaceStroke = SwiftUI.Color.primary.opacity(0.12)
@@ -36,8 +34,6 @@ public enum GlassTokens {
         /// Room the ring panel keeps around its contents for glass shadows; around the platter it adds a
         /// popped icon's size on top (see `RingCanvas`).
         public static let canvasPadding: CGFloat = 32
-        /// Blur radius of `Color.bareShadow`.
-        public static let bareShadowRadius: CGFloat = 3
         public static let runningDot: CGFloat = 4
         public static let runningDotGap: CGFloat = 3
         public static let recentOpacity: Double = 0.62
@@ -84,25 +80,8 @@ public enum GlassTokens {
         public static let pageDotsReserve: CGFloat = pageDotGap + pageDot + 6
     }
 
-    /// Hub fluid gauges: memory used (left, blue) │ GPU busy (right, green).
+    /// Hub stats (CPU, GPU and RAM percentages).
     public enum Gauge {
-        /// Gap between the hub glass edge and the fluid.
-        public static let inset: CGFloat = 5
-        /// Vertical gap splitting the two halves.
-        public static let gap: CGFloat = 2
-        public static let memoryColor = SwiftUI.Color(red: 0x0A / 255, green: 0x84 / 255, blue: 0xFF / 255)
-        public static let gpuColor = SwiftUI.Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
-        /// Fill opacity at the fluid's surface / its bottom (subtle vertical gradient).
-        public static let topOpacity: Double = 0.45
-        public static let bottomOpacity: Double = 0.7
-        /// Wave height as a fraction of the half's height.
-        public static let amplitude: CGFloat = 0.025
-        /// Waves across one half's width.
-        public static let waveCount: Double = 1.2
-        /// Seconds per full wave-phase turn.
-        public static let wavePeriod: Double = 3.2
-        /// Phase offset (radians) of the GPU half so the halves don't move in lockstep.
-        public static let phaseOffset: Double = 2.1
         /// Seconds between samples while the ring is open.
         public static let sampleInterval: Double = 1
         /// Delay before the second CPU tick sample, so the first percentage shows quickly.
@@ -223,6 +202,8 @@ public enum GlassTokens {
         /// Fan: at most this many items including the Open in Finder chip; each takes `fanStep` of height.
         public static let maxFanItems = 10
         public static let fanStep: CGFloat = 54
+        /// Trackpad scroll distance (points) per fan entry.
+        public static let fanScrollUnit: Double = 14
         /// Horizontal bow per index squared (points): the column curves away from the ring.
         public static let fanBow: CGFloat = 1.1
         public static let labelGap: CGFloat = 8

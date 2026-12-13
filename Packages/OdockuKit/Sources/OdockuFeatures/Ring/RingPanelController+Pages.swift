@@ -17,9 +17,23 @@ extension RingPanelController {
         pageScroll = RingPageScroll()
     }
 
+    /// The open fan has more entries than fit: the wheel moves through them, one entry per notch or ~14 pt of trackpad.
+    private func scrollFan(_ event: NSEvent) -> Bool {
+        fanScroll += event.scrollingDeltaY
+        let unit = event.hasPreciseScrollingDeltas ? GlassTokens.Stack.fanScrollUnit : 1
+        let steps = Int((-fanScroll / unit).rounded(.towardZero))
+        if steps != 0 {
+            fanScroll += Double(steps) * unit
+            stacks.scrollFan(by: steps)
+        }
+        return true
+    }
+
     /// Scroll wheel / trackpad: one page per gesture. Consumed only while there are pages.
     func handleScroll(_ event: NSEvent) -> Bool {
-        guard isOpen, model.hasPages else { return false }
+        guard isOpen else { return false }
+        if stacks.target?.canScroll == true { return scrollFan(event) }
+        guard model.hasPages else { return false }
         let phase: RingPageScroll.Phase =
             if !event.momentumPhase.isEmpty {
                 .momentum

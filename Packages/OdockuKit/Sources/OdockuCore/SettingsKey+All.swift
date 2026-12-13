@@ -8,7 +8,7 @@ extension SettingsKey {
         hubStatsStyle, stacksView, ringFullMode, notificationBadges,
         showInMenuBar, theme, ringBackground, glassAnimation, dimDesktop, reduceMotion, onboardingSeen,
         iconSize, magnification, magnificationAmount,
-        showDownloads, showDocuments, showMinimisedWindows, showApplicationsFolder,
+        showDownloads, showDocuments, showApplicationsFolder,
         showRecentApps, recentAppsCount, runningDots,
         thumbnailSize, includeMinimisedWindows, includeOtherSpaces, includeHiddenApps,
         closeFromPreview,

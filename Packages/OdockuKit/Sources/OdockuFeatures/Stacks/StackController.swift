@@ -15,11 +15,20 @@ final class StackController {
         let folder: URL
         /// `.fan` or `.grid` (a list is a menu and never becomes a target).
         let style: StackViewStyle
+        /// Every entry; a fan shows `visibleCount` of them starting at `offset` (the scroll wheel moves it).
         let entries: [StackEntry]
+        let visibleCount: Int
+        var offset = 0
         let placement: PreviewPanelLayout.Placement
         /// The clicked item's centre y; the fan's first icon lines up with it.
         let slotY: Double
         let screenHeight: Double
+
+        /// What a fan draws now; a grid scrolls itself and draws all.
+        var visibleEntries: [StackEntry] {
+            style == .fan ? Array(entries.dropFirst(offset).prefix(visibleCount)) : entries
+        }
+        var canScroll: Bool { style == .fan && entries.count > visibleCount }
     }
 
     /// A list stack is popped as a stock menu by the panel controller.
@@ -62,7 +71,7 @@ final class StackController {
 
     /// Click on a folder item: opens its stack, or closes it when it is the one already open.
     func toggle(
-        item: InnerItem, folder: URL, slot: (centre: CGPoint, halfExtent: Double), platterRadius: Double,
+        item: InnerItem, folder: URL, extraFolders: [URL] = [], slot: (centre: CGPoint, halfExtent: Double), platterRadius: Double,
         style: StackViewStyle = .load()
     ) {
         let wasOpen = (target?.item ?? pendingItem) == item
@@ -71,7 +80,11 @@ final class StackController {
         pendingItem = item
         let token = generation
         Task { [weak self, reader] in
-            let read = await reader.contents(of: folder)
+            var read = await reader.contents(of: folder)
+            for extra in extraFolders where FileManager.default.fileExists(atPath: extra.path) {
+                let known = Set(read.map(\.url.lastPathComponent))
+                read += await reader.contents(of: extra).filter { !known.contains($0.url.lastPathComponent) }
+            }
             guard let self, self.generation == token else { return }
             self.pendingItem = nil
             let entries = StackSort.policy(for: item).sorted(read)
@@ -84,20 +97,18 @@ final class StackController {
         _ slot: (centre: CGPoint, halfExtent: Double), _ platterRadius: Double
     ) {
         let available = Double(screenSize.height - 2 * S.screenMargin)
-        var entries = all
+        var visible = all.count
         var size: (width: Double, height: Double)
         switch style {
         case .fan:
-            entries = Array(
-                all.prefix(
-                    StackFanLayout.fittingEntries(
-                        requested: all.count, maxItems: S.maxFanItems, step: Double(S.fanStep), availableHeight: available)))
+            visible = StackFanLayout.fittingEntries(
+                requested: all.count, maxItems: S.maxFanItems, step: Double(S.fanStep), availableHeight: available)
             let fan = StackFanLayout.layout(
-                count: entries.count + 1, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow),
+                count: visible + 1, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow),
                 side: .trailing)
             size = (
                 Double(S.iconSize * S.hoverScale + S.labelGap + S.labelMaxWidth) + fan.maxOffset,
-                Double(entries.count + 1) * Double(S.fanStep))
+                Double(visible + 1) * Double(S.fanStep))
         case .grid:
             let grid = StackGridLayout(count: all.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
             size = (
@@ -114,11 +125,20 @@ final class StackController {
             onList(ListRequest(folder: folder, entries: all, point: CGPoint(x: placement.x, y: placement.y)))
         } else {
             let next = Target(
-                item: item, folder: folder, style: style, entries: entries, placement: placement, slotY: slot.centre.y,
+                item: item, folder: folder, style: style, entries: all, visibleCount: visible, placement: placement, slotY: slot.centre.y,
                 screenHeight: Double(screenSize.height))
             onShow(Self.area(of: next))
             target = next
         }
+    }
+
+    /// Scroll wheel over an open fan with more entries than fit: moves the window by `step` entries.
+    func scrollFan(by step: Int) {
+        guard var next = target, next.canScroll else { return }
+        let offset = min(max(next.offset + step, 0), next.entries.count - next.visibleCount)
+        guard offset != next.offset else { return }
+        next.offset = offset
+        target = next
     }
 
     /// What `target` draws: its panel, and for a fan the full column its icons rise along.
@@ -126,7 +146,7 @@ final class StackController {
         let p = target.placement
         let panel = CGRect(x: p.x, y: p.y, width: p.width, height: p.height)
         guard target.style == .fan else { return panel }
-        let count = target.entries.count + 1
+        let count = target.visibleCount + 1
         let fan = StackFanLayout.layout(
             count: count, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow), side: p.side)
         let anchorY = StackFanLayout.anchorY(

@@ -19,7 +19,8 @@ extension RingPanelController {
     func toggleStack(for inner: InnerItem, folder: URL) {
         guard let slot = stackSlot(for: inner.id) else { return }
         preview.reset()
-        stacks.toggle(item: inner, folder: folder, slot: slot, platterRadius: model.geometry.platterRadius)
+        stacks.toggle(
+            item: inner, folder: folder, extraFolders: inner.extraStackFolders(), slot: slot, platterRadius: model.geometry.platterRadius)
     }
 
     func openStackEntry(_ url: URL) {
@@ -43,7 +44,7 @@ extension RingPanelController {
     }
 
     /// The item's centre in overlay coordinates and half its (popped) size.
-    private func stackSlot(for id: String) -> (centre: CGPoint, halfExtent: Double)? {
+    func stackSlot(for id: String) -> (centre: CGPoint, halfExtent: Double)? {
         let g = model.geometry
         let origin = stacks.ringCenter
         func centre(_ placement: RingPlacement, radius: Double, lift: Double = 0) -> CGPoint {

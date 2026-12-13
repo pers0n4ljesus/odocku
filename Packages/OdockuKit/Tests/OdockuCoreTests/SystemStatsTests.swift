@@ -55,12 +55,12 @@ import Testing
 }
 
 @Suite struct HubStatsStyleTests {
-    @Test func loadFallsBackToFluid() {
+    @Test func loadFallsBackToText() {
         let d = UserDefaults(suiteName: "HubStatsStyleTests")!
         d.removePersistentDomain(forName: "HubStatsStyleTests")
-        #expect(HubStatsStyle.load(from: d) == .fluid)
+        #expect(HubStatsStyle.load(from: d) == .text)
         d.set("bogus", forKey: SettingsKey.hubStatsStyle)
-        #expect(HubStatsStyle.load(from: d) == .fluid)
+        #expect(HubStatsStyle.load(from: d) == .text)
         d.set("text", forKey: SettingsKey.hubStatsStyle)
         #expect(HubStatsStyle.load(from: d) == .text)
     }

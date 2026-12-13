@@ -42,7 +42,7 @@ public enum SettingsKey {
 }
 
 extension SettingsKey {
-    /// `HubStatsStyle` raw value, default fluid. What the hub shows while nothing is hovered (sampled ~1 Hz only while the ring is open).
+    /// `HubStatsStyle` raw value, default text. What the hub shows while nothing is hovered (sampled ~1 Hz only while the ring is open).
     public static let hubStatsStyle = "hubStatsStyle"
 }
 

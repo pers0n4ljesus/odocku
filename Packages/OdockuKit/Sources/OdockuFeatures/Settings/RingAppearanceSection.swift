@@ -34,8 +34,6 @@ struct RingAppearanceSection: View {
             "Liquid Glass briefly uses about 60 MB more memory while the ring opens."
         case .solid:
             "A solid background uses the least memory. Dimming costs nothing extra."
-        case .none:
-            "Just the icons and buttons. Stacks and hints keep a solid background so they stay readable."
         }
     }
 }
@@ -45,7 +43,6 @@ extension RingBackground {
         switch self {
         case .glass: "Liquid Glass"
         case .solid: "Solid"
-        case .none: "None"
         }
     }
 }

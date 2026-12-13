@@ -4,7 +4,7 @@ import OdockuCore
 import OdockuDesign
 import OdockuSystem
 
-/// Hub stats: memory + GPU (fluid), or CPU + GPU + RAM (text). Samples ~1 Hz, only between `start()` and `stop()`
+/// Hub stats: CPU + GPU + RAM as percentages. Samples ~1 Hz, only between `start()` and `stop()`
 /// (the one sanctioned polling loop: while the ring is visible). Nothing is sampled when the style is `.off`.
 @MainActor
 @Observable
@@ -21,11 +21,6 @@ final class HubGaugeModel {
 
     private static func pct(_ v: Double?, missing: String) -> String { v.map { "\(Int(($0 * 100).rounded()))%" } ?? missing }
 
-    /// "Memory 62%, GPU 18%"; GPU shows "n/a" when unreadable.
-    var summary: String {
-        "Memory \(Self.pct(memory, missing: "n/a")), GPU \(Self.pct(gpu, missing: "n/a"))"
-    }
-
     /// "CPU 12%, GPU 8%, RAM 62%"; "n/a" when unreadable.
     var textSummary: String {
         "CPU \(Self.pct(cpu, missing: "n/a")), GPU \(Self.pct(gpu, missing: "n/a")), RAM \(Self.pct(memory, missing: "n/a"))"
@@ -36,21 +31,18 @@ final class HubGaugeModel {
         style = HubStatsStyle.load()
         guard style != .off else { return }
         let service = service
-        let wantsCPU = style == .text
         task = Task { [weak self] in
             var previous: CPUTicks?
             var first = true
             while !Task.isCancelled {
-                let sample = await Task.detached { (service.memoryUsedFraction(), service.gpuBusyFraction(), wantsCPU ? service.cpuTicks() : nil) }.value
+                let sample = await Task.detached { (service.memoryUsedFraction(), service.gpuBusyFraction(), service.cpuTicks()) }.value
                 guard !Task.isCancelled, let self else { return }
                 self.memory = sample.0
                 self.gpu = sample.1
-                if wantsCPU {
-                    if let previous, let ticks = sample.2 { self.cpu = SystemStats.cpuBusyFraction(previous: previous, current: ticks) }
-                    previous = sample.2
-                }
+                if let previous, let ticks = sample.2 { self.cpu = SystemStats.cpuBusyFraction(previous: previous, current: ticks) }
+                previous = sample.2
                 // The first CPU value needs two samples: take the second one early so the text isn't a placeholder for long.
-                let delay = first && wantsCPU ? GlassTokens.Gauge.firstCPUSampleDelay : GlassTokens.Gauge.sampleInterval
+                let delay = first ? GlassTokens.Gauge.firstCPUSampleDelay : GlassTokens.Gauge.sampleInterval
                 first = false
                 try? await Task.sleep(for: .seconds(delay))
             }

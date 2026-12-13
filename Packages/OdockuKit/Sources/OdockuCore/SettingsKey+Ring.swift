@@ -13,8 +13,6 @@ extension SettingsKey {
     public static let showDownloads = "showDownloads"
     /// Bool, default true. Inner ring item: Documents stack.
     public static let showDocuments = "showDocuments"
-    /// Bool, default true. Inner ring item: minimised windows.
-    public static let showMinimisedWindows = "showMinimisedWindows"
     /// Bool, default true. Inner ring item: Applications folder (replaced Launchpad).
     public static let showApplicationsFolder = "showApplicationsFolder"
 
