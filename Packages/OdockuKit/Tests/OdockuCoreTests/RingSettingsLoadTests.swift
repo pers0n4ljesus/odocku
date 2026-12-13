@@ -19,7 +19,7 @@ struct RingSettingsLoadTests {
     @Test func eachInnerItemCanBeTurnedOff() {
         for (item, key) in [
             (InnerItem.applications, SettingsKey.showApplicationsFolder), (.downloads, SettingsKey.showDownloads),
-            (.documents, SettingsKey.showDocuments), (.minimisedWindows, SettingsKey.showMinimisedWindows),
+            (.documents, SettingsKey.showDocuments),
         ] {
             let d = defaults(); d.set(false, forKey: key)
             let items = RingModel.Options.load(from: d).innerItems
@@ -36,7 +36,7 @@ struct RingSettingsLoadTests {
         let d = defaults()
         d.set(false, forKey: SettingsKey.showDownloads)
         let items = RingModel.Options.load(from: d).innerItems
-        #expect(items == [.applications, .documents, .minimisedWindows, .settings])
+        #expect(items == [.applications, .documents, .settings])
     }
 
     @Test func recentOffAndCountClamp() {

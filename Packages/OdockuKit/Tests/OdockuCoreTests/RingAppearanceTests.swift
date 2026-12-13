@@ -27,24 +27,25 @@ struct RingAppearanceTests {
 
     @Test func readsStoredChoices() {
         let defaults = freshDefaults()
-        defaults.set("none", forKey: SettingsKey.ringBackground)
+        defaults.set("solid", forKey: SettingsKey.ringBackground)
         defaults.set("grow", forKey: SettingsKey.glassAnimation)
         defaults.set(false, forKey: SettingsKey.dimDesktop)
         #expect(
             RingAppearance.load(from: defaults)
-                == RingAppearance(background: .none, glassAnimation: .grow, dimsDesktop: false))
+                == RingAppearance(background: .solid, glassAnimation: .grow, dimsDesktop: false))
     }
 
     @Test func unknownValuesFallBack() {
         let defaults = freshDefaults()
         defaults.set("chrome", forKey: SettingsKey.ringBackground)
         #expect(RingAppearance.load(from: defaults).background == .glass)
+        defaults.set("none", forKey: SettingsKey.ringBackground)  // removed 2026-12-13
+        #expect(RingAppearance.load(from: defaults).background == .glass)
     }
 
     @Test func onlyGlassWithFadeFadesThePlatter() {
         #expect(!RingAppearance(background: .glass, glassAnimation: .grow).platterFades)
         #expect(!RingAppearance(background: .solid, glassAnimation: .fade).platterFades)
-        #expect(!RingAppearance(background: .none, glassAnimation: .fade).platterFades)
     }
 
     @Test func legacyOffBecomesSolidOnce() {
@@ -58,9 +59,9 @@ struct RingAppearanceTests {
     @Test func legacyNeverOverridesANewChoice() {
         let suite = freshSuite()
         suite.defaults.set(false, forKey: SettingsKey.legacyLiquidGlassRing)
-        suite.defaults.set("none", forKey: SettingsKey.ringBackground)
+        suite.defaults.set("glass", forKey: SettingsKey.ringBackground)
         RingAppearance.migrateLegacySetting(in: suite.defaults, domain: suite.name)
-        #expect(stored(SettingsKey.ringBackground, in: suite) as? String == "none")
+        #expect(stored(SettingsKey.ringBackground, in: suite) as? String == "glass")
     }
 
     @Test func noLegacyValueChangesNothing() {

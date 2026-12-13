@@ -46,7 +46,6 @@ struct RingOverlayView: View {
                     x: pointer.x + platter * (ringCenter.x - pointer.x), y: pointer.y + platter * (ringCenter.y - pointer.y))
             // The content (no glass in it) can use cheap transforms, matched to the platter.
             RingView(model: model, onOpen: onOpen, onDismiss: onDismiss)
-                .bareShadow(appearance.background == .none)
                 .rotationEffect(.degrees(shown ? 0 : M.openSpin))
                 .scaleEffect(scale, anchor: growAnchor)
                 .position(ringCenter)

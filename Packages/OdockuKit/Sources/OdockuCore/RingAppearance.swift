@@ -6,8 +6,6 @@ public enum RingBackground: String, CaseIterable, Sendable {
     case glass
     /// An opaque fill. Cheapest surface that still has a platter.
     case solid
-    /// No platter at all: bare icons, buttons and hub text. Popovers (stacks, hints) fall back to `solid`.
-    case none
 }
 
 /// How Liquid Glass appears (General › Glass animation). Only applies to `RingBackground.glass`.

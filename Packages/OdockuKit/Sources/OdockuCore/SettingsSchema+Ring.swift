@@ -9,7 +9,6 @@ extension SettingsSchema {
         .bool(SettingsKey.showInnerRing, true),
         .bool(SettingsKey.showDownloads, true),
         .bool(SettingsKey.showDocuments, true),
-        .bool(SettingsKey.showMinimisedWindows, true),
         .bool(SettingsKey.showApplicationsFolder, true),
         .bool(SettingsKey.showRecentApps, true),
         .int(SettingsKey.recentAppsCount, RingModel.Options().recentLimit),

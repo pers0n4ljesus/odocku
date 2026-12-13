@@ -43,6 +43,8 @@ public final class RingPanelController {
     let preview: PreviewController
     let stacks = StackController()
     var stackMenu: StackListMenu?
+    /// Scroll distance not yet turned into fan steps.
+    var fanScroll = 0.0
     let appActions: any AppActions
     /// Retained while its menu is up (NSMenu items only hold it weakly).
     var contextMenu: AppContextMenu?

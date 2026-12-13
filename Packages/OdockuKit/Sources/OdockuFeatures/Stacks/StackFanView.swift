@@ -17,7 +17,8 @@ struct StackFanView: View {
 
     var body: some View {
         let p = target.placement
-        let count = target.entries.count + 1
+        let entries = target.visibleEntries
+        let count = entries.count + 1
         let fan = StackFanLayout.layout(
             count: count, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow), side: p.side)
         let anchorY = StackFanLayout.anchorY(
@@ -28,8 +29,8 @@ struct StackFanView: View {
         GlassEffectContainer(spacing: 0) {
             ZStack {
                 ForEach(fan.items, id: \.index) { item in
-                    let isChip = item.index == target.entries.count
-                    entryView(item.index, isChip: isChip, labelSide: fan.labelSide)
+                    let isChip = item.index == entries.count
+                    entryView(entries, item.index, isChip: isChip, labelSide: fan.labelSide)
                         .position(x: baseX + (shown ? item.dx : 0), y: anchorY + (shown ? item.dy : 0))
                         .animation(S.spring.delay(Double(item.index) * S.staggerDelay), value: shown)
                 }
@@ -40,10 +41,10 @@ struct StackFanView: View {
     }
 
     @ViewBuilder
-    private func entryView(_ index: Int, isChip: Bool, labelSide: PreviewPanelLayout.Side) -> some View {
+    private func entryView(_ entries: [StackEntry], _ index: Int, isChip: Bool, labelSide: PreviewPanelLayout.Side) -> some View {
         let alignment: Alignment = labelSide == .trailing ? .leading : .trailing
         let shift = (S.iconSize + S.labelGap) * (labelSide == .trailing ? 1 : -1)
-        let entry = isChip ? nil : target.entries[index]
+        let entry = isChip ? nil : entries[index]
         Group {
             if let entry {
                 Image(nsImage: IconCache.shared.icon(forFileAt: entry.url, pointSize: S.iconSize)).resizable()

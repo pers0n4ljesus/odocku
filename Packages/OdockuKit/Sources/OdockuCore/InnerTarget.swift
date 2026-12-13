@@ -15,6 +15,11 @@ public enum InnerTarget: Equatable, Sendable {
 extension InnerItem {
     public static let applicationsURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
 
+    /// Where the user-level Applications folder lives, for items whose stack merges two folders.
+    public func extraStackFolders(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [URL] {
+        self == .applications ? [home.appending(path: "Applications", directoryHint: .isDirectory)] : []
+    }
+
     /// The target for this item. Folder names on disk are not localised, so they hang off `home`.
     public func target(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> InnerTarget {
         switch self {
@@ -22,8 +27,6 @@ extension InnerItem {
         case .documents: .folder(home.appending(path: "Documents", directoryHint: .isDirectory))
         case .applications: .folder(Self.applicationsURL)
         case .settings: .settings
-        // Restoring minimised windows needs Accessibility (M2) and the window service (M4).
-        case .minimisedWindows: .unavailable
         }
     }
 }

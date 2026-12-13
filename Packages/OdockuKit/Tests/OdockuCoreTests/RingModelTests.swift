@@ -24,7 +24,7 @@ struct RingModelTests {
             + [.divider(span: 1), .item(id: "r0"), .item(id: "r1"), .divider(span: 0), .item(id: "bin")]
         #expect(model.outerEntries == expected)
         #expect(RingLayout.place(model.outerEntries).last?.angle == 337.5)
-        #expect(model.innerEntries.count == 5)  // 4 Dock items + Settings
+        #expect(model.innerEntries.count == 4)  // 3 Dock items + Settings
     }
 
     @Test func runningFlagsAreMerged() {
@@ -80,10 +80,10 @@ struct RingModelTests {
     @Test func innerRingOnUsesFixedOrder() {
         let model = RingModel(
             pinned: [], recent: [], running: [],
-            options: .init(innerItems: [.minimisedWindows, .applications, .applications, .settings]))
+            options: .init(innerItems: [.documents, .applications, .applications, .settings]))
         #expect(
             model.innerEntries == [
-                .item(id: "inner.applications"), .item(id: "inner.minimisedWindows"), .item(id: "inner.settings"),
+                .item(id: "inner.applications"), .item(id: "inner.documents"), .item(id: "inner.settings"),
             ])
         #expect(model.outerEntries == [.item(id: "bin")])
     }
@@ -95,7 +95,7 @@ struct RingModelTests {
         #expect(
             ids(model.outerEntries) == [
                 "p", "|1", "r", "|1", "inner.applications", "inner.downloads", "inner.documents",
-                "inner.minimisedWindows", "inner.settings", "bin",
+                "inner.settings", "bin",
             ])
     }
 
@@ -109,8 +109,8 @@ struct RingModelTests {
         let model = RingModel(pinned: [], recent: [], running: [], options: .init(showInnerRing: false))
         #expect(
             ids(model.outerEntries) == [
-                "inner.applications", "inner.downloads", "inner.documents", "inner.minimisedWindows",
-                "inner.settings", "bin",
+                "inner.applications", "inner.downloads", "inner.documents", "inner.settings",
+                "bin",
             ])
     }
 

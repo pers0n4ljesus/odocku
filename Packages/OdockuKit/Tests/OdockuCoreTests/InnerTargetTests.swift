@@ -20,7 +20,13 @@ struct InnerTargetTests {
         #expect(InnerItem.settings.target(home: home) == .settings)
     }
 
-    @Test func minimisedWindowsWaitsForTheWindowService() {
-        #expect(InnerItem.minimisedWindows.target(home: home) == .unavailable)
+}
+
+@Suite("InnerItem extra stack folders")
+struct InnerItemExtraFoldersTests {
+    @Test func applicationsAlsoListsTheUserApplicationsFolder() {
+        let home = URL(fileURLWithPath: "/Users/test/")
+        #expect(InnerItem.applications.extraStackFolders(home: home) == [URL(fileURLWithPath: "/Users/test/Applications/")])
+        #expect(InnerItem.downloads.extraStackFolders(home: home).isEmpty)
     }
 }

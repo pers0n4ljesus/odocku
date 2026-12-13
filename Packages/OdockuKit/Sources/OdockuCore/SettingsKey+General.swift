@@ -6,7 +6,7 @@ extension SettingsKey {
     public static let showInMenuBar = "showInMenuBar"
     /// String: "system" | "light" | "dark", default "system". Matches `Theme` raw values.
     public static let theme = "theme"
-    /// String: "glass" | "solid" | "none", default "glass". Matches `RingBackground` raw values.
+    /// String: "glass" | "solid", default "glass". Matches `RingBackground` raw values.
     public static let ringBackground = "ringBackground"
     /// String: "fade" | "grow", default "fade". Matches `GlassAnimation` raw values; only used with glass.
     public static let glassAnimation = "glassAnimation"

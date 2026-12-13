@@ -11,7 +11,6 @@ struct RingSettingsPane: View {
     @AppStorage(SettingsKey.showInnerRing) private var showInnerRing = true
     @AppStorage(SettingsKey.showDownloads) private var showDownloads = true
     @AppStorage(SettingsKey.showDocuments) private var showDocuments = true
-    @AppStorage(SettingsKey.showMinimisedWindows) private var showMinimised = true
     @AppStorage(SettingsKey.showApplicationsFolder) private var showApplications = true
     @AppStorage(SettingsKey.showRecentApps) private var showRecent = true
     @AppStorage(SettingsKey.recentAppsCount) private var recentCount = RingModel.Options().recentLimit
@@ -21,6 +20,10 @@ struct RingSettingsPane: View {
 
     @AppStorage(SettingsKey.runningDots) private var runningDots = true
     @AppStorage(SettingsKey.notificationBadges) private var notificationBadges = true
+
+    private var showStats: Binding<Bool> {
+        Binding(get: { statsStyle == .text }, set: { statsStyle = $0 ? .text : .off })
+    }
 
     var body: some View {
         Form {
@@ -54,13 +57,15 @@ struct RingSettingsPane: View {
                 Toggle("Applications", isOn: $showApplications)
                 Toggle("Downloads", isOn: $showDownloads)
                 Toggle("Documents", isOn: $showDocuments)
-                Toggle("Minimised windows", isOn: $showMinimised)
                 Toggle("Show recent apps", isOn: $showRecent)
                 if showRecent {
-                    Picker("Recent apps", selection: $recentCount) {
-                        ForEach(1...RingModel.Options.maxRecentCount, id: \.self) { Text("\($0)").tag($0) }
+                    LabeledContent("Recent apps") {
+                        Picker("Recent apps", selection: $recentCount) {
+                            ForEach(1...RingModel.Options.maxRecentCount, id: \.self) { Text("\($0)").tag($0) }
+                        }
+                        .labelsHidden()
+                        .fixedSize()
                     }
-                    .fixedSize()
                 }
                 LabeledContent("Stacks view as") {
                     Picker("Stacks view as", selection: $stacksView) {
@@ -78,16 +83,9 @@ struct RingSettingsPane: View {
                 Text("Drag icons to reorder, drag one off the ring to remove it, drop an app from Finder to add it.")
             }
             Section("Hub") {
-                LabeledContent {
-                    Picker("Centre shows", selection: $statsStyle) {
-                        ForEach(HubStatsStyle.allCases, id: \.self) { Text($0.displayName).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .fixedSize()
-                } label: {
-                    Text("Centre shows")
-                    Text("Live memory and GPU as fluid, or CPU, GPU and RAM as percentages. Updates only while the ring is open.")
+                Toggle(isOn: showStats) {
+                    Text("Show CPU, GPU and RAM")
+                    Text("Live percentages in the centre. Updates only while the ring is open.")
                 }
             }
             Section("Indicators") {
