@@ -6,14 +6,16 @@ import AppKit
 /// `NSWorkspace.runningApplications` hands out fresh objects, and the first property read on each one
 /// (`activationPolicy` for ~80 processes) costs ~12 ms: a quarter of the 50 ms first-frame budget. The
 /// apps kept here are retained, so their properties are read once. Updates are event-driven only:
-/// launch and quit notifications, KVO on the policy of kept apps (regular → accessory), and activation
-/// of an app not kept yet (accessory → regular; such apps activate when they show a window).
+/// launch and quit notifications, and activation of an app not kept yet (accessory → regular; such apps
+/// activate when they show a window). A kept app that turns accessory is filtered out on read.
+///
+/// No KVO on `NSRunningApplication`: AppKit mutates those objects inside its own LaunchServices callback,
+/// and observers added/removed around app launch and quit crashed it (`runningApplicationNotificationCallback`).
 @MainActor
 final class RegularAppsTracker {
     static let shared = RegularAppsTracker()
 
-    private(set) var apps: [NSRunningApplication] = []
-    private var observations: [pid_t: NSKeyValueObservation] = [:]
+    private var kept: [NSRunningApplication] = []
     private var tokens: [NSObjectProtocol] = []
 
     private init() {
@@ -22,6 +24,9 @@ final class RegularAppsTracker {
         observe(NSWorkspace.didActivateApplicationNotification) { $0.addIfRegular($1) }
         observe(NSWorkspace.didTerminateApplicationNotification) { $0.remove($1.processIdentifier) }
     }
+
+    /// Live regular apps in launch order.
+    var apps: [NSRunningApplication] { kept.filter { !$0.isTerminated && $0.activationPolicy == .regular } }
 
     private func observe(
         _ name: Notification.Name, _ handle: @escaping @MainActor (RegularAppsTracker, NSRunningApplication) -> Void
@@ -37,23 +42,14 @@ final class RegularAppsTracker {
     }
 
     private func addIfRegular(_ app: NSRunningApplication) {
-        guard observations[app.processIdentifier] == nil, !app.isTerminated, app.activationPolicy == .regular
+        let pid = app.processIdentifier
+        guard !kept.contains(where: { $0.processIdentifier == pid }), !app.isTerminated,
+            app.activationPolicy == .regular
         else { return }
         keep(app)
     }
 
-    private func keep(_ app: NSRunningApplication) {
-        let pid = app.processIdentifier
-        apps.append(app)
-        observations[pid] = app.observe(\.activationPolicy) { [weak self] app, _ in
-            guard app.activationPolicy != .regular else { return }
-            // KVO may arrive on any thread; the list is main-actor state.
-            DispatchQueue.main.async { MainActor.assumeIsolated { self?.remove(pid) } }
-        }
-    }
+    private func keep(_ app: NSRunningApplication) { kept.append(app) }
 
-    private func remove(_ pid: pid_t) {
-        apps.removeAll { $0.processIdentifier == pid }
-        observations[pid] = nil
-    }
+    private func remove(_ pid: pid_t) { kept.removeAll { $0.processIdentifier == pid } }
 }
