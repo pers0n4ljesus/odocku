@@ -26,4 +26,6 @@ extension SettingsKey {
     public static let runningDots = "runningDots"
     /// Bool, default true. Live download/upload throughput in the centre hub.
     public static let showHubNetworkSpeed = "showHubNetworkSpeed"
+    /// Bool, default false. Show Quick Look file thumbnails instead of file icons in stacks.
+    public static let stackFileThumbnails = "stackFileThumbnails"
 }

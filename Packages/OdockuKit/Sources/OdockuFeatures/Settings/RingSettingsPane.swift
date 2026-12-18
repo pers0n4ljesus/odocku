@@ -15,6 +15,7 @@ struct RingSettingsPane: View {
     @AppStorage(SettingsKey.showRecentApps) private var showRecent = true
     @AppStorage(SettingsKey.recentAppsCount) private var recentCount = RingModel.Options().recentLimit
     @AppStorage(SettingsKey.stacksView) private var stacksView: StackViewStyle = .default
+    @AppStorage(SettingsKey.stackFileThumbnails) private var stackFileThumbnails = false
 
     @AppStorage(SettingsKey.hubStatsStyle) private var statsStyle: HubStatsStyle = .default
     @AppStorage(SettingsKey.showHubNetworkSpeed) private var showNetworkSpeed = true
@@ -78,6 +79,7 @@ struct RingSettingsPane: View {
                     .labelsHidden()
                     .fixedSize()
                 }
+                Toggle("Show file thumbnails in stacks", isOn: $stackFileThumbnails)
             } header: {
                 Text("Contents")
             } footer: {

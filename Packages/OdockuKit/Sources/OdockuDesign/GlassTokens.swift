@@ -260,6 +260,10 @@ public enum GlassTokens {
         public static let permissionCardPadding: CGFloat = 18
         public static let permissionCardSpacing: CGFloat = 10
         public static let permissionIconSize: CGFloat = 28
+        public static let thumbnailCorner: CGFloat = 6
+        public static let thumbnailShadowOpacity: Double = 0.25
+        public static let thumbnailShadowRadius: CGFloat = 3
+        public static let thumbnailShadowY: CGFloat = 1
     }
 
     /// Menu bar extra (stock menu; only the header icon is sized here).

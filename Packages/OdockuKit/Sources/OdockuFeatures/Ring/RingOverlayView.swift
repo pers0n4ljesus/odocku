@@ -56,8 +56,8 @@ struct RingOverlayView: View {
             }
             if let target = stacks.target {
                 StackPanelView(
-                    target: target, onOpen: onOpenStackEntry, onOpenFolder: onOpenStackFolder,
-                    onOpenPrivacySettings: onOpenStackPrivacySettings
+                    target: target, thumbnails: stacks.thumbnails, onOpen: onOpenStackEntry,
+                    onOpenFolder: onOpenStackFolder, onOpenPrivacySettings: onOpenStackPrivacySettings
                 )
                 .id(target.item.id)
             }

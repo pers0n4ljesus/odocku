@@ -67,6 +67,8 @@ final class StackController {
     }
 
     private(set) var target: Target?
+    var thumbnails: [URL: CGImage] = [:]
+    @ObservationIgnored var session: () -> Int = { 0 }
     @ObservationIgnored var onList: (ListRequest) -> Void = { _ in }
     /// Called with the area (overlay coordinates) a fan or grid will cover, just before it is shown.
     @ObservationIgnored var onShow: (CGRect) -> Void = { _ in }
@@ -75,25 +77,38 @@ final class StackController {
     /// Overlay-local (y down), set when the ring opens.
     @ObservationIgnored private(set) var ringCenter = CGPoint.zero
     @ObservationIgnored private var screenSize = CGSize.zero
+    @ObservationIgnored var scale = 2.0
     @ObservationIgnored private var pendingItem: InnerItem?
     /// Bumped on every open/close: a read that finishes after that is dropped.
-    @ObservationIgnored private var generation = 0
+    @ObservationIgnored var generation = 0
     @ObservationIgnored private let reader: any FolderContentsReading
+    @ObservationIgnored let fileThumbnails: any FileThumbnailService
+    @ObservationIgnored var thumbnailTask: Task<Void, Never>?
 
-    private typealias S = GlassTokens.Stack
+    typealias S = GlassTokens.Stack
 
-    init(reader: any FolderContentsReading = LiveFolderContentsReader()) { self.reader = reader }
+    init(
+        reader: any FolderContentsReading = LiveFolderContentsReader(),
+        fileThumbnails: any FileThumbnailService = LiveFileThumbnailService()
+    ) {
+        self.reader = reader
+        self.fileThumbnails = fileThumbnails
+    }
 
     var isOpen: Bool { target != nil || pendingItem != nil }
 
-    func configure(ringCenter: CGPoint, screenSize: CGSize) {
+    func configure(ringCenter: CGPoint, screenSize: CGSize, scale: Double = 2) {
         close()
         self.ringCenter = ringCenter
         self.screenSize = screenSize
+        self.scale = scale
     }
 
     func close() {
         generation &+= 1
+        thumbnailTask?.cancel()
+        thumbnailTask = nil
+        thumbnails = [:]
         pendingItem = nil
         target = nil
     }
@@ -195,6 +210,9 @@ final class StackController {
                 slotY: slot.centre.y, screenHeight: Double(screenSize.height), permissionDenied: permissionDenied)
             onShow(Self.area(of: next))
             target = next
+            if !permissionDenied, StackThumbnailPolicy.loadEnabled() {
+                loadThumbnails(for: next, token: generation)
+            }
         }
     }
 

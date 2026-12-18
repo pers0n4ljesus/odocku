@@ -1,12 +1,13 @@
+import CoreGraphics
 import OdockuCore
 import OdockuDesign
-import OdockuSystem
 import SwiftUI
 
 /// The grid: one glass panel beside the ring with a scrollable grid of icons and names, and an Open in
 /// Finder button in its top corner. The panel slides in by its real position; only the content fades.
 struct StackGridView: View {
     let target: StackController.Target
+    let thumbnails: [URL: CGImage]
     let onOpen: (URL) -> Void
     let onOpenFolder: () -> Void
 
@@ -16,7 +17,8 @@ struct StackGridView: View {
 
     var body: some View {
         let p = target.placement
-        let grid = StackGridLayout(count: target.entries.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
+        let grid = StackGridLayout(
+            count: target.entries.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
         let slide = (p.side == .trailing ? -1 : 1) * S.slideDistance
         VStack(spacing: 0) {
             HStack {
@@ -31,7 +33,10 @@ struct StackGridView: View {
             .frame(height: S.gridHeaderHeight)
             if grid.rows > 0 {
                 ScrollView {
-                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(S.gridCellWidth), spacing: 0), count: grid.columns), spacing: 0) {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.fixed(S.gridCellWidth), spacing: 0), count: grid.columns),
+                        spacing: 0
+                    ) {
                         ForEach(target.entries) { cell($0) }
                     }
                 }
@@ -51,8 +56,7 @@ struct StackGridView: View {
 
     private func cell(_ entry: StackEntry) -> some View {
         VStack(spacing: 4) {
-            Image(nsImage: IconCache.shared.icon(forFileAt: entry.url, pointSize: S.iconSize)).resizable()
-                .frame(width: S.iconSize, height: S.iconSize)
+            StackEntryIconView(url: entry.url, thumbnail: thumbnails[entry.url])
                 .scaleEffect(hovered == entry.url ? S.hoverScale : 1)
                 .animation(S.spring, value: hovered)
             Text(entry.name).font(.caption).lineLimit(2).multilineTextAlignment(.center)

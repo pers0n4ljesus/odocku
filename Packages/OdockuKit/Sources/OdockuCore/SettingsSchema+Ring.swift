@@ -19,6 +19,7 @@ extension SettingsSchema {
         .bool(SettingsKey.showHubNetworkSpeed, true),
         .string(
             SettingsKey.stacksView, StackViewStyle.default.rawValue, allowed: StackViewStyle.allCases.map(\.rawValue)),
+        .bool(SettingsKey.stackFileThumbnails, false),
         .bool(SettingsKey.runningDots, true),
         .bool(SettingsKey.notificationBadges, true),
     ]

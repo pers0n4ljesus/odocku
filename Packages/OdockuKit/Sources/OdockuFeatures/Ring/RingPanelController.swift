@@ -70,6 +70,7 @@ public final class RingPanelController {
             self?.hide()
         }
         preview.onShow = { [weak self] rect in self?.showOnCanvas(rect) }
+        stacks.session = { [weak self] in self?.thumbnailSession ?? 0 }
         stacks.onShow = { [weak self] rect in self?.showOnCanvas(rect) }
         stacks.onPermissionPrompt = { [weak self] in self?.hide() }
         model.onDragBegan = { [weak self] in self?.showWholeScreenForDrag() }
@@ -125,7 +126,8 @@ public final class RingPanelController {
         let pointer = CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y)
         startCanvas(ringCenter: CGPoint(x: x, y: y), pointer: pointer)
 
-        stacks.configure(ringCenter: CGPoint(x: x, y: y), screenSize: frame.size)
+        stacks.configure(
+            ringCenter: CGPoint(x: x, y: y), screenSize: frame.size, scale: Double(screen.backingScaleFactor))
         preview.configure(
             ringCenter: CGPoint(x: x, y: y), screenSize: frame.size, scale: screen.backingScaleFactor)
         let overlay = RingOverlayView(
@@ -254,6 +256,7 @@ public final class RingPanelController {
         log.info("Ring hidden")
         let ended = thumbnailSession
         thumbnailSession += 1
+        stacks.endSession(ended)
         onHidden?(ended)
     }
 }

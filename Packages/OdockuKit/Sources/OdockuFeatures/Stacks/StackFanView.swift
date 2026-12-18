@@ -1,6 +1,6 @@
+import CoreGraphics
 import OdockuCore
 import OdockuDesign
-import OdockuSystem
 import SwiftUI
 
 /// The fan: icons rise from the clicked item's centre line, curving away from the ring, each with a small
@@ -8,6 +8,7 @@ import SwiftUI
 /// real positions out of the anchor (glass is never scaled or faded); icons also fade in.
 struct StackFanView: View {
     let target: StackController.Target
+    let thumbnails: [URL: CGImage]
     let onOpen: (URL) -> Void
     let onOpenFolder: () -> Void
 
@@ -41,13 +42,15 @@ struct StackFanView: View {
     }
 
     @ViewBuilder
-    private func entryView(_ entries: [StackEntry], _ index: Int, isChip: Bool, labelSide: PreviewPanelLayout.Side) -> some View {
+    private func entryView(_ entries: [StackEntry], _ index: Int, isChip: Bool, labelSide: PreviewPanelLayout.Side)
+        -> some View
+    {
         let alignment: Alignment = labelSide == .trailing ? .leading : .trailing
         let shift = (S.iconSize + S.labelGap) * (labelSide == .trailing ? 1 : -1)
         let entry = isChip ? nil : entries[index]
         Group {
             if let entry {
-                Image(nsImage: IconCache.shared.icon(forFileAt: entry.url, pointSize: S.iconSize)).resizable()
+                StackEntryIconView(url: entry.url, thumbnail: thumbnails[entry.url])
             } else {
                 Image(systemName: "folder").font(.system(size: S.iconSize * 0.42))
                     .foregroundStyle(.primary)
