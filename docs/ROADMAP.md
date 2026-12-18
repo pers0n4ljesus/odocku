@@ -82,3 +82,11 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] 0.4.0 polish: Applications stack also lists ~/Applications; Minimised windows item dropped; Ring background "None" removed; fluid hub gauges removed (hub shows CPU/GPU/RAM percentages or nothing); fan stacks scroll with the wheel; Recent apps picker aligned (user decisions 2026-12-13)
 - [ ] Optional, later: Developer ID signing + notarization ($99/yr Apple Developer Program; removes the Gatekeeper warning)
 - [x] App icon — concept D, light with a blue-violet ring and hub (user decision 2026-12-10); `App/Resources/AppIcon.icon` (Icon Composer)
+
+## M8 · Stacks, custom folders & network monitor
+- [ ] Folder access permissions: add usage descriptions (`Downloads`, `Documents`, `Desktop`) in `project.yml`, dismiss the ring when the macOS TCC prompt blocks first read, and show a clear denied-access glass card in stacks instead of a tiny empty panel
+- [ ] [ui] Hub network speed monitor & wider centre/inner ring geometry: live `↓`/`↑` KB/s–MB/s throughput (`getifaddrs`, ~1 Hz while ring open), wider hub & dynamic inner-ring spacing for comfortable layout, plus Settings › Ring › Hub toggle
+- [ ] [ui] Custom pinned folders in inner ring: pin up to 5 custom folders with curated SF Symbol + tint color picker in Settings › Ring (persisted in `SettingsStore`, works with inner ring on or off, opens as stack)
+- [ ] Stack file thumbnail previews: `QuickLookThumbnailing` async thumbnails with bounded LRU cache cleared on close, behind a Settings › Ring toggle (`Show file thumbnails in stacks`)
+- [ ] [ui] Stack Spacebar Quick Look preview: inline Liquid Glass Quick Look preview (`QLPreviewView`) beside the open stack toggled by Spacebar (with arrow-key navigation and Esc closing preview → stack → ring)
+- [ ] Stack file drag, copy, and move: drag files out of Fan/Grid stacks, drop files onto inner-ring folder icons or open stack/subfolders (Move by default, Option-Copy), plus `⌘C`/`⌘V`/`⌥⌘V` clipboard copy/paste/move and stack context menus
