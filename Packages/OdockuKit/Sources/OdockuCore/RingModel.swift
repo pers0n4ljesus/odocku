@@ -60,7 +60,18 @@ public struct RingModel: Sendable, Equatable {
         recentApps.forEach { lookup[$0.id] = .app($0, section: .recent) }
 
         let enabled = Set(options.innerItems)
-        let innerList = InnerItem.allCases.filter(enabled.contains)
+        var innerList = InnerItem.builtInFolderCases.filter(enabled.contains)
+        var seenCustomIDs = Set<UUID>()
+        var customCount = 0
+        for item in options.innerItems {
+            if case .custom(let folder) = item, customCount < CustomFolder.maxCount,
+                seenCustomIDs.insert(folder.id).inserted
+            {
+                innerList.append(.custom(folder))
+                customCount += 1
+            }
+        }
+        if enabled.contains(.settings) { innerList.append(.settings) }
         innerList.forEach { lookup[$0.id] = .inner($0) }
         lookup["bin"] = .bin
 

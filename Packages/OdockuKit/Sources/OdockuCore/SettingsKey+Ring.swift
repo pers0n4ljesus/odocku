@@ -15,6 +15,8 @@ extension SettingsKey {
     public static let showDocuments = "showDocuments"
     /// Bool, default true. Inner ring item: Applications folder (replaced Launchpad).
     public static let showApplicationsFolder = "showApplicationsFolder"
+    /// JSON `[CustomFolder]`, up to 5 user-pinned folders shown in the inner ring.
+    public static let customFolders = "customFolders"
 
     /// Bool, default true. Show running, unpinned apps after the pinned ones.
     public static let showRecentApps = "showRecentApps"

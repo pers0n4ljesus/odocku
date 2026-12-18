@@ -86,7 +86,7 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 ## M8 · Stacks, custom folders & network monitor
 - [x] Folder access permissions: add usage descriptions (`Downloads`, `Documents`, `Desktop`) in `project.yml`, dismiss the ring when the macOS TCC prompt blocks first read, and show a clear denied-access glass card in stacks instead of a tiny empty panel
 - [x] [ui] Hub network speed monitor & wider centre/inner ring geometry: live `↓`/`↑` KB/s–MB/s throughput (`getifaddrs`, ~1 Hz while ring open), wider hub & dynamic inner-ring spacing for comfortable layout, plus Settings › Ring › Hub toggle
-- [ ] [ui] Custom pinned folders in inner ring: pin up to 5 custom folders with curated SF Symbol + tint color picker in Settings › Ring (persisted in `SettingsStore`, works with inner ring on or off, opens as stack)
+- [x] [ui] Custom pinned folders in inner ring: pin up to 5 custom folders with curated SF Symbol + tint color picker in Settings › Ring (persisted in `SettingsStore`, works with inner ring on or off, opens as stack)
 - [ ] Stack file thumbnail previews: `QuickLookThumbnailing` async thumbnails with bounded LRU cache cleared on close, behind a Settings › Ring toggle (`Show file thumbnails in stacks`)
 - [ ] [ui] Stack Spacebar Quick Look preview: inline Liquid Glass Quick Look preview (`QLPreviewView`) beside the open stack toggled by Spacebar (with arrow-key navigation and Esc closing preview → stack → ring)
 - [ ] Stack file drag, copy, and move: drag files out of Fan/Grid stacks, drop files onto inner-ring folder icons or open stack/subfolders (Move by default, Option-Copy), plus `⌘C`/`⌘V`/`⌥⌘V` clipboard copy/paste/move and stack context menus

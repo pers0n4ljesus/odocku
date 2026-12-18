@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import OdockuCore
 
 struct RingSettingsLoadTests {
@@ -21,15 +22,17 @@ struct RingSettingsLoadTests {
             (InnerItem.applications, SettingsKey.showApplicationsFolder), (.downloads, SettingsKey.showDownloads),
             (.documents, SettingsKey.showDocuments),
         ] {
-            let d = defaults(); d.set(false, forKey: key)
+            let d = defaults()
+            d.set(false, forKey: key)
             let items = RingModel.Options.load(from: d).innerItems
             #expect(!items.contains(item) && items.contains(.settings))
         }
     }
 
     @Test func allInnerItemsCanBeOn() {
-        let d = defaults(); d.set(true, forKey: SettingsKey.showApplicationsFolder)
-        #expect(RingModel.Options.load(from: d).innerItems == InnerItem.allCases)
+        let d = defaults()
+        d.set(true, forKey: SettingsKey.showApplicationsFolder)
+        #expect(RingModel.Options.load(from: d).innerItems == InnerItem.builtInCases)
     }
 
     @Test func innerOrderIsFixedWithSettingsLast() {

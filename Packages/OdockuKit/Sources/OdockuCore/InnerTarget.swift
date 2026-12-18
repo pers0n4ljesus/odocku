@@ -26,6 +26,7 @@ extension InnerItem {
         case .downloads: .folder(home.appending(path: "Downloads", directoryHint: .isDirectory))
         case .documents: .folder(home.appending(path: "Documents", directoryHint: .isDirectory))
         case .applications: .folder(Self.applicationsURL)
+        case .custom(let folder): .folder(folder.url)
         case .settings: .settings
         }
     }

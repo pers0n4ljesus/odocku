@@ -11,6 +11,7 @@ extension SettingsSchema {
         .bool(SettingsKey.showDownloads, true),
         .bool(SettingsKey.showDocuments, true),
         .bool(SettingsKey.showApplicationsFolder, true),
+        .json(SettingsKey.customFolders, keep: true),
         .bool(SettingsKey.showRecentApps, true),
         .int(SettingsKey.recentAppsCount, RingModel.Options().recentLimit),
         .string(

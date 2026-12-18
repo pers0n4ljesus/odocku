@@ -51,6 +51,10 @@ public enum GlassTokens {
         /// Hub buttons and inner items are plain fills on the bands (never glass-on-glass).
         public static let chipFill: Double = 0.12
         public static let chipStroke: Double = 0.20
+        public static let tintedChipFill: Double = 0.28
+        public static let tintedChipStroke: Double = 0.55
+        public static let tintedGlyphShadowOpacity: Double = 0.35
+        public static let tintedGlyphShadowRadius: CGFloat = 1.5
         public static let innerGlyphRatio: CGFloat = 0.42
 
         public static let hubSpacing: CGFloat = 2
@@ -142,9 +146,26 @@ public enum GlassTokens {
         public static let panelWidth: CGFloat = 640
     }
 
-    /// App rows in Settings lists (Activation › Disabled in these apps).
+    /// App and custom-folder rows in Settings lists (Activation › Disabled in these apps, Ring › Custom folders).
     public enum SettingsList {
         public static let iconSize: CGFloat = 16
+        public static let folderChipSize: CGFloat = 24
+        public static let popoverWidth: CGFloat = 304
+        public static let popoverPadding: CGFloat = 14
+        public static let popoverSpacing: CGFloat = 12
+        public static let symbolColumns: Int = 6
+        public static let symbolCellSize: CGFloat = 34
+        public static let symbolGlyphSize: CGFloat = 15
+        public static let symbolCornerRadius: CGFloat = 8
+        public static let tintSwatchSize: CGFloat = 18
+        public static let tintSwatchSpacing: CGFloat = 3
+        public static let tintNoneGlyphRatio: CGFloat = 0.55
+        public static let tintRingWidth: CGFloat = 2
+        public static let tintSelectedInset: CGFloat = 2
+        public static let selectedCellFillOpacity: Double = 0.18
+        public static let selectedCellStrokeOpacity: Double = 0.65
+        public static let neutralSwatchOpacity: Double = 0.16
+        public static let neutralSwatchStrokeOpacity: Double = 0.30
     }
 
     /// Shortcut recorder pill (`glass-ui-kit.png`, `wire-05` "Shortcut recorder — states").

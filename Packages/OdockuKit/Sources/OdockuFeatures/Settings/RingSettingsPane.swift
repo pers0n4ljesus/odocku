@@ -83,6 +83,7 @@ struct RingSettingsPane: View {
             } footer: {
                 Text("Drag icons to reorder, drag one off the ring to remove it, drop an app from Finder to add it.")
             }
+            CustomFoldersSection()
             Section("Hub") {
                 Toggle(isOn: showStats) {
                     Text("Show CPU, GPU and RAM")

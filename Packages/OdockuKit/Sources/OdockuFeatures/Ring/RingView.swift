@@ -36,9 +36,13 @@ struct RingView: View {
                 }
             }
 
-            if let drag = model.drag { RingDraggedIcon(drag: drag, slotSize: slotSize, popScale: model.popScale).zIndex(2) }
+            if let drag = model.drag {
+                RingDraggedIcon(drag: drag, slotSize: slotSize, popScale: model.popScale).zIndex(2)
+            }
 
-            if model.hasPages { RingPageDots(count: model.pageCount, current: model.page, platterDiameter: g.platterDiameter) }
+            if model.hasPages {
+                RingPageDots(count: model.pageCount, current: model.page, platterDiameter: g.platterDiameter)
+            }
 
             RingHubView(title: model.hubTitle, subtitle: model.hubSubtitle, geometry: g, gauges: model.gauges)
         }
@@ -75,7 +79,10 @@ struct RingView: View {
             switch item {
             case .app(let app, let section):
                 // Rasterised at the popped size so magnified icons stay sharp.
-                slot(id: app.id, name: app.name, isRunning: app.isRunning, badge: model.badges.labels[app.id], outward: outward) {
+                slot(
+                    id: app.id, name: app.name, isRunning: app.isRunning, badge: model.badges.labels[app.id],
+                    outward: outward
+                ) {
                     Image(nsImage: IconCache.shared.icon(for: app, pointSize: slotSize * model.popScale)).resizable()
                 } action: {
                     onOpen(item)
@@ -93,17 +100,25 @@ struct RingView: View {
                     model.onBinDrop?(urls) ?? false
                 } isTargeted: { targeted in
                     // `.onHover` doesn't fire mid-drag: pop the Bin as the drop target instead.
-                    if targeted { model.hoveredID = item.id } else if model.hoveredID == item.id { model.hoveredID = nil }
+                    if targeted {
+                        model.hoveredID = item.id
+                    } else if model.hoveredID == item.id {
+                        model.hoveredID = nil
+                    }
                 }
             case .inner(let inner):
-                // Inner ring off: items are regular Dock-style slots, with Finder's icon where there is a file.
+                // Inner ring off: built-ins use Finder's icon; custom folders keep their chosen SF Symbol + tint.
                 slot(id: inner.id, name: inner.displayName, isRunning: false, outward: outward) {
-                    switch inner.target() {
-                    case .app(let url), .folder(let url):
-                        Image(nsImage: IconCache.shared.icon(forFileAt: url, pointSize: slotSize * model.popScale))
-                            .resizable()
-                    case .settings, .unavailable:
+                    if case .custom = inner {
                         RingSymbolChip(item: inner, diameter: slotSize)
+                    } else {
+                        switch inner.target() {
+                        case .app(let url), .folder(let url):
+                            Image(nsImage: IconCache.shared.icon(forFileAt: url, pointSize: slotSize * model.popScale))
+                                .resizable()
+                        case .settings, .unavailable:
+                            RingSymbolChip(item: inner, diameter: slotSize)
+                        }
                     }
                 } action: {
                     onOpen(item)
@@ -142,7 +157,9 @@ struct RingView: View {
                     .opacity(isRunning && model.showsRunningDots ? 1 : 0)
             }
             .overlay(alignment: .topTrailing) {
-                if let badge { RingBadgeView(label: badge).offset(x: GlassTokens.Badge.offsetX, y: -GlassTokens.Badge.offsetY) }
+                if let badge {
+                    RingBadgeView(label: badge).offset(x: GlassTokens.Badge.offsetX, y: -GlassTokens.Badge.offsetY)
+                }
             }
             .scaleEffect(hovered ? model.popScale : 1)
             .offset(x: outward.x * lift, y: outward.y * lift)
