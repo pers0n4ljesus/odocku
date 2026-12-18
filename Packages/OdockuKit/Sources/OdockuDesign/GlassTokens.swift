@@ -305,6 +305,8 @@ public enum GlassTokens {
         public static let selectionCorner: CGFloat = 10
         public static let selectionFillOpacity: Double = 0.14
         public static let dropStrokeWidth: CGFloat = 2
+        public static let multiStackGap: CGFloat = 12
+        public static let openIndicatorStrokeWidth: CGFloat = 1.75
     }
 
     /// Menu bar extra (stock menu; only the header icon is sized here).

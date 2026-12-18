@@ -18,13 +18,13 @@ extension RingPanelController {
     }
 
     /// The open fan has more entries than fit: the wheel moves through them, one entry per notch or ~14 pt of trackpad.
-    private func scrollFan(_ event: NSEvent) -> Bool {
+    private func scrollFan(_ event: NSEvent, targetID: String) -> Bool {
         fanScroll += event.scrollingDeltaY
         let unit = event.hasPreciseScrollingDeltas ? GlassTokens.Stack.fanScrollUnit : 1
         let steps = Int((-fanScroll / unit).rounded(.towardZero))
         if steps != 0 {
             fanScroll += Double(steps) * unit
-            stacks.scrollFan(by: steps)
+            stacks.scrollFan(id: targetID, by: steps)
         }
         return true
     }
@@ -38,18 +38,19 @@ extension RingPanelController {
         {
             return false
         }
-        if let target = stacks.target {
+        for target in stacks.targets.reversed() {
             let panel = CGRect(
                 x: target.placement.x, y: target.placement.y,
                 width: target.placement.width, height: target.placement.height)
             if target.style == .grid, panel.contains(local) {
+                stacks.activeTargetID = target.id
                 return false
             }
             if target.canScroll, StackController.area(of: target).contains(local) {
-                return scrollFan(event)
+                return scrollFan(event, targetID: target.id)
             }
         }
-        guard !stacks.isQuickLookOpen, model.hasPages else { return false }
+        guard !stacks.isOpen, model.hasPages else { return false }
         let phase: RingPageScroll.Phase =
             if !event.momentumPhase.isEmpty {
                 .momentum

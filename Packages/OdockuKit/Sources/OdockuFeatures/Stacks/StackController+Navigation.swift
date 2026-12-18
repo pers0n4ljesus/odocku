@@ -4,41 +4,43 @@ import OdockuSystem
 
 /// In-place folder navigation (subfolders, Back/Forward history, parent, breadcrumb jump) for an open stack.
 extension StackController {
-    func navigateInto(_ folder: URL) {
-        guard var navigation = target?.navigation, navigation.navigate(to: folder) else { return }
-        loadNavigated(navigation: navigation)
+    func navigateInto(_ folder: URL, in targetID: String) {
+        guard var navigation = target(for: targetID)?.navigation, navigation.navigate(to: folder) else { return }
+        loadNavigated(navigation: navigation, in: targetID)
     }
 
-    func goBack() {
-        guard var navigation = target?.navigation, navigation.goBack() != nil else { return }
-        loadNavigated(navigation: navigation)
+    func goBack(in targetID: String) {
+        guard var navigation = target(for: targetID)?.navigation, navigation.goBack() != nil else { return }
+        loadNavigated(navigation: navigation, in: targetID)
     }
 
-    func goForward() {
-        guard var navigation = target?.navigation, navigation.goForward() != nil else { return }
-        loadNavigated(navigation: navigation)
+    func goForward(in targetID: String) {
+        guard var navigation = target(for: targetID)?.navigation, navigation.goForward() != nil else { return }
+        loadNavigated(navigation: navigation, in: targetID)
     }
 
-    func goUp() {
-        guard var navigation = target?.navigation, navigation.goUp() != nil else { return }
-        loadNavigated(navigation: navigation)
+    func goUp(in targetID: String) {
+        guard var navigation = target(for: targetID)?.navigation, navigation.goUp() != nil else { return }
+        loadNavigated(navigation: navigation, in: targetID)
     }
 
-    func jump(to folder: URL) {
-        guard var navigation = target?.navigation, navigation.jump(to: folder) else { return }
-        loadNavigated(navigation: navigation)
+    func jump(to folder: URL, in targetID: String) {
+        guard var navigation = target(for: targetID)?.navigation, navigation.jump(to: folder) else { return }
+        loadNavigated(navigation: navigation, in: targetID)
     }
 
-    private func loadNavigated(navigation: FolderNavigation) {
-        guard let current = target else { return }
-        generation &+= 1
-        let token = generation
-        thumbnailTask?.cancel()
-        thumbnailTask = nil
-        reloadTask?.cancel()
-        closeQuickLook()
+    private func loadNavigated(navigation: FolderNavigation, in targetID: String) {
+        guard let current = target(for: targetID) else { return }
+        activeTargetID = targetID
+        let sessionToken = sessionGeneration
+        let targetToken = bumpGeneration(for: targetID)
+        targetThumbnailTasks.removeValue(forKey: targetID)?.cancel()
+        targetReloadTasks.removeValue(forKey: targetID)?.cancel()
+        targetTasks.removeValue(forKey: targetID)?.cancel()
+        if quickLookTargetID == targetID {
+            closeQuickLook()
+        }
         hoveredEntryURL = nil
-        thumbnails = [:]
 
         let item = current.item
         let folder = navigation.currentFolder
@@ -48,15 +50,19 @@ extension StackController {
         let slot = (current.slotCentre, current.slotHalfExtent)
         let platterRadius = self.platterRadius
 
-        reloadTask = Task { [weak self, reader] in
+        targetTasks[targetID] = Task { [weak self, reader] in
             let promptTimer = Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(S.tccPromptDismissDelay))
-                guard !Task.isCancelled, let self, self.generation == token else { return }
+                guard !Task.isCancelled, let self,
+                    self.isCurrent(sessionToken: sessionToken, targetID: targetID, targetToken: targetToken)
+                else { return }
                 self.onPermissionPrompt()
             }
             let status = await reader.probeAccess(of: folder)
             promptTimer.cancel()
-            guard !Task.isCancelled, let self, self.generation == token else { return }
+            guard !Task.isCancelled, let self,
+                self.isCurrent(sessionToken: sessionToken, targetID: targetID, targetToken: targetToken)
+            else { return }
 
             let result: FolderReadResult
             if status == .denied {
@@ -66,8 +72,13 @@ extension StackController {
                     reader: reader, item: item, folder: folder, extraFolders: readExtraFolders,
                     isAtRoot: navigation.isAtRoot)
             }
-            guard !Task.isCancelled, self.generation == token else { return }
+            guard !Task.isCancelled,
+                self.isCurrent(sessionToken: sessionToken, targetID: targetID, targetToken: targetToken)
+            else { return }
+            self.targetTasks.removeValue(forKey: targetID)
+            guard let index = self.targetIndex(for: targetID) else { return }
 
+            let latestPlacement = self.targets[index].placement
             let entries: [StackEntry]
             let permissionDenied: Bool
             switch result {
@@ -87,13 +98,15 @@ extension StackController {
                 style: style,
                 slot: slot,
                 platterRadius: platterRadius,
-                permissionDenied: permissionDenied
+                permissionDenied: permissionDenied,
+                anchoredTo: latestPlacement
             )
             self.refreshClipboardStatus()
             self.onShow(Self.area(of: updated))
-            self.target = updated
+            self.targets[index] = updated
+            self.pruneOrphanedState()
             if !permissionDenied, StackThumbnailPolicy.loadEnabled() {
-                self.loadThumbnails(for: updated, token: token)
+                self.loadThumbnails(for: updated, targetToken: targetToken, sessionToken: sessionToken)
             }
         }
     }

@@ -6,9 +6,9 @@ import OdockuSystem
 extension RingPanelController {
     func finishStackFileDrag(_ operation: NSDragOperation) {
         dim.ignoresMouseEvents = false
-        guard !operation.isEmpty else { return }
+        guard isOpen, !operation.isEmpty else { return }
         if operation.contains(.move) || operation.contains(.delete) {
-            stacks.reloadCurrent()
+            stacks.reloadAll()
             refreshBinCount()
         }
     }
@@ -27,8 +27,8 @@ extension RingPanelController {
             let outcome = await fileTransfer.transfer(
                 fileURLs, to: destination, explicitOperation: nil, optionPressed: optionPressed)
             guard let self else { return }
-            if outcome.succeeded > 0 {
-                self.stacks.reloadCurrent()
+            if outcome.succeeded > 0, self.isOpen {
+                self.stacks.reloadAll()
                 self.refreshBinCount()
             }
             if outcome.failed > 0 {
@@ -53,8 +53,8 @@ extension RingPanelController {
             let outcome = await fileTransfer.transfer(
                 urls, to: destination, explicitOperation: operation, optionPressed: false)
             guard let self else { return }
-            if outcome.succeeded > 0 {
-                self.stacks.reloadCurrent()
+            if outcome.succeeded > 0, self.isOpen {
+                self.stacks.reloadAll()
                 self.refreshBinCount()
             }
             if outcome.failed > 0 {
@@ -67,8 +67,8 @@ extension RingPanelController {
         Task { [weak self, fileTransfer] in
             let outcome = await fileTransfer.moveToTrash([url])
             guard let self else { return }
-            if outcome.succeeded > 0 {
-                self.stacks.reloadCurrent()
+            if outcome.succeeded > 0, self.isOpen {
+                self.stacks.reloadAll()
                 self.refreshBinCount()
             }
             if outcome.failed > 0 {
@@ -82,7 +82,7 @@ extension RingPanelController {
             let created = await fileTransfer.createFolder(named: "untitled folder", in: parent)
             guard let self else { return }
             if created != nil {
-                self.stacks.reloadCurrent()
+                if self.isOpen { self.stacks.reloadAll() }
             } else {
                 NSSound.beep()
             }

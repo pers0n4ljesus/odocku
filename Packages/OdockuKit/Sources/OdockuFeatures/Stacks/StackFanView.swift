@@ -25,9 +25,7 @@ struct StackFanView: View {
         let count = entries.count + 1
         let fan = StackFanLayout.layout(
             count: count, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow), side: p.side)
-        let anchorY = StackFanLayout.anchorY(
-            slotY: target.slotY, count: count, step: Double(S.fanStep), screenHeight: target.screenHeight,
-            margin: Double(S.screenMargin))
+        let anchorY = p.y + p.height - Double(S.fanStep) / 2
         // The icon column hugs the edge facing the ring.
         let baseX = p.side == .trailing ? p.x + Double(S.iconSize / 2) : p.x + p.width - Double(S.iconSize / 2)
         GlassEffectContainer(spacing: 0) {

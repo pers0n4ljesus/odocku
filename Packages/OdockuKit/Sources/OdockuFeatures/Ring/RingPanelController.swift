@@ -148,7 +148,7 @@ public final class RingPanelController {
             pointer: pointer,
             screenSize: frame.size,
             onOpen: { [weak self] item in self?.open(item) },
-            stackActions: stackActions,
+            stackActions: { [weak self] targetID in self?.stackActions(for: targetID) ?? .empty },
             onDismiss: { [weak self] in self?.cancel() })
         if let hosting {
             hosting.rootView = RingOverlayRoot(overlay: overlay, opening: generation)

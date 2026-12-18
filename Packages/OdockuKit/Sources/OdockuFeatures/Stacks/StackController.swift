@@ -5,54 +5,18 @@ import OdockuCore
 import OdockuDesign
 import OdockuSystem
 
-/// The open stack (Downloads, Documents, Applications) beside the ring: reads the folder off the main thread,
-/// sizes and places the result like the window previews, and drops late reads that no longer matter.
+/// Manages one or more open folder stacks (Downloads, Documents, Applications, custom folders) beside the ring:
+/// reads folders off the main thread, places stacks non-overlapping around the ring, and drops stale reads.
 @MainActor
 @Observable
 final class StackController {
-    struct Target {
-        let item: InnerItem
-        var navigation: FolderNavigation
-        var folder: URL { navigation.currentFolder }
-        var rootFolder: URL { navigation.rootFolder }
-        let extraFolders: [URL]
-        var effectiveExtraFolders: [URL] { navigation.isAtRoot ? extraFolders : [] }
-        /// `.fan` or `.grid` (a list is a menu and never becomes a target).
-        let style: StackViewStyle
-        /// Every entry; a fan shows `visibleCount` of them starting at `offset` (the scroll wheel moves it).
-        var entries: [StackEntry]
-        var visibleCount: Int
-        var offset = 0
-        var placement: PreviewPanelLayout.Placement
-        let slotCentre: CGPoint
-        let slotHalfExtent: Double
-        /// The clicked item's centre y; the fan's first icon lines up with it.
-        var slotY: Double { slotCentre.y }
-        let screenHeight: Double
-        /// True when macOS denied Files & Folders access; renders a glass permission card instead of entries.
-        var permissionDenied: Bool
-
-        /// What a fan draws now; a grid scrolls itself and draws all.
-        var visibleEntries: [StackEntry] {
-            style == .fan ? Array(entries.dropFirst(offset).prefix(visibleCount)) : entries
-        }
-        var canScroll: Bool { !permissionDenied && style == .fan && entries.count > visibleCount }
-    }
-
-    /// A list stack is popped as a stock menu by the panel controller.
-    struct ListRequest {
-        let folder: URL
-        let entries: [StackEntry]
-        /// Overlay-local top corner of the menu, on the side with room.
-        let point: CGPoint
-        let permissionDenied: Bool
-    }
-
-    var target: Target?
+    var targets: [Target] = []
+    var activeTargetID: String?
     var thumbnails: [URL: CGImage] = [:]
     var hoveredEntryURL: URL?
     var quickLookEntry: StackEntry?
     var quickLookPlacement: StackQuickLookLayout.Placement?
+    var quickLookTargetID: String?
     /// Cached once on stack open/reload/copy so context menus don't run pasteboard IPC in view bodies.
     var hasClipboardFiles = false
     @ObservationIgnored var session: () -> Int = { 0 }
@@ -66,13 +30,16 @@ final class StackController {
     @ObservationIgnored var screenSize = CGSize.zero
     @ObservationIgnored var platterRadius = 0.0
     @ObservationIgnored var scale = 2.0
-    @ObservationIgnored private var pendingItem: InnerItem?
-    /// Bumped on every open/close: a read that finishes after that is dropped.
-    @ObservationIgnored var generation = 0
+    @ObservationIgnored var pendingItems: Set<String> = []
+    /// Bumped on `closeAll()` / `configure()`: any read from a prior session is dropped.
+    @ObservationIgnored var sessionGeneration = 0
+    @ObservationIgnored var targetGenerations: [String: Int] = [:]
+    @ObservationIgnored var targetTasks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var targetReloadTasks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var targetThumbnailTasks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var thumbnailLRU = ByteBudgetLRU<URL>(budget: StackThumbnailPolicy.cacheByteBudget)
     @ObservationIgnored let reader: any FolderContentsReading
     @ObservationIgnored let fileThumbnails: any FileThumbnailService
-    @ObservationIgnored var thumbnailTask: Task<Void, Never>?
-    @ObservationIgnored var reloadTask: Task<Void, Never>?
 
     typealias S = GlassTokens.Stack
 
@@ -84,11 +51,15 @@ final class StackController {
         self.fileThumbnails = fileThumbnails
     }
 
-    var isOpen: Bool { target != nil || pendingItem != nil }
+    var activeTarget: Target? {
+        targets.first(where: { $0.id == activeTargetID }) ?? targets.last
+    }
+    var openItemIDs: Set<String> { Set(targets.map(\.id)) }
+    var isOpen: Bool { !targets.isEmpty || !pendingItems.isEmpty }
     var activeEntryURL: URL? { quickLookEntry?.url ?? hoveredEntryURL }
 
     func configure(ringCenter: CGPoint, screenSize: CGSize, scale: Double = 2) {
-        close()
+        closeAll()
         self.ringCenter = ringCenter
         self.screenSize = screenSize
         self.scale = scale
@@ -99,158 +70,199 @@ final class StackController {
     }
 
     func close() {
-        generation &+= 1
-        thumbnailTask?.cancel()
-        thumbnailTask = nil
-        reloadTask?.cancel()
-        reloadTask = nil
-        thumbnails = [:]
-        hoveredEntryURL = nil
-        quickLookEntry = nil
-        quickLookPlacement = nil
-        pendingItem = nil
-        target = nil
+        closeAll()
     }
 
-    /// Click on a folder item: opens its stack, or closes it when it is the one already open.
+    func closeAll() {
+        sessionGeneration &+= 1
+        targetGenerations.removeAll()
+        for task in targetTasks.values { task.cancel() }
+        targetTasks.removeAll()
+        for task in targetReloadTasks.values { task.cancel() }
+        targetReloadTasks.removeAll()
+        for task in targetThumbnailTasks.values { task.cancel() }
+        targetThumbnailTasks.removeAll()
+        pendingItems.removeAll()
+        thumbnails = [:]
+        thumbnailLRU.removeAll()
+        hoveredEntryURL = nil
+        closeQuickLook()
+        activeTargetID = nil
+        targets = []
+    }
+
+    func close(id: String) {
+        bumpGeneration(for: id)
+        targetTasks.removeValue(forKey: id)?.cancel()
+        targetReloadTasks.removeValue(forKey: id)?.cancel()
+        targetThumbnailTasks.removeValue(forKey: id)?.cancel()
+        pendingItems.remove(id)
+        targets.removeAll { $0.id == id }
+        if quickLookTargetID == id {
+            closeQuickLook()
+        }
+        if activeTargetID == id {
+            activeTargetID = targets.last?.id
+        }
+        pruneOrphanedState()
+    }
+
+    func closeTop() {
+        if let id = activeTarget?.id {
+            close(id: id)
+        } else {
+            closeAll()
+        }
+    }
+
+    /// Click on a folder item: toggles only that folder stack while leaving other open stacks intact.
     func toggle(
         item: InnerItem, folder: URL, extraFolders: [URL] = [], slot: (centre: CGPoint, halfExtent: Double),
         platterRadius: Double,
         style: StackViewStyle = .load()
     ) {
-        let wasOpen = (target?.item ?? pendingItem) == item
-        close()
-        guard !wasOpen else { return }
-        pendingItem = item
-        let token = generation
-        Task { [weak self, reader] in
+        let id = item.id
+        if targets.contains(where: { $0.id == id }) || pendingItems.contains(id) {
+            close(id: id)
+            return
+        }
+        pendingItems.insert(id)
+        let sessionToken = sessionGeneration
+        let targetToken = bumpGeneration(for: id)
+        targetTasks[id]?.cancel()
+        targetTasks[id] = Task { [weak self, reader] in
             let promptTimer = Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(S.tccPromptDismissDelay))
-                guard !Task.isCancelled, let self, self.generation == token else { return }
+                guard !Task.isCancelled, let self,
+                    self.isCurrent(sessionToken: sessionToken, targetID: id, targetToken: targetToken)
+                else { return }
                 self.onPermissionPrompt()
             }
             let status = await reader.probeAccess(of: folder)
             promptTimer.cancel()
-            guard let self, self.generation == token else { return }
+            guard !Task.isCancelled, let self,
+                self.isCurrent(sessionToken: sessionToken, targetID: id, targetToken: targetToken)
+            else { return }
             if status == .denied {
-                self.pendingItem = nil
-                self.present(item, folder, extraFolders, [], style, slot, platterRadius, permissionDenied: true)
+                self.pendingItems.remove(id)
+                self.targetTasks.removeValue(forKey: id)
+                self.present(
+                    item, folder, extraFolders, [], style, slot, platterRadius,
+                    permissionDenied: true, sessionToken: sessionToken, targetToken: targetToken)
                 return
             }
             switch await Self.readEntries(reader: reader, item: item, folder: folder, extraFolders: extraFolders) {
             case .permissionDenied:
-                guard self.generation == token else { return }
-                self.pendingItem = nil
-                self.present(item, folder, extraFolders, [], style, slot, platterRadius, permissionDenied: true)
+                guard !Task.isCancelled,
+                    self.isCurrent(sessionToken: sessionToken, targetID: id, targetToken: targetToken)
+                else { return }
+                self.pendingItems.remove(id)
+                self.targetTasks.removeValue(forKey: id)
+                self.present(
+                    item, folder, extraFolders, [], style, slot, platterRadius,
+                    permissionDenied: true, sessionToken: sessionToken, targetToken: targetToken)
             case .entries(let entries):
-                guard self.generation == token else { return }
-                self.pendingItem = nil
-                self.present(item, folder, extraFolders, entries, style, slot, platterRadius, permissionDenied: false)
+                guard !Task.isCancelled,
+                    self.isCurrent(sessionToken: sessionToken, targetID: id, targetToken: targetToken)
+                else { return }
+                self.pendingItems.remove(id)
+                self.targetTasks.removeValue(forKey: id)
+                self.present(
+                    item, folder, extraFolders, entries, style, slot, platterRadius,
+                    permissionDenied: false, sessionToken: sessionToken, targetToken: targetToken)
             }
         }
-    }
-
-    func buildTarget(
-        item: InnerItem, navigation: FolderNavigation, extraFolders: [URL], entries: [StackEntry],
-        style: StackViewStyle, slot: (centre: CGPoint, halfExtent: Double), platterRadius: Double,
-        permissionDenied: Bool
-    ) -> Target {
-        let available = Double(screenSize.height - 2 * S.screenMargin)
-        var visible = entries.count
-        let size: (width: Double, height: Double)
-        if permissionDenied && style != .list {
-            visible = 0
-            size = (Double(S.permissionCardWidth), Double(S.permissionCardHeight))
-        } else {
-            switch style {
-            case .fan:
-                visible = StackFanLayout.fittingEntries(
-                    requested: entries.count, maxItems: S.maxFanItems, step: Double(S.fanStep),
-                    availableHeight: available)
-                let fan = StackFanLayout.layout(
-                    count: visible + 1, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow),
-                    side: .trailing)
-                size = (
-                    Double(S.iconSize * S.hoverScale + S.labelGap + S.labelMaxWidth) + fan.maxOffset,
-                    Double(visible + 1) * Double(S.fanStep)
-                )
-            case .grid:
-                let grid = StackGridLayout(
-                    count: entries.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
-                let contentHeight =
-                    grid.rows > 0
-                    ? Double(grid.visibleRows) * Double(S.gridCellHeight)
-                    : Double(S.gridEmptyHeight)
-                size = (
-                    max(
-                        Double(S.gridMinWidth),
-                        Double(grid.columns) * Double(S.gridCellWidth) + 2 * Double(S.gridPadding)),
-                    Double(S.gridHeaderHeight) + contentHeight + 2 * Double(S.gridPadding)
-                )
-            case .list:
-                size = (Double(S.listEstimate.width), Double(S.listEstimate.height))
-            }
-        }
-        let placement = PreviewPanelLayout.place(
-            screen: (screenSize.width, screenSize.height), ringCenter: (ringCenter.x, ringCenter.y),
-            platterRadius: platterRadius, slotCenter: (slot.centre.x, slot.centre.y), slotHalfExtent: slot.halfExtent,
-            panel: size, gap: Double(S.gapFromRing), margin: Double(S.screenMargin))
-        return Target(
-            item: item, navigation: navigation, extraFolders: extraFolders, style: style, entries: entries,
-            visibleCount: visible, placement: placement, slotCentre: slot.centre, slotHalfExtent: slot.halfExtent,
-            screenHeight: Double(screenSize.height), permissionDenied: permissionDenied)
     }
 
     private func present(
         _ item: InnerItem, _ folder: URL, _ extraFolders: [URL], _ all: [StackEntry], _ style: StackViewStyle,
         _ slot: (centre: CGPoint, halfExtent: Double), _ platterRadius: Double,
-        permissionDenied: Bool = false
+        permissionDenied: Bool = false, sessionToken: Int, targetToken: Int
     ) {
         let navigation = FolderNavigation(rootFolder: folder, rootName: item.displayName)
-        let next = buildTarget(
-            item: item, navigation: navigation, extraFolders: extraFolders, entries: all, style: style, slot: slot,
-            platterRadius: platterRadius, permissionDenied: permissionDenied)
         if style == .list {
+            let next = buildTarget(
+                item: item, navigation: navigation, extraFolders: extraFolders, entries: all, style: style, slot: slot,
+                platterRadius: platterRadius, permissionDenied: permissionDenied, anchoredTo: nil)
             onList(
                 ListRequest(
                     folder: folder, entries: all, point: CGPoint(x: next.placement.x, y: next.placement.y),
                     permissionDenied: permissionDenied))
-        } else {
-            self.platterRadius = platterRadius
-            refreshClipboardStatus()
-            onShow(Self.area(of: next))
-            target = next
-            if !permissionDenied, StackThumbnailPolicy.loadEnabled() {
-                loadThumbnails(for: next, token: generation)
+            return
+        }
+        if targets.count >= MultiStackLayout.maxOpenStacks {
+            if let evictID = targets.first(where: { $0.id != activeTargetID })?.id ?? targets.first?.id {
+                close(id: evictID)
             }
+        }
+        let next = buildTarget(
+            item: item, navigation: navigation, extraFolders: extraFolders, entries: all, style: style, slot: slot,
+            platterRadius: platterRadius, permissionDenied: permissionDenied, anchoredTo: nil)
+        self.platterRadius = platterRadius
+        refreshClipboardStatus()
+        onShow(Self.area(of: next))
+        targets.append(next)
+        activeTargetID = next.id
+        if !permissionDenied, StackThumbnailPolicy.loadEnabled() {
+            loadThumbnails(for: next, targetToken: targetToken, sessionToken: sessionToken)
         }
     }
 
     /// Scroll wheel over an open fan with more entries than fit: moves the window by `step` entries.
-    func scrollFan(by step: Int) {
-        guard var next = target, next.canScroll else { return }
+    func scrollFan(id: String, by step: Int) {
+        guard let index = targetIndex(for: id), targets[index].canScroll else { return }
+        var next = targets[index]
         let offset = min(max(next.offset + step, 0), next.entries.count - next.visibleCount)
         guard offset != next.offset else { return }
         next.offset = offset
         hoveredEntryURL = nil
-        target = next
+        activeTargetID = id
+        targets[index] = next
     }
 
-    /// What `target` draws: its panel, and for a fan the full column its icons rise along.
-    static func area(of target: Target) -> CGRect {
-        let p = target.placement
-        let panel = CGRect(x: p.x, y: p.y, width: p.width, height: p.height)
-        guard !target.permissionDenied, target.style == .fan else { return panel }
-        let count = target.visibleCount + 1
-        let fan = StackFanLayout.layout(
-            count: count, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow), side: p.side)
-        let anchorY = StackFanLayout.anchorY(
-            slotY: target.slotY, count: count, step: Double(S.fanStep), screenHeight: target.screenHeight,
-            margin: Double(S.screenMargin))
-        let dys = fan.items.map(\.dy)
-        let icon = Double(S.iconSize * S.hoverScale)
-        let top = anchorY + (dys.min() ?? 0) - icon
-        let bottom = anchorY + (dys.max() ?? 0) + icon
-        return panel.union(CGRect(x: p.x, y: top, width: p.width, height: bottom - top))
+    @discardableResult
+    func bumpGeneration(for id: String) -> Int {
+        let next = (targetGenerations[id] ?? 0) &+ 1
+        targetGenerations[id] = next
+        return next
+    }
+
+    func isCurrent(sessionToken: Int, targetID: String, targetToken: Int) -> Bool {
+        sessionGeneration == sessionToken && targetGenerations[targetID] == targetToken
+    }
+
+    func target(for id: String) -> Target? {
+        targets.first { $0.id == id }
+    }
+
+    func targetIndex(for id: String) -> Int? {
+        targets.firstIndex { $0.id == id }
+    }
+
+    func storeThumbnail(_ image: CGImage, for url: URL) {
+        let rawBytes = image.bytesPerRow * image.height
+        let cost =
+            rawBytes > 0 ? rawBytes : StackThumbnailPolicy.estimatedBytes(width: image.width, height: image.height)
+        thumbnails[url] = image
+        for evicted in thumbnailLRU.insert(url, cost: cost) {
+            thumbnails[evicted] = nil
+        }
+    }
+
+    func pruneOrphanedState() {
+        if targets.isEmpty {
+            thumbnails = [:]
+            thumbnailLRU.removeAll()
+            hoveredEntryURL = nil
+            return
+        }
+        let validURLs = Set(targets.flatMap { $0.entries.map(\.url) })
+        for url in thumbnails.keys where !validURLs.contains(url) {
+            thumbnails[url] = nil
+            thumbnailLRU.remove(url)
+        }
+        if let hovered = hoveredEntryURL, !validURLs.contains(hovered) {
+            hoveredEntryURL = nil
+        }
     }
 }

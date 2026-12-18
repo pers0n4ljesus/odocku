@@ -13,16 +13,18 @@ final class StackAimTracker {
     private var previous: CGPoint?
     private var graceTask: Task<Void, Never>?
 
-    /// A pointer move to `point`; `panel` is the open stack's frame in the same space, nil when none is open.
-    func move(to point: CGPoint, panel: CGRect?) {
+    /// A pointer move to `point`; `panels` are the open stack / Quick Look frames in the same space.
+    func move(to point: CGPoint, panels: [CGRect]) {
         graceTask?.cancel()
         graceTask = nil
         let last = previous
         previous = point
-        guard let panel, let last, StackAim.isHeading(from: last, to: point, panel: panel) else {
+        guard !panels.isEmpty, let last,
+            panels.contains(where: { StackAim.isHeading(from: last, to: point, panel: $0) })
+        else {
             let wasAiming = isAiming
             isAiming = false
-            if wasAiming || panel != nil { onSettle?() }
+            if wasAiming || !panels.isEmpty { onSettle?() }
             return
         }
         isAiming = true

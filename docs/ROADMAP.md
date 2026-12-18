@@ -94,4 +94,4 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 ## M9 · Multi-folder explorer & minimal hub redesign
 - [x] [ui] Minimal hub stats redesign: 2-zone circular complication layout (3-column CPU · GPU · RAM equator + refined `↓`/`↑` network speeds with muted labels/units and subtle shadow) and slightly roomier centre hub
 - [x] [ui] Mini file explorer navigation in open stacks: click subfolders to browse in-place with Back/Forward history, clickable breadcrumbs (with drop support), empty-folder state, keyboard nav (`⌘[`/`⌘]`/`⌘↑`/`⇧⌘N`), and close button
-- [ ] Multi-open folder stacks: allow opening multiple inner-ring / custom folders simultaneously without closing existing ones, placed non-overlapping around the ring for side-by-side drag-and-drop with live reload of all open stacks
+- [x] Multi-open folder stacks: allow opening multiple inner-ring / custom folders simultaneously without closing existing ones, placed non-overlapping around the ring for side-by-side drag-and-drop with live reload of all open stacks

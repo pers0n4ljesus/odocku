@@ -6,6 +6,7 @@ import SwiftUI
 /// Glass card shown beside the ring when macOS denies Files & Folders access for a stack.
 struct StackPermissionView: View {
     let target: StackController.Target
+    let onActivate: () -> Void
     let onOpenPrivacySettings: () -> Void
     let onOpenFolder: () -> Void
     let onGoBack: () -> Void
@@ -58,7 +59,10 @@ struct StackPermissionView: View {
         .frame(width: p.width, height: p.height)
         .ringSurface(.regular, in: RoundedRectangle(cornerRadius: S.gridCorner, style: .continuous))
         .contentShape(Rectangle())
-        .onTapGesture {}  // taps on the card don't dismiss
+        .onHover { inside in
+            if inside { onActivate() }
+        }
+        .onTapGesture { onActivate() }  // taps on the card activate this stack and don't dismiss
         .position(x: p.x + p.width / 2 + (shown ? 0 : slide), y: p.y + p.height / 2)
         .animation(S.spring, value: shown)
         .onAppear { shown = true }

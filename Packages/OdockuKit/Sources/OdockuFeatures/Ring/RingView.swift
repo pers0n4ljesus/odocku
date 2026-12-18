@@ -8,6 +8,7 @@ import SwiftUI
 /// the glass bands behind it.
 struct RingView: View {
     @Bindable var model: RingViewModel
+    var openStackIDs: Set<String> = []
     /// Apps, inner items and the Bin.
     let onOpen: (RingItem) -> Void
     let onDismiss: () -> Void
@@ -131,6 +132,9 @@ struct RingView: View {
                     .overlay {
                         if dropTargetedID == inner.id {
                             Circle().strokeBorder(Color.accentColor, lineWidth: R.dropStrokeWidth)
+                        } else if openStackIDs.contains(inner.id) {
+                            Circle().strokeBorder(
+                                Color.accentColor, lineWidth: GlassTokens.Stack.openIndicatorStrokeWidth)
                         }
                     },
                     id: inner.id,
@@ -166,6 +170,7 @@ struct RingView: View {
         let folderURL: URL? = if case .folder(let url) = inner.target() { url } else { nil }
         return RingInnerItemView(
             item: inner, diameter: diameter, isHovered: model.hoveredID == id,
+            isStackOpen: openStackIDs.contains(id),
             onHover: { model.hoverChanged($0, id: id) },
             onTap: { onOpen(.inner(inner)) },
             onDropFiles: folderURL.map { url in { urls in model.onFolderDrop?(urls, url) ?? false } },

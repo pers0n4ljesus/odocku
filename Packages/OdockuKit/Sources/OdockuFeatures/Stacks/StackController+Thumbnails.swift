@@ -10,7 +10,8 @@ extension StackController {
         Task { await service.endSession(ended) }
     }
 
-    func loadThumbnails(for next: Target, token: Int) {
+    func loadThumbnails(for next: Target, targetToken: Int, sessionToken: Int) {
+        let targetID = next.id
         let eligible = next.entries.filter {
             thumbnails[$0.url] == nil && StackThumbnailPolicy.shouldThumbnail(item: next.item, entry: $0)
         }
@@ -19,8 +20,8 @@ extension StackController {
         let maxPoints = Double(S.iconSize * S.hoverScale)
         let scale = self.scale
         let currentSession = session()
-        thumbnailTask?.cancel()
-        thumbnailTask = Task { [weak self] in
+        targetThumbnailTasks[targetID]?.cancel()
+        targetThumbnailTasks[targetID] = Task { [weak self] in
             await withTaskGroup(of: (URL, CGImage?).self) { group in
                 var iterator = eligible.makeIterator()
                 func addNext() {
@@ -36,14 +37,20 @@ extension StackController {
                 }
                 for _ in 0..<StackThumbnailPolicy.maxConcurrent { addNext() }
                 for await (url, image) in group {
-                    guard !Task.isCancelled, let self, self.generation == token else {
+                    guard !Task.isCancelled, let self,
+                        self.isCurrent(sessionToken: sessionToken, targetID: targetID, targetToken: targetToken)
+                    else {
                         group.cancelAll()
                         return
                     }
-                    if let image { self.thumbnails[url] = image }
+                    if let image { self.storeThumbnail(image, for: url) }
                     addNext()
                 }
             }
+            guard !Task.isCancelled, let self,
+                self.isCurrent(sessionToken: sessionToken, targetID: targetID, targetToken: targetToken)
+            else { return }
+            self.targetThumbnailTasks.removeValue(forKey: targetID)
         }
     }
 }

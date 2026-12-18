@@ -9,6 +9,7 @@ struct RingInnerItemView: View {
     let item: InnerItem
     let diameter: CGFloat
     let isHovered: Bool
+    var isStackOpen: Bool = false
     let onHover: (Bool) -> Void
     let onTap: () -> Void
     var onDropFiles: (([URL]) -> Bool)? = nil
@@ -25,6 +26,9 @@ struct RingInnerItemView: View {
                 .overlay {
                     if isDropTargeted {
                         Circle().strokeBorder(Color.accentColor, lineWidth: R.dropStrokeWidth)
+                    } else if isStackOpen {
+                        Circle().strokeBorder(
+                            Color.accentColor, lineWidth: GlassTokens.Stack.openIndicatorStrokeWidth)
                     }
                 }
                 .scaleEffect(active ? R.hoverScale : 1)

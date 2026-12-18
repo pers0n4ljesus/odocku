@@ -3,46 +3,47 @@ import OdockuCore
 import OdockuDesign
 import OdockuSystem
 
-/// Stacks: clicking a folder item (Downloads, Documents, Applications) opens its contents beside the ring.
+/// Stacks: clicking folder items (Downloads, Documents, Applications, custom folders) opens their contents
+/// beside the ring, supporting multiple simultaneously open folders for side-by-side browsing and drag-and-drop.
 extension RingPanelController {
-    /// Esc or a click on empty space: closes Quick Look first, then an open stack, otherwise the ring.
+    /// Esc or a click on empty space: closes Quick Look first, then the topmost open stack, otherwise the ring.
     func cancel() {
         if stacks.isQuickLookOpen {
             stacks.closeQuickLook()
             model.clearDeferredHover()
         } else if stacks.isOpen {
-            stacks.close()
+            stacks.closeTop()
         } else {
             hide()
         }
     }
 
-    /// Handles stack keyboard shortcuts: Esc (Quick Look), Back/Forward/Up (`⌘[`/`⌘]`/`⌘↑`/⌫),
-    /// `⇧⌘N` (New Folder), Spacebar, arrows, Return, `⌘C`, `⌘V`, `⌥⌘V`, `⌘⌫`.
+    /// Handles stack keyboard shortcuts on the active open stack: Esc (Quick Look), Back/Forward/Up
+    /// (`⌘[`/`⌘]`/`⌘↑`/⌫), `⇧⌘N` (New Folder), Spacebar, arrows, Return, `⌘C`, `⌘V`, `⌥⌘V`, `⌘⌫`.
     func handleStackKey(_ event: NSEvent) -> Bool {
         if event.keyCode == 53, stacks.isQuickLookOpen {
             stacks.closeQuickLook()
             model.clearDeferredHover()
             return true
         }
-        if let target = stacks.target {
+        if let target = stacks.activeTarget {
             let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
             let chars = event.charactersIgnoringModifiers?.lowercased()
             if (flags == .command && chars == "[")
                 || (flags.isEmpty && event.keyCode == 51 && !stacks.isQuickLookOpen)
             {
                 guard target.navigation.canGoBack else { return false }
-                if !event.isARepeat { stacks.goBack() }
+                if !event.isARepeat { stacks.goBack(in: target.id) }
                 return true
             }
             if flags == .command, chars == "]" {
                 guard target.navigation.canGoForward else { return false }
-                if !event.isARepeat { stacks.goForward() }
+                if !event.isARepeat { stacks.goForward(in: target.id) }
                 return true
             }
             if flags == .command, event.specialKey == .upArrow {
                 guard target.navigation.canGoUp else { return false }
-                if !event.isARepeat { stacks.goUp() }
+                if !event.isARepeat { stacks.goUp(in: target.id) }
                 return true
             }
             if !target.permissionDenied {
@@ -93,10 +94,9 @@ extension RingPanelController {
         }
     }
 
-    /// Hover changed: the pointer settling on an app (window previews) closes the stack.
+    /// Hover changed: while stacks are open, moving across outer-ring apps never closes stacks or opens previews.
     func hoveredChanged(_ id: String?) {
-        guard !stacks.isQuickLookOpen else { return }
-        if stacks.isOpen, let id, case .app? = model.model.item(id: id) { stacks.close() }
+        guard !stacks.isQuickLookOpen, !stacks.isOpen else { return }
         preview.hoverChanged(id)
     }
 
@@ -108,30 +108,74 @@ extension RingPanelController {
             platterRadius: model.geometry.platterRadius)
     }
 
-    var stackActions: StackActions {
-        StackActions(
+    func stackActions(for targetID: String) -> StackActions {
+        let activate: @MainActor () -> Void = { [weak self] in self?.stacks.activeTargetID = targetID }
+        return StackActions(
+            onActivate: activate,
             onOpen: { [weak self] url in self?.openStackEntry(url) },
-            onNavigate: { [weak self] folder in self?.stacks.navigateInto(folder) },
-            onGoBack: { [weak self] in self?.stacks.goBack() },
-            onGoForward: { [weak self] in self?.stacks.goForward() },
-            onJumpBreadcrumb: { [weak self] folder in self?.stacks.jump(to: folder) },
-            onCreateFolder: { [weak self] folder in self?.createNewFolder(in: folder) },
+            onNavigate: { [weak self] folder in
+                activate()
+                self?.stacks.navigateInto(folder, in: targetID)
+            },
+            onGoBack: { [weak self] in
+                activate()
+                self?.stacks.goBack(in: targetID)
+            },
+            onGoForward: { [weak self] in
+                activate()
+                self?.stacks.goForward(in: targetID)
+            },
+            onJumpBreadcrumb: { [weak self] folder in
+                activate()
+                self?.stacks.jump(to: folder, in: targetID)
+            },
+            onCreateFolder: { [weak self] folder in
+                activate()
+                self?.createNewFolder(in: folder)
+            },
             onCloseStack: { [weak self] in
-                self?.stacks.close()
+                self?.stacks.close(id: targetID)
                 self?.model.clearDeferredHover()
             },
-            onOpenFolder: { [weak self] in self?.openStackFolder() },
+            onOpenFolder: { [weak self] in
+                activate()
+                self?.openStackFolder(in: targetID)
+            },
             onOpenPrivacySettings: { [weak self] in self?.openFilesAndFoldersPrivacy() },
-            onQuickLook: { [weak self] entry in self?.stacks.openQuickLook(for: entry) },
+            onQuickLook: { [weak self] entry in
+                activate()
+                self?.stacks.openQuickLook(for: entry, in: targetID)
+            },
             onShowInFinder: { [weak self] url in self?.showStackEntryInFinder(url) },
-            onCopy: { [weak self] url in self?.copyStackEntry(url) },
+            onCopy: { [weak self] url in
+                activate()
+                self?.copyStackEntry(url)
+            },
             onPasteInto: { [weak self] folder, operation in
+                activate()
                 self?.pasteClipboard(into: folder, operation: operation)
             },
-            onDropInto: { [weak self] urls, destination in self?.handleFolderDrop(urls, to: destination) ?? false },
-            onTrash: { [weak self] url in self?.trashStackEntry(url) },
-            onHoverEntry: { [weak self] url in self?.stacks.hoveredEntryURL = url },
-            onFileDragBegan: { [weak self] in self?.dim.ignoresMouseEvents = true },
+            onDropInto: { [weak self] urls, destination in
+                activate()
+                return self?.handleFolderDrop(urls, to: destination) ?? false
+            },
+            onTrash: { [weak self] url in
+                activate()
+                self?.trashStackEntry(url)
+            },
+            onHoverEntry: { [weak self] url in
+                guard let self else { return }
+                if let url {
+                    self.stacks.activeTargetID = targetID
+                    self.stacks.hoveredEntryURL = url
+                } else if self.stacks.activeTargetID == targetID {
+                    self.stacks.hoveredEntryURL = nil
+                }
+            },
+            onFileDragBegan: { [weak self] in
+                activate()
+                self?.dim.ignoresMouseEvents = true
+            },
             onFileDragEnded: { [weak self] operation in self?.finishStackFileDrag(operation) }
         )
     }
@@ -146,8 +190,8 @@ extension RingPanelController {
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
-    func openStackFolder() {
-        guard let folder = stacks.target?.folder else { return }
+    func openStackFolder(in targetID: String) {
+        guard let folder = stacks.target(for: targetID)?.folder else { return }
         openStackEntry(folder)
     }
 
@@ -190,22 +234,23 @@ extension RingPanelController {
     }
 }
 
-/// Menu aim: while a stack is open, a pointer heading toward it doesn't take the ring's hover on the way.
+/// Menu aim: while stacks are open, a pointer heading toward them doesn't take the ring's hover on the way.
 extension RingPanelController {
     /// `point` is in window coordinates (y up); the overlay and stack placement are y down from the screen's top-left.
     func pointerMoved(toWindowPoint point: NSPoint) {
         guard panel != nil else { return }
         let local = overlayPoint(fromWindow: point)
-        let frame = stacks.target.map {
-            CGRect(x: $0.placement.x, y: $0.placement.y, width: $0.placement.width, height: $0.placement.height)
+        var panels = stacks.targets.map { StackController.area(of: $0) }
+        if let ql = stacks.quickLookPlacement {
+            panels.append(CGRect(x: ql.x, y: ql.y, width: ql.width, height: ql.height))
         }
-        aim.move(to: local, panel: frame)
+        aim.move(to: local, panels: panels)
     }
 
-    /// True when hovering `id` should wait: Quick Look is open, or the pointer is heading into the open stack.
+    /// True when hovering `id` should wait: Quick Look is open, or the pointer is heading into an open stack.
     func shouldDeferHover(of id: String) -> Bool {
         if stacks.isQuickLookOpen { return true }
-        guard let target = stacks.target, id != target.item.id else { return false }
+        guard stacks.isOpen, !stacks.openItemIDs.contains(id) else { return false }
         return aim.isAiming
     }
 }

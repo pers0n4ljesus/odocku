@@ -19,7 +19,7 @@ struct RingOverlayView: View {
     let pointer: CGPoint
     let screenSize: CGSize
     let onOpen: (RingItem) -> Void
-    let stackActions: StackActions
+    let stackActions: (String) -> StackActions
     let onDismiss: () -> Void
 
     private typealias M = GlassTokens.Motion
@@ -45,37 +45,41 @@ struct RingOverlayView: View {
                     x: pointer.x + platter * (ringCenter.x - pointer.x),
                     y: pointer.y + platter * (ringCenter.y - pointer.y))
             // The content (no glass in it) can use cheap transforms, matched to the platter.
-            RingView(model: model, onOpen: onOpen, onDismiss: onDismiss)
+            RingView(model: model, openStackIDs: stacks.openItemIDs, onOpen: onOpen, onDismiss: onDismiss)
                 .rotationEffect(.degrees(shown ? 0 : M.openSpin))
                 .scaleEffect(scale, anchor: growAnchor)
                 .position(ringCenter)
             if let target = preview.target {
                 PreviewPanelView(controller: preview, target: target).id(target.app.id)
             }
-            if let target = stacks.target {
+            ForEach(stacks.targets) { target in
                 StackPanelView(
                     target: target,
                     thumbnails: stacks.thumbnails,
-                    selectedURL: stacks.quickLookEntry?.url,
+                    selectedURL: stacks.quickLookTargetID == target.id ? stacks.quickLookEntry?.url : nil,
                     hasClipboardFiles: stacks.hasClipboardFiles,
-                    actions: stackActions
+                    actions: stackActions(target.id)
                 )
-                .id(target.item.id)
-                if let entry = stacks.quickLookEntry, let placement = stacks.quickLookPlacement {
-                    let index = target.entries.firstIndex { $0.url == entry.url }
-                    StackQuickLookView(
-                        entry: entry,
-                        index: index,
-                        total: target.entries.count,
-                        placement: placement,
-                        stackCenterX: target.placement.x + target.placement.width / 2,
-                        onOpen: stackActions.onOpen,
-                        onClose: {
-                            stacks.closeQuickLook()
-                            model.clearDeferredHover()
-                        }
-                    )
-                }
+                .id(target.id)
+            }
+            if let entry = stacks.quickLookEntry,
+                let placement = stacks.quickLookPlacement,
+                let target = stacks.quickLookTarget
+            {
+                let index = target.entries.firstIndex { $0.url == entry.url }
+                let actions = stackActions(target.id)
+                StackQuickLookView(
+                    entry: entry,
+                    index: index,
+                    total: target.entries.count,
+                    placement: placement,
+                    stackCenterX: target.placement.x + target.placement.width / 2,
+                    onOpen: actions.onOpen,
+                    onClose: {
+                        stacks.closeQuickLook()
+                        model.clearDeferredHover()
+                    }
+                )
             }
         }
         .frame(width: screenSize.width, height: screenSize.height)

@@ -70,7 +70,10 @@ struct StackGridView: View {
             }
         }
         .contentShape(Rectangle())
-        .onTapGesture {}  // taps on the panel's gaps don't dismiss
+        .onHover { inside in
+            if inside { actions.onActivate() }
+        }
+        .onTapGesture { actions.onActivate() }  // taps on the panel's gaps activate this stack and don't dismiss
         .dropDestination(for: URL.self) { urls, _ in
             actions.onDropInto(urls, target.folder)
         } isTargeted: { targeted in

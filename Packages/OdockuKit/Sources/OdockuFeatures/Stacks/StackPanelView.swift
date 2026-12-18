@@ -13,6 +13,7 @@ struct StackPanelView: View {
         if target.permissionDenied {
             StackPermissionView(
                 target: target,
+                onActivate: actions.onActivate,
                 onOpenPrivacySettings: actions.onOpenPrivacySettings,
                 onOpenFolder: actions.onOpenFolder,
                 onGoBack: actions.onGoBack
