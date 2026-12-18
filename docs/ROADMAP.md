@@ -95,3 +95,8 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 - [x] [ui] Minimal hub stats redesign: 2-zone circular complication layout (3-column CPU · GPU · RAM equator + refined `↓`/`↑` network speeds with muted labels/units and subtle shadow) and slightly roomier centre hub
 - [x] [ui] Mini file explorer navigation in open stacks: click subfolders to browse in-place with Back/Forward history, clickable breadcrumbs (with drop support), empty-folder state, keyboard nav (`⌘[`/`⌘]`/`⌘↑`/`⇧⌘N`), and close button
 - [x] Multi-open folder stacks: allow opening multiple inner-ring / custom folders simultaneously without closing existing ones, placed non-overlapping around the ring for side-by-side drag-and-drop with live reload of all open stacks
+
+## M10 · Explorer polish, resizable windows & custom shortcuts
+- [ ] [ui] Start-aligned, stable-sized, resizable folder explorer: group folders first and top-leading align grid items, keep a consistent default explorer size across subfolder navigation (no shrinking), and add corner drag-to-resize
+- [ ] Custom & Finder explorer shortcuts + resizable stack thumbnails: configurable Back / Forward / Zoom-in / Zoom-out shortcuts in Settings › Ring (plus Finder `⌘[`/`⌘]`/`⌘↑`/`⌘↓` and mouse Back/Forward buttons), and live thumbnail resizing (`32...112` pt) with grid reflow
+- [ ] [ui] Resizable & zoomable Quick Look preview: corner drag-to-resize on `StackQuickLookView` and `NSScrollView` magnification zoom (`0.5×–4.0×` via header controls, `⌘+`/`⌘-`/`⌘0`, and pinch)
