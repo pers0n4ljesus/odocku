@@ -5,6 +5,8 @@ import SwiftUI
 struct StackPanelView: View {
     let target: StackController.Target
     let thumbnails: [URL: CGImage]
+    let selectedURL: URL?
+    let onHoverEntry: (URL?) -> Void
     let onOpen: (URL) -> Void
     let onOpenFolder: () -> Void
     let onOpenPrivacySettings: () -> Void
@@ -16,9 +18,13 @@ struct StackPanelView: View {
         } else {
             switch target.style {
             case .fan:
-                StackFanView(target: target, thumbnails: thumbnails, onOpen: onOpen, onOpenFolder: onOpenFolder)
+                StackFanView(
+                    target: target, thumbnails: thumbnails, selectedURL: selectedURL, onHoverEntry: onHoverEntry,
+                    onOpen: onOpen, onOpenFolder: onOpenFolder)
             case .grid:
-                StackGridView(target: target, thumbnails: thumbnails, onOpen: onOpen, onOpenFolder: onOpenFolder)
+                StackGridView(
+                    target: target, thumbnails: thumbnails, selectedURL: selectedURL, onHoverEntry: onHoverEntry,
+                    onOpen: onOpen, onOpenFolder: onOpenFolder)
             case .list: EmptyView()
             }
         }

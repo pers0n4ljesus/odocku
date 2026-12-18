@@ -5,13 +5,51 @@ import OdockuSystem
 
 /// Stacks: clicking a folder item (Downloads, Documents, Applications) opens its contents beside the ring.
 extension RingPanelController {
-    /// Esc or a click on empty space: closes an open stack first, otherwise the ring.
+    /// Esc or a click on empty space: closes Quick Look first, then an open stack, otherwise the ring.
     func cancel() {
-        if stacks.isOpen { stacks.close() } else { hide() }
+        if stacks.isQuickLookOpen {
+            stacks.closeQuickLook()
+            model.clearDeferredHover()
+        } else if stacks.isOpen {
+            stacks.close()
+        } else {
+            hide()
+        }
+    }
+
+    /// Handles stack Quick Look keys: Esc (while Quick Look is open), Spacebar, arrow navigation, and Return.
+    func handleStackKey(_ event: NSEvent) -> Bool {
+        if event.keyCode == 53, stacks.isQuickLookOpen {
+            stacks.closeQuickLook()
+            model.clearDeferredHover()
+            return true
+        }
+        if event.charactersIgnoringModifiers == " ",
+            event.modifierFlags.intersection([.command, .control, .option]).isEmpty
+        {
+            if event.isARepeat { return stacks.isOpen }
+            let wasOpen = stacks.isQuickLookOpen
+            if stacks.toggleQuickLook() {
+                if wasOpen, !stacks.isQuickLookOpen { model.clearDeferredHover() }
+                return true
+            }
+        }
+        switch event.specialKey {
+        case .leftArrow?: return stacks.moveQuickLook(.left)
+        case .rightArrow?: return stacks.moveQuickLook(.right)
+        case .upArrow?: return stacks.moveQuickLook(.up)
+        case .downArrow?: return stacks.moveQuickLook(.down)
+        case .carriageReturn?, .enter?:
+            guard let url = stacks.openQuickLookEntry() else { return false }
+            openStackEntry(url)
+            return true
+        default: return false
+        }
     }
 
     /// Hover changed: the pointer settling on an app (window previews) closes the stack.
     func hoveredChanged(_ id: String?) {
+        guard !stacks.isQuickLookOpen else { return }
         if stacks.isOpen, let id, case .app? = model.model.item(id: id) { stacks.close() }
         preview.hoverChanged(id)
     }
@@ -85,8 +123,9 @@ extension RingPanelController {
         aim.move(to: local, panel: frame)
     }
 
-    /// True when hovering `id` should wait: the pointer is heading into the open stack (its own item never waits).
+    /// True when hovering `id` should wait: Quick Look is open, or the pointer is heading into the open stack.
     func shouldDeferHover(of id: String) -> Bool {
+        if stacks.isQuickLookOpen { return true }
         guard let target = stacks.target, id != target.item.id else { return false }
         return aim.isAiming
     }

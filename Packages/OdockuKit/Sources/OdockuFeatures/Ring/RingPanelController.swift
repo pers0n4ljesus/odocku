@@ -78,7 +78,10 @@ public final class RingPanelController {
         model.onPinEdit = { [weak self] edit in self?.apply(edit) }
         stacks.onList = { [weak self] request in self?.presentStackList(request) }
         model.suppressHover = { [weak self] id in self?.shouldDeferHover(of: id) ?? false }
-        aim.onSettle = { [weak self] in self?.model.applyDeferredHover() }
+        aim.onSettle = { [weak self] in
+            guard self?.stacks.isQuickLookOpen != true else { return }
+            self?.model.applyDeferredHover()
+        }
         model.onHoveredChange = { [weak self] id in self?.hoveredChanged(id) }
         // Event-driven: a display change while open would leave the ring on a stale frame.
         NotificationCenter.default.addObserver(
@@ -233,9 +236,10 @@ public final class RingPanelController {
         }
     }
 
-    /// ← → ↑ ↓ choose a window preview, Return focuses it. Other keys (Esc) go on as usual.
+    /// Spacebar/arrows/Return drive stack Quick Look when open; otherwise arrows/Return drive window previews.
     func handleKey(_ event: NSEvent) -> Bool {
         guard isOpen else { return false }
+        if handleStackKey(event) { return true }
         switch event.specialKey {
         case .leftArrow?: return preview.moveSelection(.left)
         case .rightArrow?: return preview.moveSelection(.right)

@@ -26,23 +26,6 @@ final class StackController {
         /// True when macOS denied Files & Folders access; renders a glass permission card instead of entries.
         let permissionDenied: Bool
 
-        init(
-            item: InnerItem, folder: URL, style: StackViewStyle, entries: [StackEntry], visibleCount: Int,
-            offset: Int = 0, placement: PreviewPanelLayout.Placement, slotY: Double, screenHeight: Double,
-            permissionDenied: Bool = false
-        ) {
-            self.item = item
-            self.folder = folder
-            self.style = style
-            self.entries = entries
-            self.visibleCount = visibleCount
-            self.offset = offset
-            self.placement = placement
-            self.slotY = slotY
-            self.screenHeight = screenHeight
-            self.permissionDenied = permissionDenied
-        }
-
         /// What a fan draws now; a grid scrolls itself and draws all.
         var visibleEntries: [StackEntry] {
             style == .fan ? Array(entries.dropFirst(offset).prefix(visibleCount)) : entries
@@ -57,17 +40,13 @@ final class StackController {
         /// Overlay-local top corner of the menu, on the side with room.
         let point: CGPoint
         let permissionDenied: Bool
-
-        init(folder: URL, entries: [StackEntry], point: CGPoint, permissionDenied: Bool = false) {
-            self.folder = folder
-            self.entries = entries
-            self.point = point
-            self.permissionDenied = permissionDenied
-        }
     }
 
-    private(set) var target: Target?
+    var target: Target?
     var thumbnails: [URL: CGImage] = [:]
+    var hoveredEntryURL: URL?
+    var quickLookEntry: StackEntry?
+    var quickLookPlacement: StackQuickLookLayout.Placement?
     @ObservationIgnored var session: () -> Int = { 0 }
     @ObservationIgnored var onList: (ListRequest) -> Void = { _ in }
     /// Called with the area (overlay coordinates) a fan or grid will cover, just before it is shown.
@@ -76,7 +55,8 @@ final class StackController {
     @ObservationIgnored var onPermissionPrompt: () -> Void = {}
     /// Overlay-local (y down), set when the ring opens.
     @ObservationIgnored private(set) var ringCenter = CGPoint.zero
-    @ObservationIgnored private var screenSize = CGSize.zero
+    @ObservationIgnored var screenSize = CGSize.zero
+    @ObservationIgnored var platterRadius = 0.0
     @ObservationIgnored var scale = 2.0
     @ObservationIgnored private var pendingItem: InnerItem?
     /// Bumped on every open/close: a read that finishes after that is dropped.
@@ -109,6 +89,9 @@ final class StackController {
         thumbnailTask?.cancel()
         thumbnailTask = nil
         thumbnails = [:]
+        hoveredEntryURL = nil
+        quickLookEntry = nil
+        quickLookPlacement = nil
         pendingItem = nil
         target = nil
     }
@@ -208,6 +191,7 @@ final class StackController {
             let next = Target(
                 item: item, folder: folder, style: style, entries: all, visibleCount: visible, placement: placement,
                 slotY: slot.centre.y, screenHeight: Double(screenSize.height), permissionDenied: permissionDenied)
+            self.platterRadius = platterRadius
             onShow(Self.area(of: next))
             target = next
             if !permissionDenied, StackThumbnailPolicy.loadEnabled() {
@@ -226,7 +210,7 @@ final class StackController {
     }
 
     /// What `target` draws: its panel, and for a fan the full column its icons rise along.
-    private static func area(of target: Target) -> CGRect {
+    static func area(of target: Target) -> CGRect {
         let p = target.placement
         let panel = CGRect(x: p.x, y: p.y, width: p.width, height: p.height)
         guard !target.permissionDenied, target.style == .fan else { return panel }

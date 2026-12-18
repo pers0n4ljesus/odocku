@@ -264,6 +264,16 @@ public enum GlassTokens {
         public static let thumbnailShadowOpacity: Double = 0.25
         public static let thumbnailShadowRadius: CGFloat = 3
         public static let thumbnailShadowY: CGFloat = 1
+
+        public static let quickLookSize = CGSize(width: 420, height: 420)
+        public static let quickLookGap: CGFloat = 12
+        public static let quickLookPadding: CGFloat = 12
+        public static let quickLookHeaderHeight: CGFloat = 28
+        public static let quickLookHeaderSpacing: CGFloat = 8
+        public static let quickLookContentCorner: CGFloat = 14
+        public static let selectionStrokeWidth: CGFloat = 2
+        public static let selectionCorner: CGFloat = 10
+        public static let selectionFillOpacity: Double = 0.14
     }
 
     /// Menu bar extra (stock menu; only the header icon is sized here).

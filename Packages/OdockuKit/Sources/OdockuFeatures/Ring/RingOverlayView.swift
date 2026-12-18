@@ -56,10 +56,30 @@ struct RingOverlayView: View {
             }
             if let target = stacks.target {
                 StackPanelView(
-                    target: target, thumbnails: stacks.thumbnails, onOpen: onOpenStackEntry,
-                    onOpenFolder: onOpenStackFolder, onOpenPrivacySettings: onOpenStackPrivacySettings
+                    target: target,
+                    thumbnails: stacks.thumbnails,
+                    selectedURL: stacks.quickLookEntry?.url,
+                    onHoverEntry: { stacks.hoveredEntryURL = $0 },
+                    onOpen: onOpenStackEntry,
+                    onOpenFolder: onOpenStackFolder,
+                    onOpenPrivacySettings: onOpenStackPrivacySettings
                 )
                 .id(target.item.id)
+                if let entry = stacks.quickLookEntry, let placement = stacks.quickLookPlacement {
+                    let index = target.entries.firstIndex { $0.url == entry.url }
+                    StackQuickLookView(
+                        entry: entry,
+                        index: index,
+                        total: target.entries.count,
+                        placement: placement,
+                        stackCenterX: target.placement.x + target.placement.width / 2,
+                        onOpen: onOpenStackEntry,
+                        onClose: {
+                            stacks.closeQuickLook()
+                            model.clearDeferredHover()
+                        }
+                    )
+                }
             }
         }
         .frame(width: screenSize.width, height: screenSize.height)
