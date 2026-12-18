@@ -85,23 +85,36 @@ extension RingPanelController {
                 }
                 return true
             }
-            if !stacks.isQuickLookOpen,
+            let isZoomIn =
                 StackExplorerShortcuts.matches(.zoomIn, keyCode: keyCode, modifiers: comboMods)
-                    || (flags == .command && (chars == "=" || chars == "+"))
-                    || (flags == [.command, .shift] && chars == "+")
-            {
-                stacks.adjustThumbnailSize(by: StackExplorerShortcuts.iconSizeStep)
-                return true
-            }
-            if !stacks.isQuickLookOpen,
+                || (flags == .command && (chars == "=" || chars == "+"))
+                || (flags == [.command, .shift] && chars == "+")
+            let isZoomOut =
                 StackExplorerShortcuts.matches(.zoomOut, keyCode: keyCode, modifiers: comboMods)
-                    || (flags == .command && (chars == "-" || chars == "_"))
-            {
-                stacks.adjustThumbnailSize(by: -StackExplorerShortcuts.iconSizeStep)
+                || (flags == .command && (chars == "-" || chars == "_"))
+            let isZoomReset = flags == .command && chars == "0"
+            if isZoomIn {
+                if stacks.isQuickLookOpen {
+                    stacks.adjustQuickLookZoom(by: StackQuickLookLayout.zoomStep)
+                } else {
+                    stacks.adjustThumbnailSize(by: StackExplorerShortcuts.iconSizeStep)
+                }
                 return true
             }
-            if !stacks.isQuickLookOpen, flags == .command, chars == "0" {
-                stacks.resetThumbnailSize()
+            if isZoomOut {
+                if stacks.isQuickLookOpen {
+                    stacks.adjustQuickLookZoom(by: -StackQuickLookLayout.zoomStep)
+                } else {
+                    stacks.adjustThumbnailSize(by: -StackExplorerShortcuts.iconSizeStep)
+                }
+                return true
+            }
+            if isZoomReset {
+                if stacks.isQuickLookOpen {
+                    stacks.resetQuickLookZoom()
+                } else {
+                    stacks.resetThumbnailSize()
+                }
                 return true
             }
             if !target.permissionDenied {

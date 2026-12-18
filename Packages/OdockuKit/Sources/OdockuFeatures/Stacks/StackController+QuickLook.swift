@@ -32,15 +32,19 @@ extension StackController {
     func openQuickLook(for entry: StackEntry, in targetID: String) {
         guard let target = target(for: targetID), !target.permissionDenied else { return }
         activeTargetID = targetID
+        if quickLookEntry?.url != entry.url {
+            quickLookZoom = StackQuickLookLayout.defaultZoom
+        }
         if quickLookPlacement == nil || quickLookTargetID != targetID {
             let area = Self.area(of: target)
+            let preferredSize = quickLookCustomSize ?? S.quickLookSize
             let placement = StackQuickLookLayout.place(
                 screen: (Double(screenSize.width), Double(screenSize.height)),
                 stackFrame: (Double(area.minX), Double(area.minY), Double(area.width), Double(area.height)),
                 stackSide: target.placement.side,
                 ringCenter: (Double(ringCenter.x), Double(ringCenter.y)),
                 platterRadius: platterRadius,
-                preferredSize: (Double(S.quickLookSize.width), Double(S.quickLookSize.height)),
+                preferredSize: (Double(preferredSize.width), Double(preferredSize.height)),
                 gap: Double(S.quickLookGap),
                 margin: Double(S.screenMargin)
             )
@@ -55,6 +59,7 @@ extension StackController {
         quickLookEntry = nil
         quickLookPlacement = nil
         quickLookTargetID = nil
+        quickLookZoom = StackQuickLookLayout.defaultZoom
     }
 
     func moveQuickLook(_ direction: PreviewGrid.Direction) -> Bool {
@@ -79,7 +84,11 @@ extension StackController {
                 isGrid: target.style == .grid
             )
         else { return false }
-        quickLookEntry = target.entries[nextIndex]
+        let nextEntry = target.entries[nextIndex]
+        if nextEntry.url != quickLookEntry?.url {
+            quickLookZoom = StackQuickLookLayout.defaultZoom
+        }
+        quickLookEntry = nextEntry
         if target.style == .fan, target.visibleCount > 0 {
             if nextIndex < target.offset {
                 target.offset = nextIndex
@@ -94,5 +103,31 @@ extension StackController {
 
     func openQuickLookEntry() -> URL? {
         quickLookEntry?.url
+    }
+
+    func resizeQuickLook(to size: CGSize) {
+        guard let current = quickLookPlacement else { return }
+        let resized = StackQuickLookLayout.resized(
+            placement: current,
+            to: (Double(size.width), Double(size.height)),
+            screen: (Double(screenSize.width), Double(screenSize.height)),
+            ringCenter: (Double(ringCenter.x), Double(ringCenter.y)),
+            margin: Double(S.screenMargin)
+        )
+        quickLookCustomSize = CGSize(width: resized.width, height: resized.height)
+        quickLookPlacement = resized
+        onShow(CGRect(x: resized.x, y: resized.y, width: resized.width, height: resized.height))
+    }
+
+    func adjustQuickLookZoom(by delta: Double) {
+        setQuickLookZoom(quickLookZoom + delta)
+    }
+
+    func setQuickLookZoom(_ zoom: Double) {
+        quickLookZoom = StackQuickLookLayout.clampedZoom(zoom)
+    }
+
+    func resetQuickLookZoom() {
+        quickLookZoom = StackQuickLookLayout.defaultZoom
     }
 }

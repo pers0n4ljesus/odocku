@@ -146,4 +146,81 @@ struct StackQuickLookLayoutTests {
         #expect(StackQuickLookLayout.nextIndex(current: 0, count: 5, direction: .down, columns: 1, isGrid: false) == 0)
         #expect(StackQuickLookLayout.nextIndex(current: 4, count: 5, direction: .up, columns: 1, isGrid: false) == 4)
     }
+
+    @Test func clampedZoomBoundsAndNonFinite() {
+        #expect(StackQuickLookLayout.clampedZoom(0.1) == StackQuickLookLayout.minZoom)
+        #expect(StackQuickLookLayout.clampedZoom(0.5) == 0.5)
+        #expect(StackQuickLookLayout.clampedZoom(1.75) == 1.75)
+        #expect(StackQuickLookLayout.clampedZoom(4.0) == 4.0)
+        #expect(StackQuickLookLayout.clampedZoom(9.0) == StackQuickLookLayout.maxZoom)
+        #expect(StackQuickLookLayout.clampedZoom(.nan) == StackQuickLookLayout.defaultZoom)
+        #expect(StackQuickLookLayout.clampedZoom(.infinity) == StackQuickLookLayout.defaultZoom)
+        #expect(StackQuickLookLayout.clampedZoom(-.infinity) == StackQuickLookLayout.defaultZoom)
+    }
+
+    @Test func resizedClampsSizeAndAnchorsTrailingEdge() {
+        let initial = StackQuickLookLayout.Placement(x: 900, y: 200, width: 420, height: 420)
+        let expanded = StackQuickLookLayout.resized(
+            placement: initial,
+            to: (600, 560),
+            screen: (1920, 1080),
+            ringCenter: (500, 500),
+            margin: 12
+        )
+        #expect(expanded == StackQuickLookLayout.Placement(x: 900, y: 200, width: 600, height: 560))
+
+        let tooSmall = StackQuickLookLayout.resized(
+            placement: initial,
+            to: (100, 120),
+            screen: (1920, 1080),
+            ringCenter: (500, 500),
+            margin: 12
+        )
+        #expect(
+            tooSmall
+                == StackQuickLookLayout.Placement(
+                    x: 900,
+                    y: 200,
+                    width: StackQuickLookLayout.minSize.width,
+                    height: StackQuickLookLayout.minSize.height
+                ))
+
+        let clampedEdges = StackQuickLookLayout.resized(
+            placement: StackQuickLookLayout.Placement(x: 1100, y: 700, width: 420, height: 420),
+            to: (1000, 600),
+            screen: (1440, 900),
+            ringCenter: (500, 500),
+            margin: 12
+        )
+        #expect(clampedEdges.width == 1000)
+        #expect(clampedEdges.height == 600)
+        #expect(clampedEdges.x + clampedEdges.width == 1440 - 12)
+        #expect(clampedEdges.y + clampedEdges.height == 900 - 12)
+    }
+
+    @Test func resizedAnchorsRightEdgeWhenOnLeadingSide() {
+        let initial = StackQuickLookLayout.Placement(x: 300, y: 200, width: 420, height: 420)
+        let expanded = StackQuickLookLayout.resized(
+            placement: initial,
+            to: (520, 480),
+            screen: (1920, 1080),
+            ringCenter: (1000, 500),
+            margin: 12
+        )
+        #expect(expanded.x + expanded.width == initial.x + initial.width)
+        #expect(expanded.x == 200)
+        #expect(expanded.y == 200)
+        #expect(expanded.width == 520)
+        #expect(expanded.height == 480)
+
+        let clampedLeft = StackQuickLookLayout.resized(
+            placement: initial,
+            to: (800, 480),
+            screen: (1920, 1080),
+            ringCenter: (1000, 500),
+            margin: 12
+        )
+        #expect(clampedLeft.x == 12)
+        #expect(clampedLeft.width == 800)
+    }
 }

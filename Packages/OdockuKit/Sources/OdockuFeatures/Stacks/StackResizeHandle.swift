@@ -1,3 +1,4 @@
+import AppKit
 import OdockuCore
 import OdockuDesign
 import SwiftUI
@@ -10,6 +11,7 @@ struct StackResizeHandle: View {
 
     @State private var isHovered = false
     @State private var startSize: CGSize?
+    @State private var startMouseLocation: NSPoint?
     private typealias S = GlassTokens.Stack
 
     var body: some View {
@@ -24,17 +26,25 @@ struct StackResizeHandle: View {
         .onHover { isHovered = $0 }
         .gesture(
             DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                .onChanged { value in
-                    let base = startSize ?? currentSize
-                    if startSize == nil { startSize = base }
+                .onChanged { _ in
+                    let baseSize = startSize ?? currentSize
+                    let startMouse = startMouseLocation ?? NSEvent.mouseLocation
+                    if startSize == nil {
+                        startSize = baseSize
+                        startMouseLocation = startMouse
+                    }
+                    let currentMouse = NSEvent.mouseLocation
+                    let dx = currentMouse.x - startMouse.x
+                    let dy = startMouse.y - currentMouse.y  // NSEvent.mouseLocation is y-up; panel height grows downward
                     onResize(
                         CGSize(
-                            width: base.width + sign * value.translation.width,
-                            height: base.height + value.translation.height
+                            width: baseSize.width + sign * dx,
+                            height: baseSize.height + dy
                         ))
                 }
                 .onEnded { _ in
                     startSize = nil
+                    startMouseLocation = nil
                 }
         )
         .accessibilityLabel("Resize panel")

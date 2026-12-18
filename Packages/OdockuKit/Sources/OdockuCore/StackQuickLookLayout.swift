@@ -65,6 +65,42 @@ public enum StackQuickLookLayout {
         return Placement(x: x, y: y, width: width, height: height)
     }
 
+    public static let minSize = (width: 280.0, height: 260.0)
+    public static let minZoom: Double = 0.5
+    public static let maxZoom: Double = 4.0
+    public static let defaultZoom: Double = 1.0
+    public static let zoomStep: Double = 0.25
+
+    public static func clampedZoom(_ zoom: Double) -> Double {
+        guard zoom.isFinite else { return defaultZoom }
+        return min(max(zoom, minZoom), maxZoom)
+    }
+
+    public static func resized(
+        placement: Placement,
+        to size: (width: Double, height: Double),
+        screen: (width: Double, height: Double),
+        ringCenter: (x: Double, y: Double),
+        margin: Double
+    ) -> Placement {
+        let maxWidth = max(minSize.width, screen.width - 2 * margin)
+        let maxHeight = max(minSize.height, screen.height - 2 * margin)
+        let rawWidth = size.width.isFinite ? size.width : minSize.width
+        let rawHeight = size.height.isFinite ? size.height : minSize.height
+        let width = min(max(rawWidth, minSize.width), maxWidth)
+        let height = min(max(rawHeight, minSize.height), maxHeight)
+
+        let isLeading = placement.x + placement.width / 2 < ringCenter.x
+        let rawX = isLeading ? (placement.x + placement.width - width) : placement.x
+        let maxX = max(margin, screen.width - margin - width)
+        let x = min(max(rawX, margin), maxX)
+
+        let maxY = max(margin, screen.height - margin - height)
+        let y = min(max(placement.y, margin), maxY)
+
+        return Placement(x: x, y: y, width: width, height: height)
+    }
+
     public static func nextIndex(
         current: Int?,
         count: Int,

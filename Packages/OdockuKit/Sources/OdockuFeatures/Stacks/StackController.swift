@@ -17,6 +17,8 @@ final class StackController {
     var quickLookEntry: StackEntry?
     var quickLookPlacement: StackQuickLookLayout.Placement?
     var quickLookTargetID: String?
+    var quickLookZoom: Double = StackQuickLookLayout.defaultZoom
+    var quickLookCustomSize: CGSize?
     var stackIconSize: Double = StackExplorerShortcuts.loadIconSize()
     /// Cached once on stack open/reload/copy so context menus don't run pasteboard IPC in view bodies.
     var hasClipboardFiles = false
@@ -110,6 +112,7 @@ final class StackController {
         thumbnailLRU.removeAll()
         hoveredEntryURL = nil
         closeQuickLook()
+        quickLookCustomSize = nil
         activeTargetID = nil
         targets = []
     }

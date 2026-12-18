@@ -69,17 +69,26 @@ struct RingOverlayView: View {
             {
                 let index = target.entries.firstIndex { $0.url == entry.url }
                 let actions = stackActions(target.id)
+                let side: PreviewPanelLayout.Side =
+                    (placement.x + placement.width / 2 < ringCenter.x) ? .leading : .trailing
                 StackQuickLookView(
                     entry: entry,
                     index: index,
                     total: target.entries.count,
                     placement: placement,
                     stackCenterX: target.placement.x + target.placement.width / 2,
+                    side: side,
+                    zoom: stacks.quickLookZoom,
                     onOpen: actions.onOpen,
                     onClose: {
                         stacks.closeQuickLook()
                         model.clearDeferredHover()
-                    }
+                    },
+                    onZoomIn: { stacks.adjustQuickLookZoom(by: StackQuickLookLayout.zoomStep) },
+                    onZoomOut: { stacks.adjustQuickLookZoom(by: -StackQuickLookLayout.zoomStep) },
+                    onResetZoom: { stacks.resetQuickLookZoom() },
+                    onZoomChanged: { stacks.setQuickLookZoom($0) },
+                    onResize: { stacks.resizeQuickLook(to: $0) }
                 )
             }
         }

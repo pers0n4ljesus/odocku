@@ -9,8 +9,15 @@ struct StackQuickLookView: View {
     let total: Int
     let placement: StackQuickLookLayout.Placement
     let stackCenterX: Double
+    let side: PreviewPanelLayout.Side
+    let zoom: Double
     let onOpen: (URL) -> Void
     let onClose: () -> Void
+    let onZoomIn: () -> Void
+    let onZoomOut: () -> Void
+    let onResetZoom: () -> Void
+    let onZoomChanged: (Double) -> Void
+    let onResize: (CGSize) -> Void
 
     @State private var shown = RingMotion.reduceMotion
     private typealias S = GlassTokens.Stack
@@ -18,6 +25,7 @@ struct StackQuickLookView: View {
     var body: some View {
         let centerX = placement.x + placement.width / 2
         let slide = (centerX >= stackCenterX ? -1 : 1) * S.slideDistance
+        let zoomPercent = Int((zoom * 100).rounded())
         VStack(spacing: S.quickLookHeaderSpacing) {
             HStack(spacing: S.quickLookHeaderSpacing) {
                 Text(entry.name)
@@ -31,6 +39,35 @@ struct StackQuickLookView: View {
                         .fixedSize()
                 }
                 Spacer(minLength: S.quickLookHeaderSpacing)
+                HStack(spacing: S.quickLookZoomButtonGap) {
+                    Button(action: onZoomOut) {
+                        Image(systemName: "minus.magnifyingglass")
+                            .frame(width: S.headerButtonSize, height: S.headerButtonSize)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(zoom <= StackQuickLookLayout.minZoom)
+                    .help("Zoom Out (⌘-)")
+                    .accessibilityLabel("Zoom Out")
+
+                    Button(action: onResetZoom) {
+                        Text("\(zoomPercent)%")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .fixedSize()
+                    }
+                    .buttonStyle(.plain)
+                    .help("Reset Zoom (⌘0)")
+                    .accessibilityLabel("Reset Zoom, \(zoomPercent) percent")
+
+                    Button(action: onZoomIn) {
+                        Image(systemName: "plus.magnifyingglass")
+                            .frame(width: S.headerButtonSize, height: S.headerButtonSize)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(zoom >= StackQuickLookLayout.maxZoom)
+                    .help("Zoom In (⌘+)")
+                    .accessibilityLabel("Zoom In")
+                }
                 Button {
                     onOpen(entry.url)
                 } label: {
@@ -50,12 +87,20 @@ struct StackQuickLookView: View {
             }
             .frame(height: S.quickLookHeaderHeight)
 
-            QLPreviewViewRepresentable(url: entry.url)
+            QLPreviewViewRepresentable(url: entry.url, zoom: zoom, onZoomChange: onZoomChanged)
                 .clipShape(RoundedRectangle(cornerRadius: S.quickLookContentCorner, style: .continuous))
         }
         .padding(S.quickLookPadding)
         .frame(width: placement.width, height: placement.height)
         .ringSurface(.regular, in: RoundedRectangle(cornerRadius: S.gridCorner, style: .continuous))
+        .overlay(alignment: side == .leading ? .bottomLeading : .bottomTrailing) {
+            StackResizeHandle(
+                currentSize: CGSize(width: placement.width, height: placement.height),
+                side: side,
+                onResize: onResize
+            )
+            .padding(S.quickLookPadding * 0.5)
+        }
         .contentShape(Rectangle())
         .onTapGesture {}  // clicks inside never dismiss the ring
         .position(x: centerX + (shown ? 0 : slide), y: placement.y + placement.height / 2)

@@ -305,6 +305,7 @@ public enum GlassTokens {
         public static let quickLookPadding: CGFloat = 12
         public static let quickLookHeaderHeight: CGFloat = 28
         public static let quickLookHeaderSpacing: CGFloat = 8
+        public static let quickLookZoomButtonGap: CGFloat = 2
         public static let quickLookContentCorner: CGFloat = 14
         public static let selectionStrokeWidth: CGFloat = 2
         public static let selectionCorner: CGFloat = 10
