@@ -14,7 +14,7 @@ public struct RingGeometry: Sendable, Equatable {
     /// The Dock's default `tilesize` when the preference is missing.
     public static let defaultSlot: Double = 48
     public static let itemGap: Double = 6
-    public static let hubDiameterInSlots: Double = 1.75
+    public static let hubDiameterInSlots: Double = 2.25
     public static let innerDiameterInSlots: Double = 0.6
     /// See-through gap between neighbouring glass bands (and between the hub and the band around it).
     public static let bandGap: Double = 6
@@ -30,12 +30,17 @@ public struct RingGeometry: Sendable, Equatable {
     /// Set when a second, concentric ring surrounds the first: the second track's radius. The first track
     /// then sits one band stride inside it instead of fitting its content.
     public let outerTrackRadius: Double?
+    /// Number of inner-ring items (0 when unknown/empty); widens the inner ring if needed to avoid crowding.
+    public let innerCount: Int
 
-    public init(units: Double, slotSize: Double, hasInnerRing: Bool, outerTrackRadius: Double? = nil) {
+    public init(
+        units: Double, slotSize: Double, hasInnerRing: Bool, outerTrackRadius: Double? = nil, innerCount: Int = 0
+    ) {
         self.units = max(0, units)
         self.slotSize = Self.clampedSlot(slotSize)
         self.hasInnerRing = hasInnerRing
         self.outerTrackRadius = outerTrackRadius.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        self.innerCount = max(0, innerCount)
     }
 
     public static func clampedSlot(_ value: Double) -> Double {
@@ -51,7 +56,11 @@ public struct RingGeometry: Sendable, Equatable {
     public var innerItemDiameter: Double { (slotSize * Self.innerDiameterInSlots).rounded() }
     public var innerBandInnerRadius: Double { hubRadius + Self.bandGap * scale }
     public var innerItemRadius: Double {
-        innerBandInnerRadius + Self.innerBandPadding * scale + innerItemDiameter / 2
+        let base = innerBandInnerRadius + Self.innerBandPadding * scale + innerItemDiameter / 2
+        guard innerCount > 0 else { return base }
+        let innerPitch = innerItemDiameter + Self.itemGap * scale
+        let fitted = Double(innerCount) * innerPitch / (2 * .pi)
+        return max(base, fitted)
     }
     public var innerBandOuterRadius: Double {
         innerItemRadius + innerItemDiameter / 2 + Self.innerBandPadding * scale
@@ -109,8 +118,10 @@ public struct RingGeometry: Sendable, Equatable {
 
     /// Most track units a single ring holds without its platter exceeding `maxPlatterRadius`. A ring never
     /// shrinks below its minimum track, so the result is at least what that holds.
-    public static func capacity(maxPlatterRadius: Double, slotSize: Double, hasInnerRing: Bool) -> Int {
-        let g = RingGeometry(units: 0, slotSize: slotSize, hasInnerRing: hasInnerRing)
+    public static func capacity(
+        maxPlatterRadius: Double, slotSize: Double, hasInnerRing: Bool, innerCount: Int = 0
+    ) -> Int {
+        let g = RingGeometry(units: 0, slotSize: slotSize, hasInnerRing: hasInnerRing, innerCount: innerCount)
         let track = max(g.minTrackRadius, trackRadius(maxPlatterRadius: maxPlatterRadius, slotSize: slotSize))
         return capacity(trackRadius: track, slotSize: slotSize)
     }

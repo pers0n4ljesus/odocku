@@ -14,21 +14,24 @@ extension RingViewModel {
     /// Lays out the first (and second) ring for the current page.
     func layOutRings(slotSize: Double) {
         let hasInner = !model.innerEntries.isEmpty
+        let innerCount = model.innerEntries.count
         let first = overflow.firstRingEntries(page: page, all: model.outerEntries)
         secondPlacements = []
         secondStep = 0
         switch overflow.kind {
         case .single:
             placements = RingLayout.place(first)
-            geometry = RingGeometry(units: RingLayout.units(first), slotSize: slotSize, hasInnerRing: hasInner)
+            geometry = RingGeometry(
+                units: RingLayout.units(first), slotSize: slotSize, hasInnerRing: hasInner, innerCount: innerCount)
         case .pages:
             placements = RingLayout.place(first, totalUnits: Double(overflow.capacity))
-            geometry = RingGeometry(units: Double(overflow.capacity), slotSize: slotSize, hasInnerRing: hasInner)
+            geometry = RingGeometry(
+                units: Double(overflow.capacity), slotSize: slotSize, hasInnerRing: hasInner, innerCount: innerCount)
         case .secondRing:
             placements = RingLayout.place(first, totalUnits: Double(overflow.capacity))
             geometry = RingGeometry(
                 units: Double(overflow.capacity), slotSize: slotSize, hasInnerRing: hasInner,
-                outerTrackRadius: overflow.secondTrackRadius)
+                outerTrackRadius: overflow.secondTrackRadius, innerCount: innerCount)
             let second = overflow.secondRingEntries(page: page)
             let units = max(RingLayout.units(second), Double(overflow.secondCapacity))
             secondPlacements = RingLayout.place(second, totalUnits: units)

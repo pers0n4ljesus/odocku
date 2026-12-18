@@ -41,19 +41,49 @@ public struct LiveSystemStatsService: SystemStatsService {
 
     public func gpuBusyFraction() -> Double? {
         var iterator: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &iterator) == KERN_SUCCESS
+        guard
+            IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &iterator)
+                == KERN_SUCCESS
         else { return nil }
         defer { IOObjectRelease(iterator) }
         var best: Double?
         while case let service = IOIteratorNext(iterator), service != 0 {
             defer { IOObjectRelease(service) }
             guard
-                let stats = IORegistryEntryCreateCFProperty(service, "PerformanceStatistics" as CFString, kCFAllocatorDefault, 0)?
+                let stats = IORegistryEntryCreateCFProperty(
+                    service, "PerformanceStatistics" as CFString, kCFAllocatorDefault, 0)?
                     .takeRetainedValue() as? [String: Any]
             else { continue }
             let value = (stats["Device Utilization %"] ?? stats["GPU Activity(%)"]) as? NSNumber
             if let percent = SystemStats.gpuFraction(percent: value?.doubleValue) { best = max(best ?? 0, percent) }
         }
         return best
+    }
+
+    public func networkCounters() -> NetworkCounters? {
+        var head: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&head) == 0, let first = head else { return nil }
+        defer { freeifaddrs(first) }
+        var rx: UInt64 = 0
+        var tx: UInt64 = 0
+        var found = false
+        var cursor: UnsafeMutablePointer<ifaddrs>? = first
+        while let pointer = cursor {
+            defer { cursor = pointer.pointee.ifa_next }
+            let ifa = pointer.pointee
+            let flags = ifa.ifa_flags
+            guard (flags & UInt32(IFF_UP)) != 0,
+                (flags & UInt32(IFF_LOOPBACK)) == 0,
+                let addr = ifa.ifa_addr, addr.pointee.sa_family == UInt8(AF_LINK),
+                let dataPtr = ifa.ifa_data,
+                let namePtr = ifa.ifa_name
+            else { continue }
+            guard NetworkSpeed.isCountedInterface(String(cString: namePtr)) else { continue }
+            let data = dataPtr.assumingMemoryBound(to: if_data.self).pointee
+            rx &+= UInt64(data.ifi_ibytes)
+            tx &+= UInt64(data.ifi_obytes)
+            found = true
+        }
+        return found ? NetworkCounters(rxBytes: rx, txBytes: tx) : nil
     }
 }

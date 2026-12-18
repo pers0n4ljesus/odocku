@@ -47,7 +47,7 @@ public struct RingOverflow: Equatable, Sendable {
 
     public static func plan(
         appEntries: [RingEntry], tail: [RingEntry], mode: RingFullMode, slotSize: Double, hasInnerRing: Bool,
-        maxPlatterRadius: Double?
+        maxPlatterRadius: Double?, innerCount: Int = 0
     ) -> RingOverflow {
         func make(
             _ kind: Kind, first: [RingEntry] = [], chunks: [[RingEntry]] = [], capacity: Int = 0,
@@ -59,12 +59,14 @@ public struct RingOverflow: Equatable, Sendable {
         }
         guard let maxPlatterRadius, maxPlatterRadius.isFinite, maxPlatterRadius > 0 else { return make(.single) }
         let capacity = RingGeometry.capacity(
-            maxPlatterRadius: maxPlatterRadius, slotSize: slotSize, hasInnerRing: hasInnerRing)
+            maxPlatterRadius: maxPlatterRadius, slotSize: slotSize, hasInnerRing: hasInnerRing,
+            innerCount: innerCount)
         guard RingLayout.units(appEntries + tail) > Double(capacity) + epsilon else { return make(.single) }
         let tailUnits = RingLayout.units(tail)
 
         if mode == .secondRing {
-            let probe = RingGeometry(units: 0, slotSize: slotSize, hasInnerRing: hasInnerRing)
+            let probe = RingGeometry(
+                units: 0, slotSize: slotSize, hasInnerRing: hasInnerRing, innerCount: innerCount)
             let second = RingGeometry.trackRadius(maxPlatterRadius: maxPlatterRadius, slotSize: slotSize)
             let first = second - probe.bandStride
             // On a screen too small for two rings the first would shrink below its minimum: page instead.

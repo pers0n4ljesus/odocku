@@ -107,7 +107,8 @@ final class RingViewModel {
             options: .load(from: defaults, dividerSpan: GlassTokens.Ring.dividerSpan))
         overflow = RingOverflow.plan(
             appEntries: model.appEntries, tail: model.tailEntries, mode: RingFullMode.load(),
-            slotSize: slotSize, hasInnerRing: !model.innerEntries.isEmpty, maxPlatterRadius: maxPlatterRadius)
+            slotSize: slotSize, hasInnerRing: !model.innerEntries.isEmpty, maxPlatterRadius: maxPlatterRadius,
+            innerCount: model.innerEntries.count)
         page = overflow.clamped(page: page)
         layOutRings(slotSize: slotSize)
         innerPlacements = RingLayout.place(
@@ -141,7 +142,9 @@ final class RingViewModel {
     var hubSubtitle: String? {
         if hoveredID == RingItem.bin.id { return BinText.subtitle(count: binCount) }
         guard let id = hoveredID, case .app(let app, _)? = model.item(id: id), app.isRunning else { return nil }
-        if let preview = previewCount, preview.id == id { return preview.count == 1 ? "1 window" : "\(preview.count) windows" }
+        if let preview = previewCount, preview.id == id {
+            return preview.count == 1 ? "1 window" : "\(preview.count) windows"
+        }
         return "Running"
     }
 

@@ -22,4 +22,6 @@ extension SettingsKey {
     public static let recentAppsCount = "recentAppsCount"
     /// Bool, default true. Dot under running apps.
     public static let runningDots = "runningDots"
+    /// Bool, default true. Live download/upload throughput in the centre hub.
+    public static let showHubNetworkSpeed = "showHubNetworkSpeed"
 }

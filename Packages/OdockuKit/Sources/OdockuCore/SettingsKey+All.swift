@@ -5,7 +5,7 @@ extension SettingsKey {
     public static let all: [String] = [
         showInnerRing, middleClickTrigger, disabledApps, shortcut, shortcutBehaviour, ringAnchor, otherMouseButton,
         hotCorner, hideNativeDock, syncWithMacDock, ownPinnedApps, showWindowPreviews, previewHoverDelay,
-        hubStatsStyle, stacksView, ringFullMode, notificationBadges,
+        hubStatsStyle, showHubNetworkSpeed, stacksView, ringFullMode, notificationBadges,
         showInMenuBar, theme, ringBackground, glassAnimation, dimDesktop, reduceMotion, onboardingSeen,
         iconSize, magnification, magnificationAmount,
         showDownloads, showDocuments, showApplicationsFolder,

@@ -14,15 +14,14 @@ struct RingHubView: View {
     private typealias R = GlassTokens.Ring
     private var scale: CGFloat { geometry.slotSize / RingGeometry.referenceSlot }
 
-    private var showStats: Bool { gauges.style != .off && title == nil }
+    private var showStats: Bool { gauges.hasVisibleStats && title == nil }
 
     var body: some View {
         ZStack {
             // Stats sit behind the name and fade (never scale) while an item is hovered.
             Group {
-                switch gauges.style {
-                case .text: RingHubStatsTextView(gauges: gauges, diameter: geometry.hubDiameter)
-                case .off: EmptyView()
+                if gauges.hasVisibleStats {
+                    RingHubStatsTextView(gauges: gauges, diameter: geometry.hubDiameter)
                 }
             }
             .opacity(showStats ? 1 : 0)

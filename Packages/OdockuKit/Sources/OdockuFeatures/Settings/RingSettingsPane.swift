@@ -17,6 +17,7 @@ struct RingSettingsPane: View {
     @AppStorage(SettingsKey.stacksView) private var stacksView: StackViewStyle = .default
 
     @AppStorage(SettingsKey.hubStatsStyle) private var statsStyle: HubStatsStyle = .default
+    @AppStorage(SettingsKey.showHubNetworkSpeed) private var showNetworkSpeed = true
 
     @AppStorage(SettingsKey.runningDots) private var runningDots = true
     @AppStorage(SettingsKey.notificationBadges) private var notificationBadges = true
@@ -86,6 +87,10 @@ struct RingSettingsPane: View {
                 Toggle(isOn: showStats) {
                     Text("Show CPU, GPU and RAM")
                     Text("Live percentages in the centre. Updates only while the ring is open.")
+                }
+                Toggle(isOn: $showNetworkSpeed) {
+                    Text("Show network speed")
+                    Text("Live download and upload throughput in the centre.")
                 }
             }
             Section("Indicators") {

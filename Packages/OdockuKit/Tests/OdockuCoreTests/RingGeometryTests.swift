@@ -6,7 +6,7 @@ import Testing
     @Test func minimumRadiusForFewItems() {
         let g = RingGeometry(units: 3, slotSize: 48, hasInnerRing: true)
         #expect(g.trackRadius == g.minTrackRadius)
-        #expect(g.hubDiameter == 84)
+        #expect(g.hubDiameter == 108)
         #expect(g.innerItemDiameter == 29)
     }
 
@@ -65,5 +65,24 @@ import Testing
     @Test func layoutUnitsCountsDividerSpans() {
         let e: [RingEntry] = [.item(id: "a"), .divider(span: 0.5), .item(id: "b"), .divider(span: 0)]
         #expect(RingLayout.units(e) == 2.5)
+    }
+
+    @Test func widerHubFitsNineInnerItemsWithoutOverlap() {
+        let g = RingGeometry(units: 12, slotSize: 48, hasInnerRing: true, innerCount: 9)
+        let innerPitch = g.innerItemDiameter + RingGeometry.itemGap
+        #expect(2 * .pi * g.innerItemRadius >= 9 * innerPitch)
+        let base = RingGeometry(units: 12, slotSize: 48, hasInnerRing: true)
+        #expect(g.innerItemRadius == base.innerItemRadius)
+    }
+
+    @Test func manyInnerItemsExpandInnerRadiusAndTrack() {
+        let count = 20
+        let base = RingGeometry(units: 8, slotSize: 48, hasInnerRing: true)
+        let crowded = RingGeometry(units: 8, slotSize: 48, hasInnerRing: true, innerCount: count)
+        let innerPitch = crowded.innerItemDiameter + RingGeometry.itemGap
+        #expect(crowded.innerItemRadius > base.innerItemRadius)
+        #expect(abs(2 * .pi * crowded.innerItemRadius - Double(count) * innerPitch) < 1e-9)
+        #expect(crowded.minTrackRadius > base.minTrackRadius)
+        #expect(crowded.outerBandInnerRadius > crowded.innerBandOuterRadius)
     }
 }
