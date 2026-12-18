@@ -21,6 +21,7 @@ struct RingOverlayView: View {
     let onOpen: (RingItem) -> Void
     let onOpenStackEntry: (URL) -> Void
     let onOpenStackFolder: () -> Void
+    let onOpenStackPrivacySettings: () -> Void
     let onDismiss: () -> Void
 
     private typealias M = GlassTokens.Motion
@@ -43,7 +44,8 @@ struct RingOverlayView: View {
                 .frame(width: diameter * platter, height: diameter * platter)
                 .ringSurface(.clear, in: RingGlassShape(edges: model.geometry.glassEdges), role: .platter)
                 .position(
-                    x: pointer.x + platter * (ringCenter.x - pointer.x), y: pointer.y + platter * (ringCenter.y - pointer.y))
+                    x: pointer.x + platter * (ringCenter.x - pointer.x),
+                    y: pointer.y + platter * (ringCenter.y - pointer.y))
             // The content (no glass in it) can use cheap transforms, matched to the platter.
             RingView(model: model, onOpen: onOpen, onDismiss: onDismiss)
                 .rotationEffect(.degrees(shown ? 0 : M.openSpin))
@@ -53,8 +55,11 @@ struct RingOverlayView: View {
                 PreviewPanelView(controller: preview, target: target).id(target.app.id)
             }
             if let target = stacks.target {
-                StackPanelView(target: target, onOpen: onOpenStackEntry, onOpenFolder: onOpenStackFolder)
-                    .id(target.item.id)
+                StackPanelView(
+                    target: target, onOpen: onOpenStackEntry, onOpenFolder: onOpenStackFolder,
+                    onOpenPrivacySettings: onOpenStackPrivacySettings
+                )
+                .id(target.item.id)
             }
         }
         .frame(width: screenSize.width, height: screenSize.height)

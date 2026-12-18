@@ -26,6 +26,12 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Odocku asks Finder to empty the Bin.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Odocku shows files in your Desktop folder when you open it from the ring.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Odocku shows files in your Documents folder when you open it from the ring.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Odocku shows files in your Downloads folder when you open it from the ring.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string></string>
 	<key>SUAllowsAutomaticUpdates</key>

@@ -20,7 +20,8 @@ extension RingPanelController {
         guard let slot = stackSlot(for: inner.id) else { return }
         preview.reset()
         stacks.toggle(
-            item: inner, folder: folder, extraFolders: inner.extraStackFolders(), slot: slot, platterRadius: model.geometry.platterRadius)
+            item: inner, folder: folder, extraFolders: inner.extraStackFolders(), slot: slot,
+            platterRadius: model.geometry.platterRadius)
     }
 
     func openStackEntry(_ url: URL) {
@@ -33,13 +34,21 @@ extension RingPanelController {
         openStackEntry(folder)
     }
 
+    func openFilesAndFoldersPrivacy() {
+        hide()
+        NSWorkspace.shared.open(FolderReadResult.privacySettingsURL)
+    }
+
     /// The list view: a stock menu popped beside the item. The ring stays open if nothing is chosen.
     func presentStackList(_ request: StackController.ListRequest) {
         guard isOpen, let content = panel?.contentView else { return }
         let handler = StackListMenu { [weak self] url in self?.openStackEntry(url) }
         stackMenu = handler
-        handler.menu(folder: request.folder, entries: request.entries)
-            .popUp(positioning: nil, at: viewPoint(fromOverlay: request.point), in: content)
+        handler.menu(
+            folder: request.folder, entries: request.entries, permissionDenied: request.permissionDenied,
+            onOpenPrivacySettings: { [weak self] in self?.openFilesAndFoldersPrivacy() }
+        )
+        .popUp(positioning: nil, at: viewPoint(fromOverlay: request.point), in: content)
         stackMenu = nil
     }
 
@@ -50,7 +59,8 @@ extension RingPanelController {
         func centre(_ placement: RingPlacement, radius: Double, lift: Double = 0) -> CGPoint {
             let point = RingLayout.point(for: placement, radius: radius, center: g.center)
             let v = placement.unitVector
-            return CGPoint(x: origin.x + point.x - g.center.x + v.x * lift, y: origin.y + point.y - g.center.y + v.y * lift)
+            return CGPoint(
+                x: origin.x + point.x - g.center.x + v.x * lift, y: origin.y + point.y - g.center.y + v.y * lift)
         }
         if let slot = model.outerSlot(id: id) {
             let lift = model.popLift
@@ -69,7 +79,9 @@ extension RingPanelController {
     func pointerMoved(toWindowPoint point: NSPoint) {
         guard panel != nil else { return }
         let local = overlayPoint(fromWindow: point)
-        let frame = stacks.target.map { CGRect(x: $0.placement.x, y: $0.placement.y, width: $0.placement.width, height: $0.placement.height) }
+        let frame = stacks.target.map {
+            CGRect(x: $0.placement.x, y: $0.placement.y, width: $0.placement.width, height: $0.placement.height)
+        }
         aim.move(to: local, panel: frame)
     }
 

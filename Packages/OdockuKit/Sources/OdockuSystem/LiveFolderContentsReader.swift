@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import OdockuCore
 import os
@@ -9,14 +10,43 @@ public actor LiveFolderContentsReader: FolderContentsReading {
 
     public init() {}
 
-    public func contents(of folder: URL) async -> [StackEntry] {
-        do {
-            return try Self.read(folder)
-        } catch {
-            if loggedFailures.insert(folder.path).inserted {
-                Self.log.error("Can't read \(folder.path, privacy: .public): \(error.localizedDescription, privacy: .public)")
+    /// Runs off the Swift concurrency cooperative pool so a blocking TCC prompt never stalls cooperative threads or the actor.
+    public nonisolated func probeAccess(of folder: URL) async -> FolderAccessStatus {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(returning: Self.probe(folder))
             }
-            return []
+        }
+    }
+
+    public func readResult(of folder: URL) async -> FolderReadResult {
+        do {
+            return .entries(try Self.read(folder))
+        } catch {
+            if FolderReadResult.isPermissionDenied(error) {
+                return .permissionDenied
+            }
+            if loggedFailures.insert(folder.path).inserted {
+                Self.log.error(
+                    "Can't read \(folder.path, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            }
+            return .entries([])
+        }
+    }
+
+    /// Fast O(1) directory access check; blocks only when macOS presents the TCC Files & Folders consent dialog.
+    public nonisolated static func probe(_ folder: URL) -> FolderAccessStatus {
+        folder.withUnsafeFileSystemRepresentation { path in
+            guard let path else { return .unreadable }
+            if let dir = opendir(path) {
+                closedir(dir)
+                return .granted
+            }
+            let code = errno
+            if code == EPERM || code == EACCES {
+                return .denied
+            }
+            return .unreadable
         }
     }
 

@@ -23,12 +23,31 @@ final class StackController {
         /// The clicked item's centre y; the fan's first icon lines up with it.
         let slotY: Double
         let screenHeight: Double
+        /// True when macOS denied Files & Folders access; renders a glass permission card instead of entries.
+        let permissionDenied: Bool
+
+        init(
+            item: InnerItem, folder: URL, style: StackViewStyle, entries: [StackEntry], visibleCount: Int,
+            offset: Int = 0, placement: PreviewPanelLayout.Placement, slotY: Double, screenHeight: Double,
+            permissionDenied: Bool = false
+        ) {
+            self.item = item
+            self.folder = folder
+            self.style = style
+            self.entries = entries
+            self.visibleCount = visibleCount
+            self.offset = offset
+            self.placement = placement
+            self.slotY = slotY
+            self.screenHeight = screenHeight
+            self.permissionDenied = permissionDenied
+        }
 
         /// What a fan draws now; a grid scrolls itself and draws all.
         var visibleEntries: [StackEntry] {
             style == .fan ? Array(entries.dropFirst(offset).prefix(visibleCount)) : entries
         }
-        var canScroll: Bool { style == .fan && entries.count > visibleCount }
+        var canScroll: Bool { !permissionDenied && style == .fan && entries.count > visibleCount }
     }
 
     /// A list stack is popped as a stock menu by the panel controller.
@@ -37,12 +56,22 @@ final class StackController {
         let entries: [StackEntry]
         /// Overlay-local top corner of the menu, on the side with room.
         let point: CGPoint
+        let permissionDenied: Bool
+
+        init(folder: URL, entries: [StackEntry], point: CGPoint, permissionDenied: Bool = false) {
+            self.folder = folder
+            self.entries = entries
+            self.point = point
+            self.permissionDenied = permissionDenied
+        }
     }
 
     private(set) var target: Target?
     @ObservationIgnored var onList: (ListRequest) -> Void = { _ in }
     /// Called with the area (overlay coordinates) a fan or grid will cover, just before it is shown.
     @ObservationIgnored var onShow: (CGRect) -> Void = { _ in }
+    /// Called when probing folder access blocks long enough to indicate macOS is showing the TCC prompt.
+    @ObservationIgnored var onPermissionPrompt: () -> Void = {}
     /// Overlay-local (y down), set when the ring opens.
     @ObservationIgnored private(set) var ringCenter = CGPoint.zero
     @ObservationIgnored private var screenSize = CGSize.zero
@@ -71,7 +100,8 @@ final class StackController {
 
     /// Click on a folder item: opens its stack, or closes it when it is the one already open.
     func toggle(
-        item: InnerItem, folder: URL, extraFolders: [URL] = [], slot: (centre: CGPoint, halfExtent: Double), platterRadius: Double,
+        item: InnerItem, folder: URL, extraFolders: [URL] = [], slot: (centre: CGPoint, halfExtent: Double),
+        platterRadius: Double,
         style: StackViewStyle = .load()
     ) {
         let wasOpen = (target?.item ?? pendingItem) == item
@@ -80,53 +110,89 @@ final class StackController {
         pendingItem = item
         let token = generation
         Task { [weak self, reader] in
-            var read = await reader.contents(of: folder)
-            for extra in extraFolders where FileManager.default.fileExists(atPath: extra.path) {
-                let known = Set(read.map(\.url.lastPathComponent))
-                read += await reader.contents(of: extra).filter { !known.contains($0.url.lastPathComponent) }
+            let promptTimer = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(S.tccPromptDismissDelay))
+                guard !Task.isCancelled, let self, self.generation == token else { return }
+                self.onPermissionPrompt()
             }
+            let status = await reader.probeAccess(of: folder)
+            promptTimer.cancel()
             guard let self, self.generation == token else { return }
-            self.pendingItem = nil
-            let entries = StackSort.policy(for: item).sorted(read)
-            self.present(item, folder, entries, style, slot, platterRadius)
+            if status == .denied {
+                self.pendingItem = nil
+                self.present(item, folder, [], style, slot, platterRadius, permissionDenied: true)
+                return
+            }
+            switch await reader.readResult(of: folder) {
+            case .permissionDenied:
+                guard self.generation == token else { return }
+                self.pendingItem = nil
+                self.present(item, folder, [], style, slot, platterRadius, permissionDenied: true)
+            case .entries(var read):
+                for extra in extraFolders where FileManager.default.fileExists(atPath: extra.path) {
+                    if case .entries(let more) = await reader.readResult(of: extra) {
+                        let known = Set(read.map(\.url.lastPathComponent))
+                        read += more.filter { !known.contains($0.url.lastPathComponent) }
+                    }
+                }
+                guard self.generation == token else { return }
+                self.pendingItem = nil
+                let entries = StackSort.policy(for: item).sorted(read)
+                self.present(item, folder, entries, style, slot, platterRadius, permissionDenied: false)
+            }
         }
     }
 
     private func present(
         _ item: InnerItem, _ folder: URL, _ all: [StackEntry], _ style: StackViewStyle,
-        _ slot: (centre: CGPoint, halfExtent: Double), _ platterRadius: Double
+        _ slot: (centre: CGPoint, halfExtent: Double), _ platterRadius: Double,
+        permissionDenied: Bool = false
     ) {
         let available = Double(screenSize.height - 2 * S.screenMargin)
         var visible = all.count
         var size: (width: Double, height: Double)
-        switch style {
-        case .fan:
-            visible = StackFanLayout.fittingEntries(
-                requested: all.count, maxItems: S.maxFanItems, step: Double(S.fanStep), availableHeight: available)
-            let fan = StackFanLayout.layout(
-                count: visible + 1, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow),
-                side: .trailing)
-            size = (
-                Double(S.iconSize * S.hoverScale + S.labelGap + S.labelMaxWidth) + fan.maxOffset,
-                Double(visible + 1) * Double(S.fanStep))
-        case .grid:
-            let grid = StackGridLayout(count: all.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
-            size = (
-                max(Double(S.gridMinWidth), Double(grid.columns) * Double(S.gridCellWidth) + 2 * Double(S.gridPadding)),
-                Double(S.gridHeaderHeight) + Double(grid.visibleRows) * Double(S.gridCellHeight) + 2 * Double(S.gridPadding))
-        case .list:
-            size = (Double(S.listEstimate.width), Double(S.listEstimate.height))
+        if permissionDenied && style != .list {
+            visible = 0
+            size = (Double(S.permissionCardWidth), Double(S.permissionCardHeight))
+        } else {
+            switch style {
+            case .fan:
+                visible = StackFanLayout.fittingEntries(
+                    requested: all.count, maxItems: S.maxFanItems, step: Double(S.fanStep), availableHeight: available)
+                let fan = StackFanLayout.layout(
+                    count: visible + 1, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow),
+                    side: .trailing)
+                size = (
+                    Double(S.iconSize * S.hoverScale + S.labelGap + S.labelMaxWidth) + fan.maxOffset,
+                    Double(visible + 1) * Double(S.fanStep)
+                )
+            case .grid:
+                let grid = StackGridLayout(
+                    count: all.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
+                size = (
+                    max(
+                        Double(S.gridMinWidth),
+                        Double(grid.columns) * Double(S.gridCellWidth) + 2 * Double(S.gridPadding)),
+                    Double(S.gridHeaderHeight) + Double(grid.visibleRows) * Double(S.gridCellHeight) + 2
+                        * Double(S.gridPadding)
+                )
+            case .list:
+                size = (Double(S.listEstimate.width), Double(S.listEstimate.height))
+            }
         }
         let placement = PreviewPanelLayout.place(
             screen: (screenSize.width, screenSize.height), ringCenter: (ringCenter.x, ringCenter.y),
             platterRadius: platterRadius, slotCenter: (slot.centre.x, slot.centre.y), slotHalfExtent: slot.halfExtent,
             panel: size, gap: Double(S.gapFromRing), margin: Double(S.screenMargin))
         if style == .list {
-            onList(ListRequest(folder: folder, entries: all, point: CGPoint(x: placement.x, y: placement.y)))
+            onList(
+                ListRequest(
+                    folder: folder, entries: all, point: CGPoint(x: placement.x, y: placement.y),
+                    permissionDenied: permissionDenied))
         } else {
             let next = Target(
-                item: item, folder: folder, style: style, entries: all, visibleCount: visible, placement: placement, slotY: slot.centre.y,
-                screenHeight: Double(screenSize.height))
+                item: item, folder: folder, style: style, entries: all, visibleCount: visible, placement: placement,
+                slotY: slot.centre.y, screenHeight: Double(screenSize.height), permissionDenied: permissionDenied)
             onShow(Self.area(of: next))
             target = next
         }
@@ -145,7 +211,7 @@ final class StackController {
     private static func area(of target: Target) -> CGRect {
         let p = target.placement
         let panel = CGRect(x: p.x, y: p.y, width: p.width, height: p.height)
-        guard target.style == .fan else { return panel }
+        guard !target.permissionDenied, target.style == .fan else { return panel }
         let count = target.visibleCount + 1
         let fan = StackFanLayout.layout(
             count: count, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow), side: p.side)

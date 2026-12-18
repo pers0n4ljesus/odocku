@@ -226,6 +226,13 @@ public enum GlassTokens {
         public static let gridHeaderHeight: CGFloat = 26
         public static let gridMinWidth: CGFloat = 120
         public static let menuIconSize: CGFloat = 16
+        /// If `probeAccess` hasn't returned in this many seconds, macOS is blocking on the TCC Files & Folders prompt.
+        public static let tccPromptDismissDelay: Double = 0.2
+        public static let permissionCardWidth: CGFloat = 300
+        public static let permissionCardHeight: CGFloat = 212
+        public static let permissionCardPadding: CGFloat = 18
+        public static let permissionCardSpacing: CGFloat = 10
+        public static let permissionIconSize: CGFloat = 28
     }
 
     /// Menu bar extra (stock menu; only the header icon is sized here).
@@ -243,7 +250,7 @@ public enum GlassTokens {
 
     /// First-run welcome guide (design: 06-07-menubar-onboarding.png, left window).
     public enum Onboarding {
-        public static let windowSize = CGSize(width: 560, height: 500)
+        public static let windowSize = CGSize(width: 560, height: 530)
         public static let cornerRadius: CGFloat = 28
         public static let padding: CGFloat = 32
         public static let iconSize: CGFloat = 112

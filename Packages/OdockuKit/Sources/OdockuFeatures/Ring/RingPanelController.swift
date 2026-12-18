@@ -71,6 +71,7 @@ public final class RingPanelController {
         }
         preview.onShow = { [weak self] rect in self?.showOnCanvas(rect) }
         stacks.onShow = { [weak self] rect in self?.showOnCanvas(rect) }
+        stacks.onPermissionPrompt = { [weak self] in self?.hide() }
         model.onDragBegan = { [weak self] in self?.showWholeScreenForDrag() }
         model.onBinDrop = { [weak self] urls in self?.handleBinDrop(urls) ?? false }
         model.onPinEdit = { [weak self] edit in self?.apply(edit) }
@@ -95,7 +96,7 @@ public final class RingPanelController {
         let screens = NSScreen.screens
         guard let index = RingPosition.screenIndex(for: mouse, in: screens.map(\.frame)) else { return }
         let screen = screens[index]
-        flushPendingPins() // never drop edits held by a ring that is reopened without closing
+        flushPendingPins()  // never drop edits held by a ring that is reopened without closing
         // Keep the ring out of the camera notch.
         let frame = screen.frame
         screenFrame = frame
@@ -139,6 +140,7 @@ public final class RingPanelController {
             onOpen: { [weak self] item in self?.open(item) },
             onOpenStackEntry: { [weak self] url in self?.openStackEntry(url) },
             onOpenStackFolder: { [weak self] in self?.openStackFolder() },
+            onOpenStackPrivacySettings: { [weak self] in self?.openFilesAndFoldersPrivacy() },
             onDismiss: { [weak self] in self?.cancel() })
         if let hosting {
             hosting.rootView = RingOverlayRoot(overlay: overlay, opening: generation)

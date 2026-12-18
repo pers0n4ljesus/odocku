@@ -60,6 +60,9 @@ targets:
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: ""
         NSAppleEventsUsageDescription: Odocku asks Finder to empty the Bin.
+        NSDownloadsFolderUsageDescription: Odocku shows files in your Downloads folder when you open it from the ring.
+        NSDocumentsFolderUsageDescription: Odocku shows files in your Documents folder when you open it from the ring.
+        NSDesktopFolderUsageDescription: Odocku shows files in your Desktop folder when you open it from the ring.
         # Sparkle (user decision 2026-12-11: appcast on GitHub Pages, DMGs on GitHub Releases).
         # The EdDSA private key lives in the maintainer's login Keychain (account "odocku"), never in the repo.
         SUFeedURL: https://pers0n4ljesus.github.io/odocku/appcast.xml

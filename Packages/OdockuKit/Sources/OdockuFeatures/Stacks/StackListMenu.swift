@@ -8,14 +8,31 @@ import OdockuSystem
 @MainActor
 final class StackListMenu: NSObject, NSMenuDelegate {
     private let onOpen: (URL) -> Void
+    private var onOpenPrivacySettings: (() -> Void)?
     private var folders: [ObjectIdentifier: URL] = [:]
     private typealias S = GlassTokens.Stack
 
     init(onOpen: @escaping (URL) -> Void) { self.onOpen = onOpen }
 
-    func menu(folder: URL, entries: [StackEntry]) -> NSMenu {
+    func menu(
+        folder: URL, entries: [StackEntry], permissionDenied: Bool = false,
+        onOpenPrivacySettings: (() -> Void)? = nil
+    ) -> NSMenu {
+        self.onOpenPrivacySettings = onOpenPrivacySettings
         let menu = NSMenu()
         menu.autoenablesItems = false
+        if permissionDenied {
+            let notice = NSMenuItem(title: "Folder access denied", action: nil, keyEquivalent: "")
+            notice.isEnabled = false
+            menu.addItem(notice)
+            let settings = NSMenuItem(
+                title: "Open Privacy & Security…", action: #selector(openPrivacySettings(_:)), keyEquivalent: "")
+            settings.target = self
+            menu.addItem(settings)
+            menu.addItem(.separator())
+            menu.addItem(openItem(title: "Open in Finder", url: folder, icon: false))
+            return menu
+        }
         for entry in entries { menu.addItem(item(for: entry)) }
         if !entries.isEmpty { menu.addItem(.separator()) }
         menu.addItem(openItem(title: "Open in Finder", url: folder, icon: false))
@@ -45,6 +62,10 @@ final class StackListMenu: NSObject, NSMenuDelegate {
 
     @objc private func choose(_ sender: NSMenuItem) {
         if let url = sender.representedObject as? URL { onOpen(url) }
+    }
+
+    @objc private func openPrivacySettings(_ sender: NSMenuItem) {
+        onOpenPrivacySettings?()
     }
 
     /// Fills a folder's submenu the first time it opens.
