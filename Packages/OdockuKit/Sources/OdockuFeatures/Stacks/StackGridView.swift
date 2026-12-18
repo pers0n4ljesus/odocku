@@ -9,12 +9,13 @@ struct StackGridView: View {
     let target: StackController.Target
     let thumbnails: [URL: CGImage]
     let selectedURL: URL?
-    let onHoverEntry: (URL?) -> Void
-    let onOpen: (URL) -> Void
-    let onOpenFolder: () -> Void
+    let hasClipboardFiles: Bool
+    let actions: StackActions
 
     @State private var shown = RingMotion.reduceMotion
     @State private var hovered: URL?
+    @State private var dropTargetedURL: URL?
+    @State private var isPanelDropTargeted = false
     private typealias S = GlassTokens.Stack
 
     var body: some View {
@@ -25,7 +26,7 @@ struct StackGridView: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                Button(action: onOpenFolder) {
+                Button(action: actions.onOpenFolder) {
                     Image(systemName: "folder").frame(width: S.gridHeaderHeight, height: S.gridHeaderHeight)
                 }
                 .buttonStyle(.plain)
@@ -58,26 +59,42 @@ struct StackGridView: View {
         .padding(S.gridPadding)
         .frame(width: p.width, height: p.height)
         .ringSurface(.regular, in: RoundedRectangle(cornerRadius: S.gridCorner, style: .continuous))
+        .overlay {
+            if isPanelDropTargeted {
+                RoundedRectangle(cornerRadius: S.gridCorner, style: .continuous)
+                    .strokeBorder(Color.accentColor, lineWidth: S.dropStrokeWidth)
+            }
+        }
         .contentShape(Rectangle())
         .onTapGesture {}  // taps on the panel's gaps don't dismiss
+        .dropDestination(for: URL.self) { urls, _ in
+            actions.onDropInto(urls, target.folder)
+        } isTargeted: { targeted in
+            isPanelDropTargeted = targeted
+        }
+        .contextMenu {
+            StackContextMenu.folderItems(
+                for: target.folder, actions: actions, hasClipboardFiles: hasClipboardFiles)
+        }
         .position(x: p.x + p.width / 2 + (shown ? 0 : slide), y: p.y + p.height / 2)
         .animation(S.spring, value: shown)
         .onAppear { shown = true }
     }
 
     private func cell(_ entry: StackEntry) -> some View {
-        let isSelected = selectedURL == entry.url
-        return VStack(spacing: 4) {
+        let isHighlighted = selectedURL == entry.url || dropTargetedURL == entry.url
+        let base = VStack(spacing: 4) {
             StackEntryIconView(url: entry.url, thumbnail: thumbnails[entry.url])
-                .scaleEffect(hovered == entry.url ? S.hoverScale : 1)
+                .scaleEffect(hovered == entry.url || dropTargetedURL == entry.url ? S.hoverScale : 1)
                 .animation(S.spring, value: hovered)
+                .animation(S.spring, value: dropTargetedURL)
             Text(entry.name).font(.caption).lineLimit(2).multilineTextAlignment(.center)
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 2)
         .frame(width: S.gridCellWidth, height: S.gridCellHeight, alignment: .top)
         .background {
-            if isSelected {
+            if isHighlighted {
                 RoundedRectangle(cornerRadius: S.selectionCorner, style: .continuous)
                     .fill(Color.accentColor.opacity(S.selectionFillOpacity))
                     .overlay {
@@ -90,10 +107,39 @@ struct StackGridView: View {
         .onHover { inside in
             let next = inside ? entry.url : (hovered == entry.url ? nil : hovered)
             hovered = next
-            onHoverEntry(next)
+            actions.onHoverEntry(next)
         }
-        .onTapGesture { onOpen(entry.url) }
+        .overlay {
+            StackFileDragSource(
+                url: entry.url,
+                onTap: { actions.onOpen(entry.url) },
+                onDragBegan: actions.onFileDragBegan,
+                onDragEnded: actions.onFileDragEnded
+            )
+        }
+        .contextMenu {
+            StackContextMenu.entryItems(for: entry, actions: actions, hasClipboardFiles: hasClipboardFiles)
+        }
         .accessibilityLabel(entry.name)
         .accessibilityAddTraits(.isButton)
+
+        return applySubfolderDrop(to: base, entry: entry)
+    }
+
+    @ViewBuilder
+    private func applySubfolderDrop<Content: View>(to content: Content, entry: StackEntry) -> some View {
+        if entry.isDirectory {
+            content.dropDestination(for: URL.self) { urls, _ in
+                actions.onDropInto(urls, entry.url)
+            } isTargeted: { targeted in
+                if targeted {
+                    dropTargetedURL = entry.url
+                } else if dropTargetedURL == entry.url {
+                    dropTargetedURL = nil
+                }
+            }
+        } else {
+            content
+        }
     }
 }

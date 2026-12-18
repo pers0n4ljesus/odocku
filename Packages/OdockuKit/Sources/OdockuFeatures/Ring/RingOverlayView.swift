@@ -19,9 +19,7 @@ struct RingOverlayView: View {
     let pointer: CGPoint
     let screenSize: CGSize
     let onOpen: (RingItem) -> Void
-    let onOpenStackEntry: (URL) -> Void
-    let onOpenStackFolder: () -> Void
-    let onOpenStackPrivacySettings: () -> Void
+    let stackActions: StackActions
     let onDismiss: () -> Void
 
     private typealias M = GlassTokens.Motion
@@ -59,10 +57,8 @@ struct RingOverlayView: View {
                     target: target,
                     thumbnails: stacks.thumbnails,
                     selectedURL: stacks.quickLookEntry?.url,
-                    onHoverEntry: { stacks.hoveredEntryURL = $0 },
-                    onOpen: onOpenStackEntry,
-                    onOpenFolder: onOpenStackFolder,
-                    onOpenPrivacySettings: onOpenStackPrivacySettings
+                    hasClipboardFiles: stacks.hasClipboardFiles,
+                    actions: stackActions
                 )
                 .id(target.item.id)
                 if let entry = stacks.quickLookEntry, let placement = stacks.quickLookPlacement {
@@ -73,7 +69,7 @@ struct RingOverlayView: View {
                         total: target.entries.count,
                         placement: placement,
                         stackCenterX: target.placement.x + target.placement.width / 2,
-                        onOpen: onOpenStackEntry,
+                        onOpen: stackActions.onOpen,
                         onClose: {
                             stacks.closeQuickLook()
                             model.clearDeferredHover()

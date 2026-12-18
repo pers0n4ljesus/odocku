@@ -66,6 +66,8 @@ public enum GlassTokens {
         /// The dragged app's origin slot: invisible but still hit-testable, so its gesture keeps running.
         public static let dragOriginOpacity: Double = 0.001
         public static let dragFade = Animation.easeOut(duration: 0.12)
+        /// Accent border on a folder slot targeted by an incoming file drag.
+        public static let dropStrokeWidth: CGFloat = 2
 
         // MARK: Ring full (second ring / pages)
         /// Screen room kept free around a full ring: its max platter radius is half the usable height minus this.
@@ -274,6 +276,7 @@ public enum GlassTokens {
         public static let selectionStrokeWidth: CGFloat = 2
         public static let selectionCorner: CGFloat = 10
         public static let selectionFillOpacity: Double = 0.14
+        public static let dropStrokeWidth: CGFloat = 2
     }
 
     /// Menu bar extra (stock menu; only the header icon is sized here).

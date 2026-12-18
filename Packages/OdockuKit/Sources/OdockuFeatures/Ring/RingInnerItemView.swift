@@ -11,17 +11,43 @@ struct RingInnerItemView: View {
     let isHovered: Bool
     let onHover: (Bool) -> Void
     let onTap: () -> Void
+    var onDropFiles: (([URL]) -> Bool)? = nil
+    var onDropTargeted: ((Bool) -> Void)? = nil
 
+    @State private var isDropTargeted = false
     private typealias R = GlassTokens.Ring
 
     var body: some View {
-        icon
-            .scaleEffect(isHovered ? R.hoverScale : 1)
-            .animation(.spring(duration: 0.25), value: isHovered)
-            .onHover(perform: onHover)
-            .onTapGesture(perform: onTap)
-            .accessibilityLabel(item.displayName)
-            .accessibilityAddTraits(.isButton)
+        let active = isHovered || isDropTargeted
+        applyDropDestination(
+            to:
+                icon
+                .overlay {
+                    if isDropTargeted {
+                        Circle().strokeBorder(Color.accentColor, lineWidth: R.dropStrokeWidth)
+                    }
+                }
+                .scaleEffect(active ? R.hoverScale : 1)
+                .animation(.spring(duration: 0.25), value: active)
+                .onHover(perform: onHover)
+                .onTapGesture(perform: onTap)
+                .accessibilityLabel(item.displayName)
+                .accessibilityAddTraits(.isButton)
+        )
+    }
+
+    @ViewBuilder
+    private func applyDropDestination<Content: View>(to content: Content) -> some View {
+        if let onDropFiles {
+            content.dropDestination(for: URL.self) { urls, _ in
+                onDropFiles(urls)
+            } isTargeted: { targeted in
+                isDropTargeted = targeted
+                (onDropTargeted ?? onHover)(targeted)
+            }
+        } else {
+            content
+        }
     }
 
     @ViewBuilder private var icon: some View {

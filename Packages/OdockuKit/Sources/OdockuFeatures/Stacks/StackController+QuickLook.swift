@@ -23,21 +23,28 @@ extension StackController {
                 ?? target.visibleEntries.first
                 ?? target.entries.first
         else { return false }
-        let area = Self.area(of: target)
-        let placement = StackQuickLookLayout.place(
-            screen: (Double(screenSize.width), Double(screenSize.height)),
-            stackFrame: (Double(area.minX), Double(area.minY), Double(area.width), Double(area.height)),
-            stackSide: target.placement.side,
-            ringCenter: (Double(ringCenter.x), Double(ringCenter.y)),
-            platterRadius: platterRadius,
-            preferredSize: (Double(S.quickLookSize.width), Double(S.quickLookSize.height)),
-            gap: Double(S.quickLookGap),
-            margin: Double(S.screenMargin)
-        )
-        onShow(CGRect(x: placement.x, y: placement.y, width: placement.width, height: placement.height))
-        quickLookPlacement = placement
-        quickLookEntry = entry
+        openQuickLook(for: entry)
         return true
+    }
+
+    func openQuickLook(for entry: StackEntry) {
+        guard let target, !target.permissionDenied else { return }
+        if quickLookPlacement == nil {
+            let area = Self.area(of: target)
+            let placement = StackQuickLookLayout.place(
+                screen: (Double(screenSize.width), Double(screenSize.height)),
+                stackFrame: (Double(area.minX), Double(area.minY), Double(area.width), Double(area.height)),
+                stackSide: target.placement.side,
+                ringCenter: (Double(ringCenter.x), Double(ringCenter.y)),
+                platterRadius: platterRadius,
+                preferredSize: (Double(S.quickLookSize.width), Double(S.quickLookSize.height)),
+                gap: Double(S.quickLookGap),
+                margin: Double(S.screenMargin)
+            )
+            onShow(CGRect(x: placement.x, y: placement.y, width: placement.width, height: placement.height))
+            quickLookPlacement = placement
+        }
+        quickLookEntry = entry
     }
 
     func closeQuickLook() {

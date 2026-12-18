@@ -50,16 +50,20 @@ public final class RingPanelController {
     var contextMenu: AppContextMenu?
     var binMenu: BinContextMenu?
     let trash: any TrashService
+    let fileTransfer: any FileTransferService
     let pinsWriter: any DockPinsWriting
     let aim = StackAimTracker()
 
     public init(
         launcher: any AppLauncher = LiveAppLauncher(), windowService: any WindowService = LiveWindowService(),
         thumbnails: any ThumbnailService = LiveThumbnailService(), appActions: any AppActions = LiveAppActions(),
-        trash: any TrashService = LiveTrashService(), pinsWriter: any DockPinsWriting = LiveDockPinsWriter()
+        trash: any TrashService = LiveTrashService(),
+        fileTransfer: any FileTransferService = LiveFileTransferService(),
+        pinsWriter: any DockPinsWriting = LiveDockPinsWriter()
     ) {
         self.pinsWriter = pinsWriter
         self.trash = trash
+        self.fileTransfer = fileTransfer
         self.appActions = appActions
         self.launcher = launcher
         self.windowService = windowService
@@ -75,6 +79,7 @@ public final class RingPanelController {
         stacks.onPermissionPrompt = { [weak self] in self?.hide() }
         model.onDragBegan = { [weak self] in self?.showWholeScreenForDrag() }
         model.onBinDrop = { [weak self] urls in self?.handleBinDrop(urls) ?? false }
+        model.onFolderDrop = { [weak self] urls, destination in self?.handleFolderDrop(urls, to: destination) ?? false }
         model.onPinEdit = { [weak self] edit in self?.apply(edit) }
         stacks.onList = { [weak self] request in self?.presentStackList(request) }
         model.suppressHover = { [weak self] id in self?.shouldDeferHover(of: id) ?? false }
@@ -143,9 +148,7 @@ public final class RingPanelController {
             pointer: pointer,
             screenSize: frame.size,
             onOpen: { [weak self] item in self?.open(item) },
-            onOpenStackEntry: { [weak self] url in self?.openStackEntry(url) },
-            onOpenStackFolder: { [weak self] in self?.openStackFolder() },
-            onOpenStackPrivacySettings: { [weak self] in self?.openFilesAndFoldersPrivacy() },
+            stackActions: stackActions,
             onDismiss: { [weak self] in self?.cancel() })
         if let hosting {
             hosting.rootView = RingOverlayRoot(overlay: overlay, opening: generation)
@@ -156,6 +159,7 @@ public final class RingPanelController {
         }
         if panel.contentView !== hosting { panel.contentView = hosting }
         panel.ignoresMouseEvents = false
+        dim.ignoresMouseEvents = false
         if appearance.dimsDesktop { dim.show(on: frame) } else { dim.orderOut(nil) }  // ordered in before the panel
         panel.alphaValue = windowFades(reduceMotion: reduceMotion) ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
@@ -254,6 +258,7 @@ public final class RingPanelController {
         guard generation == token, let panel else { return }  // reopened meanwhile
         panel.orderOut(nil)
         hint.hide()
+        dim.ignoresMouseEvents = false
         dim.orderOut(nil)
         hosting?.rootView = RingOverlayRoot(overlay: nil)  // release the SwiftUI tree + icons while closed
         panel.alphaValue = 1

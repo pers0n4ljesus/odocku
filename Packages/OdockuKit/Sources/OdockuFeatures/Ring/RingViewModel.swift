@@ -35,6 +35,8 @@ final class RingViewModel {
     var binCount: Int?
     /// Moves/ejects files dropped on the Bin slot (true if handled); set by `RingPanelController`.
     @ObservationIgnored var onBinDrop: (([URL]) -> Bool)?
+    /// Moves/copies files dropped onto an inner-ring folder icon (true if handled); set by `RingPanelController`.
+    @ObservationIgnored var onFolderDrop: (([URL], URL) -> Bool)?
     /// True while a held mouse button drives hover (hold-to-peek); SwiftUI hover then stands aside so the two
     /// never fight over `hoveredID`.
     var pointerDrivesHover = false

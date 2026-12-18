@@ -6,25 +6,24 @@ struct StackPanelView: View {
     let target: StackController.Target
     let thumbnails: [URL: CGImage]
     let selectedURL: URL?
-    let onHoverEntry: (URL?) -> Void
-    let onOpen: (URL) -> Void
-    let onOpenFolder: () -> Void
-    let onOpenPrivacySettings: () -> Void
+    let hasClipboardFiles: Bool
+    let actions: StackActions
 
     var body: some View {
         if target.permissionDenied {
             StackPermissionView(
-                target: target, onOpenPrivacySettings: onOpenPrivacySettings, onOpenFolder: onOpenFolder)
+                target: target, onOpenPrivacySettings: actions.onOpenPrivacySettings, onOpenFolder: actions.onOpenFolder
+            )
         } else {
             switch target.style {
             case .fan:
                 StackFanView(
-                    target: target, thumbnails: thumbnails, selectedURL: selectedURL, onHoverEntry: onHoverEntry,
-                    onOpen: onOpen, onOpenFolder: onOpenFolder)
+                    target: target, thumbnails: thumbnails, selectedURL: selectedURL,
+                    hasClipboardFiles: hasClipboardFiles, actions: actions)
             case .grid:
                 StackGridView(
-                    target: target, thumbnails: thumbnails, selectedURL: selectedURL, onHoverEntry: onHoverEntry,
-                    onOpen: onOpen, onOpenFolder: onOpenFolder)
+                    target: target, thumbnails: thumbnails, selectedURL: selectedURL,
+                    hasClipboardFiles: hasClipboardFiles, actions: actions)
             case .list: EmptyView()
             }
         }

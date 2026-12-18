@@ -17,6 +17,7 @@ public actor LiveFileThumbnailService: FileThumbnailService {
     private var images: [String: CGImage] = [:]
     private var lru = ByteBudgetLRU<String>(budget: StackThumbnailPolicy.cacheByteBudget)
     private var inFlight: [String: Task<CGImage?, Never>] = [:]
+    private var waiters: [String: Set<UUID>] = [:]
     /// The current ring session; anything older is stale.
     private var activeSession = 0
 
@@ -29,18 +30,41 @@ public actor LiveFileThumbnailService: FileThumbnailService {
             lru.touch(key)
             return image
         }
-        if let task = inFlight[key] { return await task.value }
-        let task = Task { await self.generate(url: url, maxPoints: maxPoints, scale: scale) }
-        inFlight[key] = task
-        let image = await task.value
-        guard activeSession == requested else { return nil }  // ring closed meanwhile: don't cache or deliver
-        inFlight[key] = nil
+        let task: Task<CGImage?, Never>
+        if let existing = inFlight[key] {
+            task = existing
+        } else {
+            let created = Task { await self.generate(url: url, maxPoints: maxPoints, scale: scale) }
+            inFlight[key] = created
+            task = created
+        }
+        let waiterID = UUID()
+        waiters[key, default: []].insert(waiterID)
+        let image = await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            Task { await self.cancelWaiter(waiterID, for: key, task: task) }
+        }
+        waiters[key]?.remove(waiterID)
+        if waiters[key]?.isEmpty == true { waiters[key] = nil }
+        guard !Task.isCancelled, activeSession == requested else { return nil }
+        if inFlight[key] == task { inFlight[key] = nil }
         if let image { store(image, for: key) }
         return image
     }
 
     public func endSession(_ ended: Int) {
         _ = advance(to: ended + 1)
+    }
+
+    private func cancelWaiter(_ waiterID: UUID, for key: String, task: Task<CGImage?, Never>) {
+        guard inFlight[key] == task else { return }
+        waiters[key]?.remove(waiterID)
+        if waiters[key]?.isEmpty != false {
+            waiters[key] = nil
+            inFlight[key] = nil
+            task.cancel()
+        }
     }
 
     /// Moves to `requested` if newer (clearing the previous session's cache and cancelling work). False if stale.
@@ -50,6 +74,7 @@ public actor LiveFileThumbnailService: FileThumbnailService {
             activeSession = requested
             inFlight.values.forEach { $0.cancel() }
             inFlight = [:]
+            waiters = [:]
             images = [:]
             lru.removeAll()
         }

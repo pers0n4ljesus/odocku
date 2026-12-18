@@ -13,15 +13,18 @@ final class StackController {
     struct Target {
         let item: InnerItem
         let folder: URL
+        let extraFolders: [URL]
         /// `.fan` or `.grid` (a list is a menu and never becomes a target).
         let style: StackViewStyle
         /// Every entry; a fan shows `visibleCount` of them starting at `offset` (the scroll wheel moves it).
-        let entries: [StackEntry]
-        let visibleCount: Int
+        var entries: [StackEntry]
+        var visibleCount: Int
         var offset = 0
-        let placement: PreviewPanelLayout.Placement
+        var placement: PreviewPanelLayout.Placement
+        let slotCentre: CGPoint
+        let slotHalfExtent: Double
         /// The clicked item's centre y; the fan's first icon lines up with it.
-        let slotY: Double
+        var slotY: Double { slotCentre.y }
         let screenHeight: Double
         /// True when macOS denied Files & Folders access; renders a glass permission card instead of entries.
         let permissionDenied: Bool
@@ -47,6 +50,8 @@ final class StackController {
     var hoveredEntryURL: URL?
     var quickLookEntry: StackEntry?
     var quickLookPlacement: StackQuickLookLayout.Placement?
+    /// Cached once on stack open/reload/copy so context menus don't run pasteboard IPC in view bodies.
+    var hasClipboardFiles = false
     @ObservationIgnored var session: () -> Int = { 0 }
     @ObservationIgnored var onList: (ListRequest) -> Void = { _ in }
     /// Called with the area (overlay coordinates) a fan or grid will cover, just before it is shown.
@@ -61,9 +66,10 @@ final class StackController {
     @ObservationIgnored private var pendingItem: InnerItem?
     /// Bumped on every open/close: a read that finishes after that is dropped.
     @ObservationIgnored var generation = 0
-    @ObservationIgnored private let reader: any FolderContentsReading
+    @ObservationIgnored let reader: any FolderContentsReading
     @ObservationIgnored let fileThumbnails: any FileThumbnailService
     @ObservationIgnored var thumbnailTask: Task<Void, Never>?
+    @ObservationIgnored var reloadTask: Task<Void, Never>?
 
     typealias S = GlassTokens.Stack
 
@@ -76,6 +82,7 @@ final class StackController {
     }
 
     var isOpen: Bool { target != nil || pendingItem != nil }
+    var activeEntryURL: URL? { quickLookEntry?.url ?? hoveredEntryURL }
 
     func configure(ringCenter: CGPoint, screenSize: CGSize, scale: Double = 2) {
         close()
@@ -84,10 +91,16 @@ final class StackController {
         self.scale = scale
     }
 
+    func refreshClipboardStatus() {
+        hasClipboardFiles = FileClipboard.hasFileURLs()
+    }
+
     func close() {
         generation &+= 1
         thumbnailTask?.cancel()
         thumbnailTask = nil
+        reloadTask?.cancel()
+        reloadTask = nil
         thumbnails = [:]
         hoveredEntryURL = nil
         quickLookEntry = nil
@@ -118,37 +131,29 @@ final class StackController {
             guard let self, self.generation == token else { return }
             if status == .denied {
                 self.pendingItem = nil
-                self.present(item, folder, [], style, slot, platterRadius, permissionDenied: true)
+                self.present(item, folder, extraFolders, [], style, slot, platterRadius, permissionDenied: true)
                 return
             }
-            switch await reader.readResult(of: folder) {
+            switch await Self.readEntries(reader: reader, item: item, folder: folder, extraFolders: extraFolders) {
             case .permissionDenied:
                 guard self.generation == token else { return }
                 self.pendingItem = nil
-                self.present(item, folder, [], style, slot, platterRadius, permissionDenied: true)
-            case .entries(var read):
-                for extra in extraFolders where FileManager.default.fileExists(atPath: extra.path) {
-                    if case .entries(let more) = await reader.readResult(of: extra) {
-                        let known = Set(read.map(\.url.lastPathComponent))
-                        read += more.filter { !known.contains($0.url.lastPathComponent) }
-                    }
-                }
+                self.present(item, folder, extraFolders, [], style, slot, platterRadius, permissionDenied: true)
+            case .entries(let entries):
                 guard self.generation == token else { return }
                 self.pendingItem = nil
-                let entries = StackSort.policy(for: item).sorted(read)
-                self.present(item, folder, entries, style, slot, platterRadius, permissionDenied: false)
+                self.present(item, folder, extraFolders, entries, style, slot, platterRadius, permissionDenied: false)
             }
         }
     }
 
-    private func present(
-        _ item: InnerItem, _ folder: URL, _ all: [StackEntry], _ style: StackViewStyle,
-        _ slot: (centre: CGPoint, halfExtent: Double), _ platterRadius: Double,
-        permissionDenied: Bool = false
-    ) {
+    func buildTarget(
+        item: InnerItem, folder: URL, extraFolders: [URL], entries: [StackEntry], style: StackViewStyle,
+        slot: (centre: CGPoint, halfExtent: Double), platterRadius: Double, permissionDenied: Bool
+    ) -> Target {
         let available = Double(screenSize.height - 2 * S.screenMargin)
-        var visible = all.count
-        var size: (width: Double, height: Double)
+        var visible = entries.count
+        let size: (width: Double, height: Double)
         if permissionDenied && style != .list {
             visible = 0
             size = (Double(S.permissionCardWidth), Double(S.permissionCardHeight))
@@ -156,7 +161,8 @@ final class StackController {
             switch style {
             case .fan:
                 visible = StackFanLayout.fittingEntries(
-                    requested: all.count, maxItems: S.maxFanItems, step: Double(S.fanStep), availableHeight: available)
+                    requested: entries.count, maxItems: S.maxFanItems, step: Double(S.fanStep),
+                    availableHeight: available)
                 let fan = StackFanLayout.layout(
                     count: visible + 1, maxItems: S.maxFanItems, step: Double(S.fanStep), bow: Double(S.fanBow),
                     side: .trailing)
@@ -166,7 +172,7 @@ final class StackController {
                 )
             case .grid:
                 let grid = StackGridLayout(
-                    count: all.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
+                    count: entries.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
                 size = (
                     max(
                         Double(S.gridMinWidth),
@@ -182,16 +188,28 @@ final class StackController {
             screen: (screenSize.width, screenSize.height), ringCenter: (ringCenter.x, ringCenter.y),
             platterRadius: platterRadius, slotCenter: (slot.centre.x, slot.centre.y), slotHalfExtent: slot.halfExtent,
             panel: size, gap: Double(S.gapFromRing), margin: Double(S.screenMargin))
+        return Target(
+            item: item, folder: folder, extraFolders: extraFolders, style: style, entries: entries,
+            visibleCount: visible, placement: placement, slotCentre: slot.centre, slotHalfExtent: slot.halfExtent,
+            screenHeight: Double(screenSize.height), permissionDenied: permissionDenied)
+    }
+
+    private func present(
+        _ item: InnerItem, _ folder: URL, _ extraFolders: [URL], _ all: [StackEntry], _ style: StackViewStyle,
+        _ slot: (centre: CGPoint, halfExtent: Double), _ platterRadius: Double,
+        permissionDenied: Bool = false
+    ) {
+        let next = buildTarget(
+            item: item, folder: folder, extraFolders: extraFolders, entries: all, style: style, slot: slot,
+            platterRadius: platterRadius, permissionDenied: permissionDenied)
         if style == .list {
             onList(
                 ListRequest(
-                    folder: folder, entries: all, point: CGPoint(x: placement.x, y: placement.y),
+                    folder: folder, entries: all, point: CGPoint(x: next.placement.x, y: next.placement.y),
                     permissionDenied: permissionDenied))
         } else {
-            let next = Target(
-                item: item, folder: folder, style: style, entries: all, visibleCount: visible, placement: placement,
-                slotY: slot.centre.y, screenHeight: Double(screenSize.height), permissionDenied: permissionDenied)
             self.platterRadius = platterRadius
+            refreshClipboardStatus()
             onShow(Self.area(of: next))
             target = next
             if !permissionDenied, StackThumbnailPolicy.loadEnabled() {
@@ -206,6 +224,7 @@ final class StackController {
         let offset = min(max(next.offset + step, 0), next.entries.count - next.visibleCount)
         guard offset != next.offset else { return }
         next.offset = offset
+        hoveredEntryURL = nil
         target = next
     }
 

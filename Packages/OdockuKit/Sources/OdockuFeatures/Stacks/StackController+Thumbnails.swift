@@ -11,7 +11,9 @@ extension StackController {
     }
 
     func loadThumbnails(for next: Target, token: Int) {
-        let eligible = next.entries.filter { StackThumbnailPolicy.shouldThumbnail(item: next.item, entry: $0) }
+        let eligible = next.entries.filter {
+            thumbnails[$0.url] == nil && StackThumbnailPolicy.shouldThumbnail(item: next.item, entry: $0)
+        }
         guard !eligible.isEmpty else { return }
         let service = fileThumbnails
         let maxPoints = Double(S.iconSize * S.hoverScale)

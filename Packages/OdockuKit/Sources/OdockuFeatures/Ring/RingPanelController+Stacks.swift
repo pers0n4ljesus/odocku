@@ -17,12 +17,34 @@ extension RingPanelController {
         }
     }
 
-    /// Handles stack Quick Look keys: Esc (while Quick Look is open), Spacebar, arrow navigation, and Return.
+    /// Handles stack keyboard shortcuts: Esc (Quick Look), Spacebar, arrows, Return, `⌘C`, `⌘V`, `⌥⌘V`, `⌘⌫`.
     func handleStackKey(_ event: NSEvent) -> Bool {
         if event.keyCode == 53, stacks.isQuickLookOpen {
             stacks.closeQuickLook()
             model.clearDeferredHover()
             return true
+        }
+        if let target = stacks.target, !target.permissionDenied {
+            let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+            let chars = event.charactersIgnoringModifiers?.lowercased()
+            if flags == .command, chars == "c" {
+                guard let url = stacks.activeEntryURL else { return false }
+                if !event.isARepeat { copyStackEntry(url) }
+                return true
+            }
+            if flags == .command, chars == "v" {
+                if !event.isARepeat { pasteClipboard(into: target.folder, operation: .copy) }
+                return true
+            }
+            if flags == [.command, .option], chars == "v" {
+                if !event.isARepeat { pasteClipboard(into: target.folder, operation: .move) }
+                return true
+            }
+            if flags == .command, event.keyCode == 51 || event.charactersIgnoringModifiers == "\u{7F}" {
+                guard let url = stacks.activeEntryURL else { return false }
+                if !event.isARepeat { trashStackEntry(url) }
+                return true
+            }
         }
         if event.charactersIgnoringModifiers == " ",
             event.modifierFlags.intersection([.command, .control, .option]).isEmpty
@@ -62,9 +84,33 @@ extension RingPanelController {
             platterRadius: model.geometry.platterRadius)
     }
 
+    var stackActions: StackActions {
+        StackActions(
+            onOpen: { [weak self] url in self?.openStackEntry(url) },
+            onOpenFolder: { [weak self] in self?.openStackFolder() },
+            onOpenPrivacySettings: { [weak self] in self?.openFilesAndFoldersPrivacy() },
+            onQuickLook: { [weak self] entry in self?.stacks.openQuickLook(for: entry) },
+            onShowInFinder: { [weak self] url in self?.showStackEntryInFinder(url) },
+            onCopy: { [weak self] url in self?.copyStackEntry(url) },
+            onPasteInto: { [weak self] folder, operation in
+                self?.pasteClipboard(into: folder, operation: operation)
+            },
+            onDropInto: { [weak self] urls, destination in self?.handleFolderDrop(urls, to: destination) ?? false },
+            onTrash: { [weak self] url in self?.trashStackEntry(url) },
+            onHoverEntry: { [weak self] url in self?.stacks.hoveredEntryURL = url },
+            onFileDragBegan: { [weak self] in self?.dim.ignoresMouseEvents = true },
+            onFileDragEnded: { [weak self] operation in self?.finishStackFileDrag(operation) }
+        )
+    }
+
     func openStackEntry(_ url: URL) {
         hide()
         NSWorkspace.shared.open(url)
+    }
+
+    func showStackEntryInFinder(_ url: URL) {
+        hide()
+        NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
     func openStackFolder() {
@@ -75,6 +121,79 @@ extension RingPanelController {
     func openFilesAndFoldersPrivacy() {
         hide()
         NSWorkspace.shared.open(FolderReadResult.privacySettingsURL)
+    }
+
+    func finishStackFileDrag(_ operation: NSDragOperation) {
+        dim.ignoresMouseEvents = false
+        guard !operation.isEmpty else { return }
+        if operation.contains(.move) || operation.contains(.delete) {
+            stacks.reloadCurrent()
+            refreshBinCount()
+        }
+    }
+
+    func handleFolderDrop(_ urls: [URL], to destination: URL) -> Bool {
+        let fileURLs = urls.filter(\.isFileURL)
+        guard !fileURLs.isEmpty else { return false }
+        let optionPressed = NSEvent.modifierFlags.contains(.option)
+        let previewOp: FileTransferOperation = optionPressed ? .copy : .move
+        guard
+            fileURLs.contains(where: {
+                FileTransferPlan.canTransfer(source: $0, into: destination, operation: previewOp)
+            })
+        else { return false }
+        Task { [weak self, fileTransfer] in
+            let outcome = await fileTransfer.transfer(
+                fileURLs, to: destination, explicitOperation: nil, optionPressed: optionPressed)
+            guard let self else { return }
+            if outcome.succeeded > 0 {
+                self.stacks.reloadCurrent()
+                self.refreshBinCount()
+            }
+            if outcome.failed > 0 {
+                NSSound.beep()
+            }
+        }
+        return true
+    }
+
+    func copyStackEntry(_ url: URL) {
+        FileClipboard.copy([url])
+        stacks.refreshClipboardStatus()
+    }
+
+    func pasteClipboard(into destination: URL, operation: FileTransferOperation) {
+        let urls = FileClipboard.fileURLs()
+        guard !urls.isEmpty else {
+            NSSound.beep()
+            return
+        }
+        Task { [weak self, fileTransfer] in
+            let outcome = await fileTransfer.transfer(
+                urls, to: destination, explicitOperation: operation, optionPressed: false)
+            guard let self else { return }
+            if outcome.succeeded > 0 {
+                self.stacks.reloadCurrent()
+                self.refreshBinCount()
+            }
+            if outcome.failed > 0 {
+                NSSound.beep()
+            }
+        }
+    }
+
+    func trashStackEntry(_ url: URL) {
+        Task { [weak self, fileTransfer] in
+            let outcome = await fileTransfer.moveToTrash([url])
+            guard let self else { return }
+            if outcome.succeeded > 0 {
+                self.stacks.reloadCurrent()
+                self.refreshBinCount()
+            }
+            if outcome.failed > 0 {
+                NSSound.beep()
+            }
+        }
     }
 
     /// The list view: a stock menu popped beside the item. The ring stays open if nothing is chosen.

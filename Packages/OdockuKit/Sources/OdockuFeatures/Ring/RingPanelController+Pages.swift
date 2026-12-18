@@ -29,11 +29,27 @@ extension RingPanelController {
         return true
     }
 
-    /// Scroll wheel / trackpad: one page per gesture. Consumed only while there are pages.
+    /// Scroll wheel / trackpad: passes through to Quick Look and Grid stacks, scrolls open Fans, or turns ring pages.
     func handleScroll(_ event: NSEvent) -> Bool {
         guard isOpen else { return false }
-        if stacks.target?.canScroll == true { return scrollFan(event) }
-        guard model.hasPages else { return false }
+        let local = overlayPoint(fromWindow: event.locationInWindow)
+        if let ql = stacks.quickLookPlacement,
+            CGRect(x: ql.x, y: ql.y, width: ql.width, height: ql.height).contains(local)
+        {
+            return false
+        }
+        if let target = stacks.target {
+            let panel = CGRect(
+                x: target.placement.x, y: target.placement.y,
+                width: target.placement.width, height: target.placement.height)
+            if target.style == .grid, panel.contains(local) {
+                return false
+            }
+            if target.canScroll, StackController.area(of: target).contains(local) {
+                return scrollFan(event)
+            }
+        }
+        guard !stacks.isQuickLookOpen, model.hasPages else { return false }
         let phase: RingPageScroll.Phase =
             if !event.momentumPhase.isEmpty {
                 .momentum

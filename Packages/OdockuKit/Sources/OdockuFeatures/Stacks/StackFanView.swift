@@ -10,12 +10,13 @@ struct StackFanView: View {
     let target: StackController.Target
     let thumbnails: [URL: CGImage]
     let selectedURL: URL?
-    let onHoverEntry: (URL?) -> Void
-    let onOpen: (URL) -> Void
-    let onOpenFolder: () -> Void
+    let hasClipboardFiles: Bool
+    let actions: StackActions
 
     @State private var shown = RingMotion.reduceMotion
     @State private var hovered: Int?
+    @State private var dropTargetedURL: URL?
+    @State private var isChipDropTargeted = false
     private typealias S = GlassTokens.Stack
 
     var body: some View {
@@ -50,12 +51,12 @@ struct StackFanView: View {
         let alignment: Alignment = labelSide == .trailing ? .leading : .trailing
         let shift = (S.iconSize + S.labelGap) * (labelSide == .trailing ? 1 : -1)
         let entry = isChip ? nil : entries[index]
-        let isSelected = entry != nil && selectedURL == entry?.url
-        Group {
+        let isHighlighted = entry != nil && (selectedURL == entry?.url || dropTargetedURL == entry?.url)
+        let base = Group {
             if let entry {
                 StackEntryIconView(url: entry.url, thumbnail: thumbnails[entry.url])
                     .overlay {
-                        if isSelected {
+                        if isHighlighted {
                             RoundedRectangle(cornerRadius: S.selectionCorner, style: .continuous)
                                 .strokeBorder(Color.accentColor, lineWidth: S.selectionStrokeWidth)
                         }
@@ -65,14 +66,23 @@ struct StackFanView: View {
                     .foregroundStyle(.primary)
                     .frame(width: S.iconSize, height: S.iconSize)
                     .ringSurface(.regular, in: .circle)
+                    .overlay {
+                        if isChipDropTargeted {
+                            Circle().strokeBorder(Color.accentColor, lineWidth: S.dropStrokeWidth)
+                        }
+                    }
             }
         }
         .frame(width: S.iconSize, height: S.iconSize)
         // Only the icons fade and scale; the chip and the name capsules are glass and just move.
         .opacity(entry == nil || shown ? 1 : 0)
-        .scaleEffect(entry != nil && (hovered == index || isSelected) ? S.hoverScale : 1)
+        .scaleEffect(
+            (entry != nil && (hovered == index || isHighlighted)) || (entry == nil && isChipDropTargeted)
+                ? S.hoverScale : 1
+        )
         .animation(S.spring, value: hovered)
-        .animation(S.spring, value: isSelected)
+        .animation(S.spring, value: isHighlighted)
+        .animation(S.spring, value: isChipDropTargeted)
         .overlay(alignment: alignment) {
             if let entry {
                 Text(entry.name)
@@ -86,7 +96,7 @@ struct StackFanView: View {
                     .padding(.vertical, S.labelVPadding)
                     .ringSurface(.regular, in: .capsule)
                     .overlay {
-                        if isSelected {
+                        if isHighlighted {
                             Capsule().strokeBorder(Color.accentColor, lineWidth: S.selectionStrokeWidth)
                         }
                     }
@@ -98,14 +108,59 @@ struct StackFanView: View {
             let nextIndex = inside ? index : (hovered == index ? nil : hovered)
             hovered = nextIndex
             if let nextIndex, nextIndex < entries.count {
-                onHoverEntry(entries[nextIndex].url)
+                actions.onHoverEntry(entries[nextIndex].url)
             } else {
-                onHoverEntry(nil)
+                actions.onHoverEntry(nil)
             }
         }
-        .onTapGesture { if let entry { onOpen(entry.url) } else { onOpenFolder() } }
         .help(isChip ? "Open in Finder" : "")
         .accessibilityLabel(entry?.name ?? "Open in Finder")
         .accessibilityAddTraits(.isButton)
+
+        applyInteractions(to: base, entry: entry)
+    }
+
+    @ViewBuilder
+    private func applyInteractions<Content: View>(to content: Content, entry: StackEntry?) -> some View {
+        if let entry {
+            let draggable =
+                content
+                .overlay {
+                    StackFileDragSource(
+                        url: entry.url,
+                        onTap: { actions.onOpen(entry.url) },
+                        onDragBegan: actions.onFileDragBegan,
+                        onDragEnded: actions.onFileDragEnded
+                    )
+                }
+                .contextMenu {
+                    StackContextMenu.entryItems(for: entry, actions: actions, hasClipboardFiles: hasClipboardFiles)
+                }
+            if entry.isDirectory {
+                draggable.dropDestination(for: URL.self) { urls, _ in
+                    actions.onDropInto(urls, entry.url)
+                } isTargeted: { targeted in
+                    if targeted {
+                        dropTargetedURL = entry.url
+                    } else if dropTargetedURL == entry.url {
+                        dropTargetedURL = nil
+                    }
+                }
+            } else {
+                draggable
+            }
+        } else {
+            content
+                .onTapGesture { actions.onOpenFolder() }
+                .dropDestination(for: URL.self) { urls, _ in
+                    actions.onDropInto(urls, target.folder)
+                } isTargeted: { targeted in
+                    isChipDropTargeted = targeted
+                }
+                .contextMenu {
+                    StackContextMenu.folderItems(
+                        for: target.folder, actions: actions, hasClipboardFiles: hasClipboardFiles)
+                }
+        }
     }
 }

@@ -12,6 +12,7 @@ struct RingView: View {
     let onOpen: (RingItem) -> Void
     let onDismiss: () -> Void
 
+    @State private var dropTargetedID: String?
     private typealias R = GlassTokens.Ring
     private var g: RingGeometry { model.geometry }
     private var slotSize: CGFloat { g.slotSize }
@@ -108,33 +109,75 @@ struct RingView: View {
                 }
             case .inner(let inner):
                 // Inner ring off: built-ins use Finder's icon; custom folders keep their chosen SF Symbol + tint.
-                slot(id: inner.id, name: inner.displayName, isRunning: false, outward: outward) {
-                    if case .custom = inner {
-                        RingSymbolChip(item: inner, diameter: slotSize)
-                    } else {
-                        switch inner.target() {
-                        case .app(let url), .folder(let url):
-                            Image(nsImage: IconCache.shared.icon(forFileAt: url, pointSize: slotSize * model.popScale))
-                                .resizable()
-                        case .settings, .unavailable:
+                let folderURL: URL? = if case .folder(let url) = inner.target() { url } else { nil }
+                applyOuterFolderDrop(
+                    to: slot(id: inner.id, name: inner.displayName, isRunning: false, outward: outward) {
+                        if case .custom = inner {
                             RingSymbolChip(item: inner, diameter: slotSize)
+                        } else {
+                            switch inner.target() {
+                            case .app(let url), .folder(let url):
+                                Image(
+                                    nsImage: IconCache.shared.icon(forFileAt: url, pointSize: slotSize * model.popScale)
+                                )
+                                .resizable()
+                            case .settings, .unavailable:
+                                RingSymbolChip(item: inner, diameter: slotSize)
+                            }
                         }
+                    } action: {
+                        onOpen(item)
                     }
-                } action: {
-                    onOpen(item)
-                }
+                    .overlay {
+                        if dropTargetedID == inner.id {
+                            Circle().strokeBorder(Color.accentColor, lineWidth: R.dropStrokeWidth)
+                        }
+                    },
+                    id: inner.id,
+                    folderURL: folderURL
+                )
             }
         }
         .position(point(placement, radius: radius))
         .zIndex(model.hoveredID == item.id ? 1 : 0)  // popped icon draws over its neighbours
     }
 
+    @ViewBuilder
+    private func applyOuterFolderDrop<Content: View>(to content: Content, id: String, folderURL: URL?) -> some View {
+        if let folderURL {
+            content.dropDestination(for: URL.self) { urls, _ in
+                model.onFolderDrop?(urls, folderURL) ?? false
+            } isTargeted: { targeted in
+                if targeted {
+                    dropTargetedID = id
+                    model.hoveredID = id
+                } else {
+                    if dropTargetedID == id { dropTargetedID = nil }
+                    if model.hoveredID == id { model.hoveredID = nil }
+                }
+            }
+        } else {
+            content
+        }
+    }
+
     private func innerItem(_ inner: InnerItem, diameter: CGFloat) -> some View {
         let id = inner.id
+        let folderURL: URL? = if case .folder(let url) = inner.target() { url } else { nil }
         return RingInnerItemView(
             item: inner, diameter: diameter, isHovered: model.hoveredID == id,
             onHover: { model.hoverChanged($0, id: id) },
-            onTap: { onOpen(.inner(inner)) })
+            onTap: { onOpen(.inner(inner)) },
+            onDropFiles: folderURL.map { url in { urls in model.onFolderDrop?(urls, url) ?? false } },
+            onDropTargeted: folderURL == nil
+                ? nil
+                : { targeted in
+                    if targeted {
+                        model.hoveredID = id
+                    } else if model.hoveredID == id {
+                        model.hoveredID = nil
+                    }
+                })
     }
 
     private func point(_ placement: RingPlacement, radius: Double) -> CGPoint {
