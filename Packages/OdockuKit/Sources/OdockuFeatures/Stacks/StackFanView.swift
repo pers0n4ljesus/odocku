@@ -42,6 +42,10 @@ struct StackFanView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { shown = true }
+        .onChange(of: target.folder) { _, _ in
+            hovered = nil
+            dropTargetedURL = nil
+        }
     }
 
     @ViewBuilder
@@ -118,6 +122,23 @@ struct StackFanView: View {
         .accessibilityAddTraits(.isButton)
 
         applyInteractions(to: base, entry: entry)
+            .overlay(alignment: alignment) {
+                if isChip, !target.navigation.isAtRoot {
+                    Button(action: actions.onGoBack) {
+                        Label("Back", systemImage: "chevron.left")
+                            .font(.callout)
+                            .lineLimit(1)
+                            .padding(.horizontal, S.labelHPadding)
+                            .padding(.vertical, S.labelVPadding)
+                            .ringSurface(.regular, in: .capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Back (⌘[)")
+                    .accessibilityLabel("Back")
+                    .fixedSize()
+                    .offset(x: shift)
+                }
+            }
     }
 
     @ViewBuilder
@@ -128,7 +149,13 @@ struct StackFanView: View {
                 .overlay {
                     StackFileDragSource(
                         url: entry.url,
-                        onTap: { actions.onOpen(entry.url) },
+                        onTap: {
+                            if entry.isDirectory {
+                                actions.onNavigate(entry.url)
+                            } else {
+                                actions.onOpen(entry.url)
+                            }
+                        },
                         onDragBegan: actions.onFileDragBegan,
                         onDragEnded: actions.onFileDragEnded
                     )

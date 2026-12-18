@@ -8,6 +8,7 @@ struct StackPermissionView: View {
     let target: StackController.Target
     let onOpenPrivacySettings: () -> Void
     let onOpenFolder: () -> Void
+    let onGoBack: () -> Void
 
     @State private var shown = RingMotion.reduceMotion
     private typealias S = GlassTokens.Stack
@@ -35,14 +36,22 @@ struct StackPermissionView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            VStack(spacing: 6) {
+            VStack(spacing: S.emptySpacing) {
                 Button("Open Privacy & Security…", action: onOpenPrivacySettings)
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
-                Button("Open in Finder", action: onOpenFolder)
-                    .buttonStyle(.plain)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: S.gridPadding) {
+                    if !target.navigation.isAtRoot, target.navigation.canGoBack {
+                        Button("Back", action: onGoBack)
+                            .buttonStyle(.plain)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Button("Open in Finder", action: onOpenFolder)
+                        .buttonStyle(.plain)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .padding(S.permissionCardPadding)

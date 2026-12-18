@@ -12,8 +12,11 @@ import OdockuSystem
 final class StackController {
     struct Target {
         let item: InnerItem
-        let folder: URL
+        var navigation: FolderNavigation
+        var folder: URL { navigation.currentFolder }
+        var rootFolder: URL { navigation.rootFolder }
         let extraFolders: [URL]
+        var effectiveExtraFolders: [URL] { navigation.isAtRoot ? extraFolders : [] }
         /// `.fan` or `.grid` (a list is a menu and never becomes a target).
         let style: StackViewStyle
         /// Every entry; a fan shows `visibleCount` of them starting at `offset` (the scroll wheel moves it).
@@ -27,7 +30,7 @@ final class StackController {
         var slotY: Double { slotCentre.y }
         let screenHeight: Double
         /// True when macOS denied Files & Folders access; renders a glass permission card instead of entries.
-        let permissionDenied: Bool
+        var permissionDenied: Bool
 
         /// What a fan draws now; a grid scrolls itself and draws all.
         var visibleEntries: [StackEntry] {
@@ -148,8 +151,9 @@ final class StackController {
     }
 
     func buildTarget(
-        item: InnerItem, folder: URL, extraFolders: [URL], entries: [StackEntry], style: StackViewStyle,
-        slot: (centre: CGPoint, halfExtent: Double), platterRadius: Double, permissionDenied: Bool
+        item: InnerItem, navigation: FolderNavigation, extraFolders: [URL], entries: [StackEntry],
+        style: StackViewStyle, slot: (centre: CGPoint, halfExtent: Double), platterRadius: Double,
+        permissionDenied: Bool
     ) -> Target {
         let available = Double(screenSize.height - 2 * S.screenMargin)
         var visible = entries.count
@@ -173,12 +177,15 @@ final class StackController {
             case .grid:
                 let grid = StackGridLayout(
                     count: entries.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
+                let contentHeight =
+                    grid.rows > 0
+                    ? Double(grid.visibleRows) * Double(S.gridCellHeight)
+                    : Double(S.gridEmptyHeight)
                 size = (
                     max(
                         Double(S.gridMinWidth),
                         Double(grid.columns) * Double(S.gridCellWidth) + 2 * Double(S.gridPadding)),
-                    Double(S.gridHeaderHeight) + Double(grid.visibleRows) * Double(S.gridCellHeight) + 2
-                        * Double(S.gridPadding)
+                    Double(S.gridHeaderHeight) + contentHeight + 2 * Double(S.gridPadding)
                 )
             case .list:
                 size = (Double(S.listEstimate.width), Double(S.listEstimate.height))
@@ -189,7 +196,7 @@ final class StackController {
             platterRadius: platterRadius, slotCenter: (slot.centre.x, slot.centre.y), slotHalfExtent: slot.halfExtent,
             panel: size, gap: Double(S.gapFromRing), margin: Double(S.screenMargin))
         return Target(
-            item: item, folder: folder, extraFolders: extraFolders, style: style, entries: entries,
+            item: item, navigation: navigation, extraFolders: extraFolders, style: style, entries: entries,
             visibleCount: visible, placement: placement, slotCentre: slot.centre, slotHalfExtent: slot.halfExtent,
             screenHeight: Double(screenSize.height), permissionDenied: permissionDenied)
     }
@@ -199,8 +206,9 @@ final class StackController {
         _ slot: (centre: CGPoint, halfExtent: Double), _ platterRadius: Double,
         permissionDenied: Bool = false
     ) {
+        let navigation = FolderNavigation(rootFolder: folder, rootName: item.displayName)
         let next = buildTarget(
-            item: item, folder: folder, extraFolders: extraFolders, entries: all, style: style, slot: slot,
+            item: item, navigation: navigation, extraFolders: extraFolders, entries: all, style: style, slot: slot,
             platterRadius: platterRadius, permissionDenied: permissionDenied)
         if style == .list {
             onList(

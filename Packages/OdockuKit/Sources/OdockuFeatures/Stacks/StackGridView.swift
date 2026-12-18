@@ -24,16 +24,7 @@ struct StackGridView: View {
             count: target.entries.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
         let slide = (p.side == .trailing ? -1 : 1) * S.slideDistance
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Button(action: actions.onOpenFolder) {
-                    Image(systemName: "folder").frame(width: S.gridHeaderHeight, height: S.gridHeaderHeight)
-                }
-                .buttonStyle(.plain)
-                .help("Open in Finder")
-                .accessibilityLabel("Open in Finder")
-            }
-            .frame(height: S.gridHeaderHeight)
+            StackExplorerHeaderView(navigation: target.navigation, actions: actions)
             if grid.rows > 0 {
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -47,6 +38,7 @@ struct StackGridView: View {
                             }
                         }
                     }
+                    .id(target.folder)
                     .scrollIndicators(.never)
                     .frame(height: CGFloat(grid.visibleRows) * S.gridCellHeight)
                     .onChange(of: selectedURL) { _, url in
@@ -54,6 +46,18 @@ struct StackGridView: View {
                         withAnimation(S.spring) { proxy.scrollTo(url) }
                     }
                 }
+            } else {
+                VStack(spacing: S.emptySpacing) {
+                    Image(systemName: "folder")
+                        .font(.system(size: S.emptyIconSize))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                    Text("This folder is empty")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: S.gridEmptyHeight)
             }
         }
         .padding(S.gridPadding)
@@ -79,6 +83,10 @@ struct StackGridView: View {
         .position(x: p.x + p.width / 2 + (shown ? 0 : slide), y: p.y + p.height / 2)
         .animation(S.spring, value: shown)
         .onAppear { shown = true }
+        .onChange(of: target.folder) { _, _ in
+            hovered = nil
+            dropTargetedURL = nil
+        }
     }
 
     private func cell(_ entry: StackEntry) -> some View {
@@ -112,7 +120,13 @@ struct StackGridView: View {
         .overlay {
             StackFileDragSource(
                 url: entry.url,
-                onTap: { actions.onOpen(entry.url) },
+                onTap: {
+                    if entry.isDirectory {
+                        actions.onNavigate(entry.url)
+                    } else {
+                        actions.onOpen(entry.url)
+                    }
+                },
                 onDragBegan: actions.onFileDragBegan,
                 onDragEnded: actions.onFileDragEnded
             )

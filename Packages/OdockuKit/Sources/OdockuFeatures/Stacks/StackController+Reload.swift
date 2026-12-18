@@ -9,18 +9,19 @@ extension StackController {
         let token = generation
         let item = current.item
         let folder = current.folder
-        let extraFolders = current.extraFolders
+        let extraFolders = current.effectiveExtraFolders
+        let isAtRoot = current.navigation.isAtRoot
         reloadTask?.cancel()
         reloadTask = Task { [weak self, reader] in
             let result = await Self.readEntries(
-                reader: reader, item: item, folder: folder, extraFolders: extraFolders)
+                reader: reader, item: item, folder: folder, extraFolders: extraFolders, isAtRoot: isAtRoot)
             guard !Task.isCancelled, let self, self.generation == token,
-                let latest = self.target, latest.item == item
+                let latest = self.target, latest.item == item, latest.folder == folder
             else { return }
             guard case .entries(let entries) = result else { return }
             var updated = self.buildTarget(
                 item: latest.item,
-                folder: latest.folder,
+                navigation: latest.navigation,
                 extraFolders: latest.extraFolders,
                 entries: entries,
                 style: latest.style,
@@ -52,19 +53,21 @@ extension StackController {
     }
 
     static func readEntries(
-        reader: any FolderContentsReading, item: InnerItem, folder: URL, extraFolders: [URL]
+        reader: any FolderContentsReading, item: InnerItem, folder: URL, extraFolders: [URL], isAtRoot: Bool = true
     ) async -> FolderReadResult {
         switch await reader.readResult(of: folder) {
         case .permissionDenied:
             return .permissionDenied
         case .entries(var read):
-            for extra in extraFolders where FileManager.default.fileExists(atPath: extra.path) {
-                if case .entries(let more) = await reader.readResult(of: extra) {
-                    let known = Set(read.map(\.url.lastPathComponent))
-                    read += more.filter { !known.contains($0.url.lastPathComponent) }
+            if isAtRoot {
+                for extra in extraFolders where FileManager.default.fileExists(atPath: extra.path) {
+                    if case .entries(let more) = await reader.readResult(of: extra) {
+                        let known = Set(read.map(\.url.lastPathComponent))
+                        read += more.filter { !known.contains($0.url.lastPathComponent) }
+                    }
                 }
             }
-            return .entries(StackSort.policy(for: item).sorted(read))
+            return .entries(StackSort.policy(for: item, isAtRoot: isAtRoot).sorted(read))
         }
     }
 }

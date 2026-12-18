@@ -64,4 +64,19 @@ public enum FileTransferPlan {
             index += 1
         }
     }
+
+    /// Returns a collision-free URL for a new folder inside `parentFolder`
+    /// (Finder-style `"untitled folder"`, `"untitled folder 2"`, …).
+    public static func uniqueNewFolderURL(
+        baseName: String = "untitled folder", in parentFolder: URL, exists: (URL) -> Bool
+    ) -> URL {
+        let initial = parentFolder.appendingPathComponent(baseName)
+        guard exists(initial) else { return initial }
+        var index = 2
+        while true {
+            let candidate = parentFolder.appendingPathComponent("\(baseName) \(index)")
+            if !exists(candidate) { return candidate }
+            index += 1
+        }
+    }
 }

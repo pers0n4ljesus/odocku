@@ -65,6 +65,23 @@ public struct LiveFileTransferService: FileTransferService {
         }.value
     }
 
+    public func createFolder(named baseName: String, in parentFolder: URL) async -> URL? {
+        await Task.detached(priority: .userInitiated) {
+            guard parentFolder.isFileURL else { return nil }
+            let fm = FileManager.default
+            let destination = FileTransferPlan.uniqueNewFolderURL(baseName: baseName, in: parentFolder) {
+                (try? fm.attributesOfItem(atPath: $0.path)) != nil
+            }
+            do {
+                try fm.createDirectory(at: destination, withIntermediateDirectories: false)
+                return destination
+            } catch {
+                Self.log.error("Create folder failed: \(error.localizedDescription)")
+                return nil
+            }
+        }.value
+    }
+
     private static func isSameVolume(_ source: URL, _ destination: URL) -> Bool {
         let srcID = try? source.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier
         let dstID = try? destination.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier

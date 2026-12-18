@@ -26,6 +26,8 @@ struct StackTests {
 
     @Test func policies() {
         #expect(StackSort.policy(for: .downloads) == .dateAdded)
+        #expect(StackSort.policy(for: .downloads, isAtRoot: true) == .dateAdded)
+        #expect(StackSort.policy(for: .downloads, isAtRoot: false) == .name)
         #expect(StackSort.policy(for: .documents) == .name)
         #expect(StackSort.policy(for: .applications) == .name)
     }

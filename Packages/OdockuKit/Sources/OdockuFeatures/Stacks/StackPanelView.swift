@@ -12,7 +12,10 @@ struct StackPanelView: View {
     var body: some View {
         if target.permissionDenied {
             StackPermissionView(
-                target: target, onOpenPrivacySettings: actions.onOpenPrivacySettings, onOpenFolder: actions.onOpenFolder
+                target: target,
+                onOpenPrivacySettings: actions.onOpenPrivacySettings,
+                onOpenFolder: actions.onOpenFolder,
+                onGoBack: actions.onGoBack
             )
         } else {
             switch target.style {

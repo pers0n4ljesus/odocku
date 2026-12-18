@@ -7,8 +7,8 @@ public enum StackSort: Equatable, Sendable {
     /// Finder-style name order (Documents, Applications).
     case name
 
-    public static func policy(for item: InnerItem) -> StackSort {
-        item == .downloads ? .dateAdded : .name
+    public static func policy(for item: InnerItem, isAtRoot: Bool = true) -> StackSort {
+        isAtRoot && item == .downloads ? .dateAdded : .name
     }
 
     public func sorted(_ entries: [StackEntry]) -> [StackEntry] {
@@ -18,7 +18,7 @@ public enum StackSort: Equatable, Sendable {
         case .dateAdded:
             return entries.sorted { a, b in
                 switch (a.dateAdded ?? a.dateModified, b.dateAdded ?? b.dateModified) {
-                case let (x?, y?) where x != y: return x > y
+                case (let x?, let y?) where x != y: return x > y
                 case (nil, _?): return false
                 case (_?, nil): return true
                 default: return Self.nameOrder(a, b)

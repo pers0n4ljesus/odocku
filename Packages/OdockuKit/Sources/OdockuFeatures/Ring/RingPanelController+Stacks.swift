@@ -17,33 +17,57 @@ extension RingPanelController {
         }
     }
 
-    /// Handles stack keyboard shortcuts: Esc (Quick Look), Spacebar, arrows, Return, `⌘C`, `⌘V`, `⌥⌘V`, `⌘⌫`.
+    /// Handles stack keyboard shortcuts: Esc (Quick Look), Back/Forward/Up (`⌘[`/`⌘]`/`⌘↑`/⌫),
+    /// `⇧⌘N` (New Folder), Spacebar, arrows, Return, `⌘C`, `⌘V`, `⌥⌘V`, `⌘⌫`.
     func handleStackKey(_ event: NSEvent) -> Bool {
         if event.keyCode == 53, stacks.isQuickLookOpen {
             stacks.closeQuickLook()
             model.clearDeferredHover()
             return true
         }
-        if let target = stacks.target, !target.permissionDenied {
+        if let target = stacks.target {
             let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
             let chars = event.charactersIgnoringModifiers?.lowercased()
-            if flags == .command, chars == "c" {
-                guard let url = stacks.activeEntryURL else { return false }
-                if !event.isARepeat { copyStackEntry(url) }
+            if (flags == .command && chars == "[")
+                || (flags.isEmpty && event.keyCode == 51 && !stacks.isQuickLookOpen)
+            {
+                guard target.navigation.canGoBack else { return false }
+                if !event.isARepeat { stacks.goBack() }
                 return true
             }
-            if flags == .command, chars == "v" {
-                if !event.isARepeat { pasteClipboard(into: target.folder, operation: .copy) }
+            if flags == .command, chars == "]" {
+                guard target.navigation.canGoForward else { return false }
+                if !event.isARepeat { stacks.goForward() }
                 return true
             }
-            if flags == [.command, .option], chars == "v" {
-                if !event.isARepeat { pasteClipboard(into: target.folder, operation: .move) }
+            if flags == .command, event.specialKey == .upArrow {
+                guard target.navigation.canGoUp else { return false }
+                if !event.isARepeat { stacks.goUp() }
                 return true
             }
-            if flags == .command, event.keyCode == 51 || event.charactersIgnoringModifiers == "\u{7F}" {
-                guard let url = stacks.activeEntryURL else { return false }
-                if !event.isARepeat { trashStackEntry(url) }
-                return true
+            if !target.permissionDenied {
+                if flags == [.command, .shift], chars == "n" {
+                    if !event.isARepeat { createNewFolder(in: target.folder) }
+                    return true
+                }
+                if flags == .command, chars == "c" {
+                    guard let url = stacks.activeEntryURL else { return false }
+                    if !event.isARepeat { copyStackEntry(url) }
+                    return true
+                }
+                if flags == .command, chars == "v" {
+                    if !event.isARepeat { pasteClipboard(into: target.folder, operation: .copy) }
+                    return true
+                }
+                if flags == [.command, .option], chars == "v" {
+                    if !event.isARepeat { pasteClipboard(into: target.folder, operation: .move) }
+                    return true
+                }
+                if flags == .command, event.keyCode == 51 || event.charactersIgnoringModifiers == "\u{7F}" {
+                    guard let url = stacks.activeEntryURL else { return false }
+                    if !event.isARepeat { trashStackEntry(url) }
+                    return true
+                }
             }
         }
         if event.charactersIgnoringModifiers == " ",
@@ -87,6 +111,15 @@ extension RingPanelController {
     var stackActions: StackActions {
         StackActions(
             onOpen: { [weak self] url in self?.openStackEntry(url) },
+            onNavigate: { [weak self] folder in self?.stacks.navigateInto(folder) },
+            onGoBack: { [weak self] in self?.stacks.goBack() },
+            onGoForward: { [weak self] in self?.stacks.goForward() },
+            onJumpBreadcrumb: { [weak self] folder in self?.stacks.jump(to: folder) },
+            onCreateFolder: { [weak self] folder in self?.createNewFolder(in: folder) },
+            onCloseStack: { [weak self] in
+                self?.stacks.close()
+                self?.model.clearDeferredHover()
+            },
             onOpenFolder: { [weak self] in self?.openStackFolder() },
             onOpenPrivacySettings: { [weak self] in self?.openFilesAndFoldersPrivacy() },
             onQuickLook: { [weak self] entry in self?.stacks.openQuickLook(for: entry) },
@@ -121,79 +154,6 @@ extension RingPanelController {
     func openFilesAndFoldersPrivacy() {
         hide()
         NSWorkspace.shared.open(FolderReadResult.privacySettingsURL)
-    }
-
-    func finishStackFileDrag(_ operation: NSDragOperation) {
-        dim.ignoresMouseEvents = false
-        guard !operation.isEmpty else { return }
-        if operation.contains(.move) || operation.contains(.delete) {
-            stacks.reloadCurrent()
-            refreshBinCount()
-        }
-    }
-
-    func handleFolderDrop(_ urls: [URL], to destination: URL) -> Bool {
-        let fileURLs = urls.filter(\.isFileURL)
-        guard !fileURLs.isEmpty else { return false }
-        let optionPressed = NSEvent.modifierFlags.contains(.option)
-        let previewOp: FileTransferOperation = optionPressed ? .copy : .move
-        guard
-            fileURLs.contains(where: {
-                FileTransferPlan.canTransfer(source: $0, into: destination, operation: previewOp)
-            })
-        else { return false }
-        Task { [weak self, fileTransfer] in
-            let outcome = await fileTransfer.transfer(
-                fileURLs, to: destination, explicitOperation: nil, optionPressed: optionPressed)
-            guard let self else { return }
-            if outcome.succeeded > 0 {
-                self.stacks.reloadCurrent()
-                self.refreshBinCount()
-            }
-            if outcome.failed > 0 {
-                NSSound.beep()
-            }
-        }
-        return true
-    }
-
-    func copyStackEntry(_ url: URL) {
-        FileClipboard.copy([url])
-        stacks.refreshClipboardStatus()
-    }
-
-    func pasteClipboard(into destination: URL, operation: FileTransferOperation) {
-        let urls = FileClipboard.fileURLs()
-        guard !urls.isEmpty else {
-            NSSound.beep()
-            return
-        }
-        Task { [weak self, fileTransfer] in
-            let outcome = await fileTransfer.transfer(
-                urls, to: destination, explicitOperation: operation, optionPressed: false)
-            guard let self else { return }
-            if outcome.succeeded > 0 {
-                self.stacks.reloadCurrent()
-                self.refreshBinCount()
-            }
-            if outcome.failed > 0 {
-                NSSound.beep()
-            }
-        }
-    }
-
-    func trashStackEntry(_ url: URL) {
-        Task { [weak self, fileTransfer] in
-            let outcome = await fileTransfer.moveToTrash([url])
-            guard let self else { return }
-            if outcome.succeeded > 0 {
-                self.stacks.reloadCurrent()
-                self.refreshBinCount()
-            }
-            if outcome.failed > 0 {
-                NSSound.beep()
-            }
-        }
     }
 
     /// The list view: a stock menu popped beside the item. The ring stays open if nothing is chosen.

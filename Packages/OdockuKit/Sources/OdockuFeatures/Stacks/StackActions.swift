@@ -2,10 +2,16 @@ import AppKit
 import Foundation
 import OdockuCore
 
-/// Callbacks for opening, previewing, dragging, dropping, and clipboard/context actions in an open stack.
+/// Callbacks for opening, browsing, previewing, dragging, dropping, and clipboard/context actions in an open stack.
 @MainActor
 struct StackActions {
     let onOpen: (URL) -> Void
+    let onNavigate: (URL) -> Void
+    let onGoBack: () -> Void
+    let onGoForward: () -> Void
+    let onJumpBreadcrumb: (URL) -> Void
+    let onCreateFolder: (URL) -> Void
+    let onCloseStack: () -> Void
     let onOpenFolder: () -> Void
     let onOpenPrivacySettings: () -> Void
     let onQuickLook: (StackEntry) -> Void

@@ -80,4 +80,23 @@ struct FileTransferPlanTests {
         }
         #expect(folderCopy2.lastPathComponent == "Notes copy 2")
     }
+
+    @Test func uniqueNewFolderURLFollowsFinderNumbering() {
+        let parent = URL(fileURLWithPath: "/Users/test/Documents")
+
+        let first = FileTransferPlan.uniqueNewFolderURL(in: parent) { _ in false }
+        #expect(first.lastPathComponent == "untitled folder")
+
+        let existing1: Set<String> = ["untitled folder"]
+        let second = FileTransferPlan.uniqueNewFolderURL(in: parent) {
+            existing1.contains($0.lastPathComponent)
+        }
+        #expect(second.lastPathComponent == "untitled folder 2")
+
+        let existing2: Set<String> = ["untitled folder", "untitled folder 2", "untitled folder 3"]
+        let fourth = FileTransferPlan.uniqueNewFolderURL(in: parent) {
+            existing2.contains($0.lastPathComponent)
+        }
+        #expect(fourth.lastPathComponent == "untitled folder 4")
+    }
 }

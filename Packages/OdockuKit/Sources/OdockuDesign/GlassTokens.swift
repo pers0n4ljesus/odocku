@@ -271,7 +271,17 @@ public enum GlassTokens {
         public static let gridPadding: CGFloat = 12
         public static let gridCorner: CGFloat = 26
         public static let gridHeaderHeight: CGFloat = 26
-        public static let gridMinWidth: CGFloat = 120
+        public static let gridHeaderSpacing: CGFloat = 4
+        public static let gridMinWidth: CGFloat = 304
+        public static let gridEmptyHeight: CGFloat = 112
+        public static let emptyIconSize: CGFloat = 28
+        public static let emptySpacing: CGFloat = 6
+        public static let breadcrumbIconSize: CGFloat = 9
+        public static let breadcrumbCorner: CGFloat = 6
+        public static let breadcrumbPaddingH: CGFloat = 5
+        public static let breadcrumbPaddingV: CGFloat = 2
+        public static let headerButtonSize: CGFloat = 24
+        public static let headerButtonGroupSpacing: CGFloat = 2
         public static let menuIconSize: CGFloat = 16
         /// If `probeAccess` hasn't returned in this many seconds, macOS is blocking on the TCC Files & Folders prompt.
         public static let tccPromptDismissDelay: Double = 0.2

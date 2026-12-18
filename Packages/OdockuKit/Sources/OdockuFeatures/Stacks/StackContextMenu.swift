@@ -9,7 +9,12 @@ enum StackContextMenu {
     static func entryItems(
         for entry: StackEntry, actions: StackActions, hasClipboardFiles: Bool
     ) -> some View {
-        Button("Open") { actions.onOpen(entry.url) }
+        if entry.isDirectory {
+            Button("Open Folder") { actions.onNavigate(entry.url) }
+            Button("Open in Finder") { actions.onOpen(entry.url) }
+        } else {
+            Button("Open") { actions.onOpen(entry.url) }
+        }
         Button("Quick Look") { actions.onQuickLook(entry) }
         Button("Show in Finder") { actions.onShowInFinder(entry.url) }
         Divider()
@@ -26,6 +31,7 @@ enum StackContextMenu {
     static func folderItems(
         for folder: URL, actions: StackActions, hasClipboardFiles: Bool
     ) -> some View {
+        Button("New Folder") { actions.onCreateFolder(folder) }
         Button("Open in Finder") { actions.onOpenFolder() }
         if hasClipboardFiles {
             Divider()
