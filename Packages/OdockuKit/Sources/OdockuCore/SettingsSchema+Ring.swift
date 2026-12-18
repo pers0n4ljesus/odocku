@@ -20,6 +20,11 @@ extension SettingsSchema {
         .string(
             SettingsKey.stacksView, StackViewStyle.default.rawValue, allowed: StackViewStyle.allCases.map(\.rawValue)),
         .bool(SettingsKey.stackFileThumbnails, false),
+        .json(SettingsKey.stackBackShortcut),
+        .json(SettingsKey.stackForwardShortcut),
+        .json(SettingsKey.stackZoomInShortcut),
+        .json(SettingsKey.stackZoomOutShortcut),
+        .double(SettingsKey.stackIconSize, StackExplorerShortcuts.defaultIconSize),
         .bool(SettingsKey.runningDots, true),
         .bool(SettingsKey.notificationBadges, true),
     ]

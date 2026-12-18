@@ -28,4 +28,14 @@ extension SettingsKey {
     public static let showHubNetworkSpeed = "showHubNetworkSpeed"
     /// Bool, default false. Show Quick Look file thumbnails instead of file icons in stacks.
     public static let stackFileThumbnails = "stackFileThumbnails"
+    /// JSON `KeyCombo`, default `⌘[`. Back shortcut inside open folder stacks.
+    public static let stackBackShortcut = "stackBackShortcut"
+    /// JSON `KeyCombo`, default `⌘]`. Forward shortcut inside open folder stacks.
+    public static let stackForwardShortcut = "stackForwardShortcut"
+    /// JSON `KeyCombo`, default `⌘=`. Increase thumbnail size inside open folder stacks.
+    public static let stackZoomInShortcut = "stackZoomInShortcut"
+    /// JSON `KeyCombo`, default `⌘-`. Decrease thumbnail size inside open folder stacks.
+    public static let stackZoomOutShortcut = "stackZoomOutShortcut"
+    /// Double points, default 48 (`StackExplorerShortcuts.defaultIconSize`). Clamped to `32...112`.
+    public static let stackIconSize = "stackIconSize"
 }

@@ -8,6 +8,7 @@ import SwiftUI
 struct StackEntryIconView: View {
     let url: URL
     let thumbnail: CGImage?
+    var iconSize: CGFloat = GlassTokens.Stack.iconSize
 
     private typealias S = GlassTokens.Stack
 
@@ -22,11 +23,11 @@ struct StackEntryIconView: View {
                     radius: S.thumbnailShadowRadius,
                     y: S.thumbnailShadowY
                 )
-                .frame(width: S.iconSize, height: S.iconSize)
+                .frame(width: iconSize, height: iconSize)
         } else {
-            Image(nsImage: IconCache.shared.icon(forFileAt: url, pointSize: S.iconSize))
+            Image(nsImage: IconCache.shared.icon(forFileAt: url, pointSize: iconSize))
                 .resizable()
-                .frame(width: S.iconSize, height: S.iconSize)
+                .frame(width: iconSize, height: iconSize)
         }
     }
 }

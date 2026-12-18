@@ -10,14 +10,15 @@ extension StackController {
         Task { await service.endSession(ended) }
     }
 
-    func loadThumbnails(for next: Target, targetToken: Int, sessionToken: Int) {
+    func loadThumbnails(for next: Target, targetToken: Int, sessionToken: Int, forceReload: Bool = false) {
         let targetID = next.id
         let eligible = next.entries.filter {
-            thumbnails[$0.url] == nil && StackThumbnailPolicy.shouldThumbnail(item: next.item, entry: $0)
+            (forceReload || thumbnails[$0.url] == nil)
+                && StackThumbnailPolicy.shouldThumbnail(item: next.item, entry: $0)
         }
         guard !eligible.isEmpty else { return }
         let service = fileThumbnails
-        let maxPoints = Double(S.iconSize * S.hoverScale)
+        let maxPoints = stackIconSize * Double(S.hoverScale)
         let scale = self.scale
         let currentSession = session()
         targetThumbnailTasks[targetID]?.cancel()

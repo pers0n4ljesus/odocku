@@ -17,6 +17,10 @@ enum SettingsJSONValues {
         case SettingsKey.customFolders:
             guard let value = try? JSONDecoder().decode([CustomFolder].self, from: data) else { return nil }
             return try? JSONEncoder().encode(CustomFolderStore.sanitized(value))
+        case SettingsKey.stackBackShortcut, SettingsKey.stackForwardShortcut, SettingsKey.stackZoomInShortcut,
+            SettingsKey.stackZoomOutShortcut:
+            guard let value = try? JSONDecoder().decode(KeyCombo.self, from: data) else { return nil }
+            return try? JSONEncoder().encode(value)
         default:
             return nil
         }
@@ -27,6 +31,13 @@ enum SettingsJSONValues {
         let data: Data?
         switch key {
         case SettingsKey.shortcut: data = try? JSONEncoder().encode(ShortcutStore.load(from: defaults))
+        case SettingsKey.stackBackShortcut, SettingsKey.stackForwardShortcut, SettingsKey.stackZoomInShortcut,
+            SettingsKey.stackZoomOutShortcut:
+            if let kind = StackExplorerShortcuts.kind(forSettingsKey: key) {
+                data = try? JSONEncoder().encode(StackExplorerShortcuts.load(kind, from: defaults))
+            } else {
+                data = nil
+            }
         default: data = defaults.data(forKey: key).flatMap { normalised($0, for: key) }
         }
         guard let data else { return nil }

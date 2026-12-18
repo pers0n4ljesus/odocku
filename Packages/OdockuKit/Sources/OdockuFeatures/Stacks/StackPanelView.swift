@@ -7,6 +7,7 @@ struct StackPanelView: View {
     let thumbnails: [URL: CGImage]
     let selectedURL: URL?
     let hasClipboardFiles: Bool
+    let stackIconSize: Double
     let actions: StackActions
 
     var body: some View {
@@ -27,7 +28,7 @@ struct StackPanelView: View {
             case .grid:
                 StackGridView(
                     target: target, thumbnails: thumbnails, selectedURL: selectedURL,
-                    hasClipboardFiles: hasClipboardFiles, actions: actions)
+                    hasClipboardFiles: hasClipboardFiles, stackIconSize: stackIconSize, actions: actions)
             case .list: EmptyView()
             }
         }

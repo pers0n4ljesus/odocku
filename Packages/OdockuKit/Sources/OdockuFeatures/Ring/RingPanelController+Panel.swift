@@ -33,6 +33,7 @@ extension RingPanelController {
         panel.onMouseMoved = { [weak self] point in self?.pointerMoved(toWindowPoint: point) }
         panel.onScroll = { [weak self] event in self?.handleScroll(event) ?? false }
         panel.onSecondaryClick = { [weak self] event in self?.handleSecondaryClick(event) ?? false }
+        panel.onOtherMouseDown = { [weak self] event in self?.handleOtherMouseDown(event) ?? false }
         return panel
     }
 }

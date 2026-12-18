@@ -58,6 +58,7 @@ struct RingOverlayView: View {
                     thumbnails: stacks.thumbnails,
                     selectedURL: stacks.quickLookTargetID == target.id ? stacks.quickLookEntry?.url : nil,
                     hasClipboardFiles: stacks.hasClipboardFiles,
+                    stackIconSize: stacks.stackIconSize,
                     actions: stackActions(target.id)
                 )
                 .id(target.id)

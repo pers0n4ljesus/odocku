@@ -10,6 +10,7 @@ struct StackGridView: View {
     let thumbnails: [URL: CGImage]
     let selectedURL: URL?
     let hasClipboardFiles: Bool
+    let stackIconSize: Double
     let actions: StackActions
 
     @State private var shown = RingMotion.reduceMotion
@@ -20,8 +21,12 @@ struct StackGridView: View {
 
     var body: some View {
         let p = target.placement
-        let innerWidth = max(S.gridCellWidth, p.width - 2 * S.gridPadding)
-        let columns = StackGridLayout.columns(forWidth: Double(innerWidth), cellWidth: Double(S.gridCellWidth))
+        let iconSize = CGFloat(stackIconSize)
+        let cellMetrics = StackExplorerShortcuts.cellSize(forIconSize: stackIconSize)
+        let cellWidth = CGFloat(cellMetrics.width)
+        let cellHeight = CGFloat(cellMetrics.height)
+        let innerWidth = max(cellWidth, p.width - 2 * S.gridPadding)
+        let columns = StackGridLayout.columns(forWidth: Double(innerWidth), cellWidth: cellMetrics.width)
         let scrollHeight = max(S.gridEmptyHeight, p.height - 2 * S.gridPadding - S.gridHeaderHeight)
         let slide = (p.side == .trailing ? -1 : 1) * S.slideDistance
         VStack(spacing: 0) {
@@ -31,12 +36,13 @@ struct StackGridView: View {
                     ScrollView {
                         LazyVGrid(
                             columns: Array(
-                                repeating: GridItem(.fixed(S.gridCellWidth), spacing: 0), count: columns),
+                                repeating: GridItem(.fixed(cellWidth), spacing: 0), count: columns),
                             alignment: .leading,
                             spacing: 0
                         ) {
                             ForEach(target.entries) { entry in
-                                cell(entry).id(entry.url)
+                                cell(entry, iconSize: iconSize, cellSize: CGSize(width: cellWidth, height: cellHeight))
+                                    .id(entry.url)
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -102,10 +108,10 @@ struct StackGridView: View {
         }
     }
 
-    private func cell(_ entry: StackEntry) -> some View {
+    private func cell(_ entry: StackEntry, iconSize: CGFloat, cellSize: CGSize) -> some View {
         let isHighlighted = selectedURL == entry.url || dropTargetedURL == entry.url
         let base = VStack(spacing: 4) {
-            StackEntryIconView(url: entry.url, thumbnail: thumbnails[entry.url])
+            StackEntryIconView(url: entry.url, thumbnail: thumbnails[entry.url], iconSize: iconSize)
                 .scaleEffect(hovered == entry.url || dropTargetedURL == entry.url ? S.hoverScale : 1)
                 .animation(S.spring, value: hovered)
                 .animation(S.spring, value: dropTargetedURL)
@@ -113,7 +119,7 @@ struct StackGridView: View {
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 2)
-        .frame(width: S.gridCellWidth, height: S.gridCellHeight, alignment: .top)
+        .frame(width: cellSize.width, height: cellSize.height, alignment: .top)
         .background {
             if isHighlighted {
                 RoundedRectangle(cornerRadius: S.selectionCorner, style: .continuous)

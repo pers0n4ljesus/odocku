@@ -18,8 +18,29 @@ extension RingPanelController {
         }
     }
 
-    /// Handles stack keyboard shortcuts on the active open stack: Esc (Quick Look), Back/Forward/Up
-    /// (`⌘[`/`⌘]`/`⌘↑`/⌫), `⇧⌘N` (New Folder), Spacebar, arrows, Return, `⌘C`, `⌘V`, `⌥⌘V`, `⌘⌫`.
+    /// Handles mouse Back/Forward buttons (buttons 3 and 4) inside an open folder stack.
+    func handleOtherMouseDown(_ event: NSEvent) -> Bool {
+        guard stacks.isOpen else { return false }
+        let local = overlayPoint(fromWindow: event.locationInWindow)
+        guard let target = stacks.targets.last(where: { StackController.area(of: $0).contains(local) }) else {
+            return false
+        }
+        stacks.activeTargetID = target.id
+        switch event.buttonNumber {
+        case 3:
+            stacks.goBack(in: target.id)
+            return true
+        case 4:
+            stacks.goForward(in: target.id)
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// Handles stack keyboard shortcuts on the active open stack: Esc (Quick Look), Back/Forward/Up/Down
+    /// (`⌘[`/`⌘]`/`⌘↑`/`⌘↓`/⌫), thumbnail zoom (`⌘+`/`⌘-`/`⌘0`), `⇧⌘N` (New Folder), Spacebar, arrows, Return,
+    /// `⌘C`, `⌘V`, `⌥⌘V`, `⌘⌫`.
     func handleStackKey(_ event: NSEvent) -> Bool {
         if event.keyCode == 53, stacks.isQuickLookOpen {
             stacks.closeQuickLook()
@@ -29,14 +50,19 @@ extension RingPanelController {
         if let target = stacks.activeTarget {
             let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
             let chars = event.charactersIgnoringModifiers?.lowercased()
-            if (flags == .command && chars == "[")
+            let keyCode = UInt32(event.keyCode)
+            let comboMods = Self.comboModifiers(from: flags)
+            if StackExplorerShortcuts.matches(.back, keyCode: keyCode, modifiers: comboMods)
+                || (flags == .command && chars == "[")
                 || (flags.isEmpty && event.keyCode == 51 && !stacks.isQuickLookOpen)
             {
                 guard target.navigation.canGoBack else { return false }
                 if !event.isARepeat { stacks.goBack(in: target.id) }
                 return true
             }
-            if flags == .command, chars == "]" {
+            if StackExplorerShortcuts.matches(.forward, keyCode: keyCode, modifiers: comboMods)
+                || (flags == .command && chars == "]")
+            {
                 guard target.navigation.canGoForward else { return false }
                 if !event.isARepeat { stacks.goForward(in: target.id) }
                 return true
@@ -44,6 +70,38 @@ extension RingPanelController {
             if flags == .command, event.specialKey == .upArrow {
                 guard target.navigation.canGoUp else { return false }
                 if !event.isARepeat { stacks.goUp(in: target.id) }
+                return true
+            }
+            if flags == .command, event.specialKey == .downArrow {
+                guard let url = stacks.activeEntryURL,
+                    let entry = target.entries.first(where: { $0.url == url })
+                else { return false }
+                if !event.isARepeat {
+                    if entry.isDirectory {
+                        stacks.navigateInto(url, in: target.id)
+                    } else {
+                        openStackEntry(url)
+                    }
+                }
+                return true
+            }
+            if !stacks.isQuickLookOpen,
+                StackExplorerShortcuts.matches(.zoomIn, keyCode: keyCode, modifiers: comboMods)
+                    || (flags == .command && (chars == "=" || chars == "+"))
+                    || (flags == [.command, .shift] && chars == "+")
+            {
+                stacks.adjustThumbnailSize(by: StackExplorerShortcuts.iconSizeStep)
+                return true
+            }
+            if !stacks.isQuickLookOpen,
+                StackExplorerShortcuts.matches(.zoomOut, keyCode: keyCode, modifiers: comboMods)
+                    || (flags == .command && (chars == "-" || chars == "_"))
+            {
+                stacks.adjustThumbnailSize(by: -StackExplorerShortcuts.iconSizeStep)
+                return true
+            }
+            if !stacks.isQuickLookOpen, flags == .command, chars == "0" {
+                stacks.resetThumbnailSize()
                 return true
             }
             if !target.permissionDenied {
@@ -92,6 +150,15 @@ extension RingPanelController {
             return true
         default: return false
         }
+    }
+
+    private static func comboModifiers(from flags: NSEvent.ModifierFlags) -> KeyCombo.Modifiers {
+        var m: KeyCombo.Modifiers = []
+        if flags.contains(.command) { m.insert(.command) }
+        if flags.contains(.option) { m.insert(.option) }
+        if flags.contains(.control) { m.insert(.control) }
+        if flags.contains(.shift) { m.insert(.shift) }
+        return m
     }
 
     /// Hover changed: while stacks are open, moving across outer-ring apps never closes stacks or opens previews.

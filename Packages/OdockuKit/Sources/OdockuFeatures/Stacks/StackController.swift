@@ -17,6 +17,7 @@ final class StackController {
     var quickLookEntry: StackEntry?
     var quickLookPlacement: StackQuickLookLayout.Placement?
     var quickLookTargetID: String?
+    var stackIconSize: Double = StackExplorerShortcuts.loadIconSize()
     /// Cached once on stack open/reload/copy so context menus don't run pasteboard IPC in view bodies.
     var hasClipboardFiles = false
     @ObservationIgnored var session: () -> Int = { 0 }
@@ -63,6 +64,28 @@ final class StackController {
         self.ringCenter = ringCenter
         self.screenSize = screenSize
         self.scale = scale
+        self.stackIconSize = StackExplorerShortcuts.loadIconSize()
+    }
+
+    func adjustThumbnailSize(by delta: Double) {
+        setThumbnailSize(stackIconSize + delta)
+    }
+
+    func resetThumbnailSize() {
+        setThumbnailSize(StackExplorerShortcuts.defaultIconSize)
+    }
+
+    private func setThumbnailSize(_ targetSize: Double) {
+        let clamped = StackExplorerShortcuts.clampedIconSize(targetSize)
+        guard clamped != stackIconSize else { return }
+        stackIconSize = clamped
+        StackExplorerShortcuts.saveIconSize(clamped)
+        guard StackThumbnailPolicy.loadEnabled() else { return }
+        let sessionToken = sessionGeneration
+        for target in targets where !target.permissionDenied {
+            let targetToken = targetGenerations[target.id] ?? 0
+            loadThumbnails(for: target, targetToken: targetToken, sessionToken: sessionToken, forceReload: true)
+        }
     }
 
     func refreshClipboardStatus() {

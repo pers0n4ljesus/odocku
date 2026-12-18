@@ -17,14 +17,14 @@ struct StackExplorerHeaderView: View {
             HStack(spacing: 0) {
                 headerButton(
                     systemName: "chevron.left",
-                    help: "Back (⌘[)",
+                    help: "Back (\(StackExplorerShortcuts.load(.back).displayString))",
                     label: "Back",
                     isEnabled: navigation.canGoBack,
                     action: actions.onGoBack
                 )
                 headerButton(
                     systemName: "chevron.right",
-                    help: "Forward (⌘])",
+                    help: "Forward (\(StackExplorerShortcuts.load(.forward).displayString))",
                     label: "Forward",
                     isEnabled: navigation.canGoForward,
                     action: actions.onGoForward

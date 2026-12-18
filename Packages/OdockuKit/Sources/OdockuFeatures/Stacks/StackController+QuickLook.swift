@@ -65,10 +65,11 @@ extension StackController {
         var target = targets[index]
         guard !target.entries.isEmpty else { return false }
         let currentIndex = quickLookEntry.flatMap { entry in target.entries.firstIndex { $0.url == entry.url } }
-        let innerWidth = max(Double(S.gridCellWidth), target.placement.width - 2 * Double(S.gridPadding))
+        let cellWidth = StackExplorerShortcuts.cellSize(forIconSize: stackIconSize).width
+        let innerWidth = max(cellWidth, target.placement.width - 2 * Double(S.gridPadding))
         let columns = min(
             target.entries.count,
-            StackGridLayout.columns(forWidth: innerWidth, cellWidth: Double(S.gridCellWidth)))
+            StackGridLayout.columns(forWidth: innerWidth, cellWidth: cellWidth))
         guard
             let nextIndex = StackQuickLookLayout.nextIndex(
                 current: currentIndex,

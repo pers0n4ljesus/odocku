@@ -98,5 +98,5 @@ Tags: **[spike]** = research first (researcher agent), report before coding · *
 
 ## M10 · Explorer polish, resizable windows & custom shortcuts
 - [x] [ui] Start-aligned, stable-sized, resizable folder explorer: group folders first and top-leading align grid items, keep a consistent default explorer size across subfolder navigation (no shrinking), and add corner drag-to-resize
-- [ ] Custom & Finder explorer shortcuts + resizable stack thumbnails: configurable Back / Forward / Zoom-in / Zoom-out shortcuts in Settings › Ring (plus Finder `⌘[`/`⌘]`/`⌘↑`/`⌘↓` and mouse Back/Forward buttons), and live thumbnail resizing (`32...112` pt) with grid reflow
+- [x] Custom & Finder explorer shortcuts + resizable stack thumbnails: configurable Back / Forward / Zoom-in / Zoom-out shortcuts in Settings › Ring (plus Finder `⌘[`/`⌘]`/`⌘↑`/`⌘↓` and mouse Back/Forward buttons), and live thumbnail resizing (`32...112` pt) with grid reflow
 - [ ] [ui] Resizable & zoomable Quick Look preview: corner drag-to-resize on `StackQuickLookView` and `NSScrollView` magnification zoom (`0.5×–4.0×` via header controls, `⌘+`/`⌘-`/`⌘0`, and pinch)
