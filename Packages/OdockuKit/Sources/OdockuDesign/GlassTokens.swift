@@ -273,6 +273,11 @@ public enum GlassTokens {
         public static let gridHeaderHeight: CGFloat = 26
         public static let gridHeaderSpacing: CGFloat = 4
         public static let gridMinWidth: CGFloat = 304
+        public static let gridMinHeight: CGFloat = 240
+        public static let gridDefaultWidth: CGFloat = 392
+        public static let gridDefaultHeight: CGFloat = 402
+        public static let resizeHandleSize: CGFloat = 16
+        public static let resizeGlyphSize: CGFloat = 9
         public static let gridEmptyHeight: CGFloat = 112
         public static let emptyIconSize: CGFloat = 28
         public static let emptySpacing: CGFloat = 6

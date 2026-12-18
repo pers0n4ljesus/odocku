@@ -24,6 +24,7 @@ struct StackActions {
     let onHoverEntry: (URL?) -> Void
     let onFileDragBegan: () -> Void
     let onFileDragEnded: (NSDragOperation) -> Void
+    let onResizeStack: (CGSize) -> Void
 
     static let empty = StackActions(
         onActivate: {}, onOpen: { _ in }, onNavigate: { _ in }, onGoBack: {}, onGoForward: {},
@@ -31,5 +32,5 @@ struct StackActions {
         onOpenFolder: {}, onOpenPrivacySettings: {}, onQuickLook: { _ in },
         onShowInFinder: { _ in }, onCopy: { _ in }, onPasteInto: { _, _ in },
         onDropInto: { _, _ in false }, onTrash: { _ in }, onHoverEntry: { _ in },
-        onFileDragBegan: {}, onFileDragEnded: { _ in })
+        onFileDragBegan: {}, onFileDragEnded: { _ in }, onResizeStack: { _ in })
 }

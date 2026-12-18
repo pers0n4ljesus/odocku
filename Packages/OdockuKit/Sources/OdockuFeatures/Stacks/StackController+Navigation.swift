@@ -79,6 +79,7 @@ extension StackController {
             guard let index = self.targetIndex(for: targetID) else { return }
 
             let latestPlacement = self.targets[index].placement
+            let customSize = self.targets[index].customSize
             let entries: [StackEntry]
             let permissionDenied: Bool
             switch result {
@@ -99,7 +100,8 @@ extension StackController {
                 slot: slot,
                 platterRadius: platterRadius,
                 permissionDenied: permissionDenied,
-                anchoredTo: latestPlacement
+                anchoredTo: latestPlacement,
+                customSize: customSize
             )
             self.refreshClipboardStatus()
             self.onShow(Self.area(of: updated))

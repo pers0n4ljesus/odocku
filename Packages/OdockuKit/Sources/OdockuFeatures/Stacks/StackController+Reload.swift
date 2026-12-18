@@ -35,7 +35,8 @@ extension StackController {
                     slot: (latest.slotCentre, latest.slotHalfExtent),
                     platterRadius: self.platterRadius,
                     permissionDenied: false,
-                    anchoredTo: latest.placement
+                    anchoredTo: latest.placement,
+                    customSize: latest.customSize
                 )
                 let maxOffset = max(0, entries.count - updated.visibleCount)
                 updated.offset = min(max(latest.offset, 0), maxOffset)

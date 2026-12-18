@@ -20,27 +20,31 @@ struct StackGridView: View {
 
     var body: some View {
         let p = target.placement
-        let grid = StackGridLayout(
-            count: target.entries.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
+        let innerWidth = max(S.gridCellWidth, p.width - 2 * S.gridPadding)
+        let columns = StackGridLayout.columns(forWidth: Double(innerWidth), cellWidth: Double(S.gridCellWidth))
+        let scrollHeight = max(S.gridEmptyHeight, p.height - 2 * S.gridPadding - S.gridHeaderHeight)
         let slide = (p.side == .trailing ? -1 : 1) * S.slideDistance
         VStack(spacing: 0) {
             StackExplorerHeaderView(navigation: target.navigation, actions: actions)
-            if grid.rows > 0 {
+            if !target.entries.isEmpty {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVGrid(
                             columns: Array(
-                                repeating: GridItem(.fixed(S.gridCellWidth), spacing: 0), count: grid.columns),
+                                repeating: GridItem(.fixed(S.gridCellWidth), spacing: 0), count: columns),
+                            alignment: .leading,
                             spacing: 0
                         ) {
                             ForEach(target.entries) { entry in
                                 cell(entry).id(entry.url)
                             }
                         }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     }
                     .id(target.folder)
                     .scrollIndicators(.never)
-                    .frame(height: CGFloat(grid.visibleRows) * S.gridCellHeight)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .frame(height: scrollHeight)
                     .onChange(of: selectedURL) { _, url in
                         guard let url else { return }
                         withAnimation(S.spring) { proxy.scrollTo(url) }
@@ -57,12 +61,18 @@ struct StackGridView: View {
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
-                .frame(height: S.gridEmptyHeight)
+                .frame(height: scrollHeight)
             }
         }
         .padding(S.gridPadding)
         .frame(width: p.width, height: p.height)
         .ringSurface(.regular, in: RoundedRectangle(cornerRadius: S.gridCorner, style: .continuous))
+        .overlay(alignment: p.side == .leading ? .bottomLeading : .bottomTrailing) {
+            StackResizeHandle(currentSize: CGSize(width: p.width, height: p.height), side: p.side) { size in
+                actions.onResizeStack(size)
+            }
+            .padding(S.gridPadding * 0.5)
+        }
         .overlay {
             if isPanelDropTargeted {
                 RoundedRectangle(cornerRadius: S.gridCorner, style: .continuous)

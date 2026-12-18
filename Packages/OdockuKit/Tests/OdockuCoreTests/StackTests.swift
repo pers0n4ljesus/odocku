@@ -5,9 +5,11 @@ import Testing
 
 @Suite("Stacks")
 struct StackTests {
-    private func entry(_ name: String, added: Double? = nil, modified: Double? = nil) -> StackEntry {
+    private func entry(
+        _ name: String, isDirectory: Bool = false, added: Double? = nil, modified: Double? = nil
+    ) -> StackEntry {
         StackEntry(
-            url: URL(fileURLWithPath: "/x/\(name)"), name: name, isDirectory: false,
+            url: URL(fileURLWithPath: "/x/\(name)"), name: name, isDirectory: isDirectory,
             dateAdded: added.map { Date(timeIntervalSince1970: $0) },
             dateModified: modified.map { Date(timeIntervalSince1970: $0) })
     }
@@ -22,6 +24,16 @@ struct StackTests {
     @Test func nameOrderIsNumericAndIgnoresCase() {
         let sorted = StackSort.name.sorted([entry("file10"), entry("File2"), entry("apple")])
         #expect(sorted.map(\.name) == ["apple", "File2", "file10"])
+    }
+
+    @Test func nameOrderGroupsFoldersBeforeFiles() {
+        let sorted = StackSort.name.sorted([
+            entry("alpha.txt"),
+            entry("Zeta", isDirectory: true),
+            entry("beta.txt"),
+            entry("Archive", isDirectory: true),
+        ])
+        #expect(sorted.map(\.name) == ["Archive", "Zeta", "alpha.txt", "beta.txt"])
     }
 
     @Test func policies() {
@@ -85,5 +97,24 @@ struct StackTests {
         #expect(few.columns == 2 && few.rows == 1)
         let empty = StackGridLayout(count: 0, maxColumns: 4, maxVisibleRows: 4)
         #expect(empty.columns == 0 && empty.rows == 0 && empty.visibleRows == 0 && !empty.scrolls)
+    }
+
+    @Test func columnsForWidthFitsWholeCells() {
+        #expect(StackGridLayout.columns(forWidth: 368, cellWidth: 92) == 4)
+        #expect(StackGridLayout.columns(forWidth: 459, cellWidth: 92) == 4)
+        #expect(StackGridLayout.columns(forWidth: 460, cellWidth: 92) == 5)
+        #expect(StackGridLayout.columns(forWidth: 50, cellWidth: 92) == 1)
+    }
+
+    @Test func resizedSizeClampsToMinAndMax() {
+        let grown = StackGridLayout.resizedSize(
+            current: (392, 402), delta: (100, 50), minSize: (304, 240), maxSize: (800, 700))
+        #expect(grown == (492, 452))
+        let shrunk = StackGridLayout.resizedSize(
+            current: (392, 402), delta: (-200, -300), minSize: (304, 240), maxSize: (800, 700))
+        #expect(shrunk == (304, 240))
+        let capped = StackGridLayout.resizedSize(
+            current: (392, 402), delta: (600, 500), minSize: (304, 240), maxSize: (800, 700))
+        #expect(capped == (800, 700))
     }
 }

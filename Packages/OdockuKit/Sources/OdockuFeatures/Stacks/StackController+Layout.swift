@@ -7,7 +7,8 @@ extension StackController {
     func buildTarget(
         item: InnerItem, navigation: FolderNavigation, extraFolders: [URL], entries: [StackEntry],
         style: StackViewStyle, slot: (centre: CGPoint, halfExtent: Double), platterRadius: Double,
-        permissionDenied: Bool, anchoredTo existingPlacement: PreviewPanelLayout.Placement?
+        permissionDenied: Bool, anchoredTo existingPlacement: PreviewPanelLayout.Placement?,
+        customSize: CGSize? = nil
     ) -> Target {
         let available = Double(screenSize.height - 2 * S.screenMargin)
         var visible = entries.count
@@ -29,17 +30,15 @@ extension StackController {
                     Double(visible + 1) * Double(S.fanStep)
                 )
             case .grid:
-                let grid = StackGridLayout(
-                    count: entries.count, maxColumns: S.gridMaxColumns, maxVisibleRows: S.gridMaxVisibleRows)
-                let contentHeight =
-                    grid.rows > 0
-                    ? Double(grid.visibleRows) * Double(S.gridCellHeight)
-                    : Double(S.gridEmptyHeight)
-                size = (
-                    max(
-                        Double(S.gridMinWidth),
-                        Double(grid.columns) * Double(S.gridCellWidth) + 2 * Double(S.gridPadding)),
-                    Double(S.gridHeaderHeight) + contentHeight + 2 * Double(S.gridPadding)
+                let maxW = max(Double(S.gridMinWidth), Double(screenSize.width - 2 * S.screenMargin))
+                let maxH = max(Double(S.gridMinHeight), Double(screenSize.height - 2 * S.screenMargin))
+                let targetW = customSize.map { Double($0.width) } ?? Double(S.gridDefaultWidth)
+                let targetH = customSize.map { Double($0.height) } ?? Double(S.gridDefaultHeight)
+                size = StackGridLayout.resizedSize(
+                    current: (targetW, targetH),
+                    delta: (0, 0),
+                    minSize: (Double(S.gridMinWidth), Double(S.gridMinHeight)),
+                    maxSize: (maxW, maxH)
                 )
             case .list:
                 size = (Double(S.listEstimate.width), Double(S.listEstimate.height))
@@ -71,8 +70,35 @@ extension StackController {
         }
         return Target(
             item: item, navigation: navigation, extraFolders: extraFolders, style: style, entries: entries,
-            visibleCount: visible, placement: placement, slotCentre: slot.centre, slotHalfExtent: slot.halfExtent,
+            visibleCount: visible, customSize: customSize, placement: placement, slotCentre: slot.centre,
+            slotHalfExtent: slot.halfExtent,
             screenHeight: Double(screenSize.height), permissionDenied: permissionDenied)
+    }
+
+    func resizeStack(id: String, size: CGSize) {
+        guard let index = targetIndex(for: id) else { return }
+        var target = targets[index]
+        guard target.style == .grid, !target.permissionDenied else { return }
+        let maxW = max(Double(S.gridMinWidth), Double(screenSize.width - 2 * S.screenMargin))
+        let maxH = max(Double(S.gridMinHeight), Double(screenSize.height - 2 * S.screenMargin))
+        let clamped = StackGridLayout.resizedSize(
+            current: (Double(size.width), Double(size.height)),
+            delta: (0, 0),
+            minSize: (Double(S.gridMinWidth), Double(S.gridMinHeight)),
+            maxSize: (maxW, maxH)
+        )
+        target.customSize = CGSize(width: clamped.width, height: clamped.height)
+        target.placement = MultiStackLayout.anchored(
+            existingPlacement: target.placement,
+            screen: (screenSize.width, screenSize.height),
+            ringCenter: (ringCenter.x, ringCenter.y),
+            platterRadius: platterRadius,
+            newPanel: clamped,
+            gap: Double(S.gapFromRing),
+            margin: Double(S.screenMargin)
+        )
+        targets[index] = target
+        onShow(Self.area(of: target))
     }
 
     func occupiedRects(excluding excludedID: String? = nil) -> [MultiStackLayout.OccupiedRect] {

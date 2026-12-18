@@ -18,6 +18,7 @@ extension StackController {
         var entries: [StackEntry]
         var visibleCount: Int
         var offset = 0
+        var customSize: CGSize?
         var placement: PreviewPanelLayout.Placement
         let slotCentre: CGPoint
         let slotHalfExtent: Double

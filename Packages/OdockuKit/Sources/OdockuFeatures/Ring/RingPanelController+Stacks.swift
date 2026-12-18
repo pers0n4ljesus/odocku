@@ -176,7 +176,11 @@ extension RingPanelController {
                 activate()
                 self?.dim.ignoresMouseEvents = true
             },
-            onFileDragEnded: { [weak self] operation in self?.finishStackFileDrag(operation) }
+            onFileDragEnded: { [weak self] operation in self?.finishStackFileDrag(operation) },
+            onResizeStack: { [weak self] size in
+                activate()
+                self?.stacks.resizeStack(id: targetID, size: size)
+            }
         )
     }
 
