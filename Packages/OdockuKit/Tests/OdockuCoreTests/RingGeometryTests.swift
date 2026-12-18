@@ -6,7 +6,7 @@ import Testing
     @Test func minimumRadiusForFewItems() {
         let g = RingGeometry(units: 3, slotSize: 48, hasInnerRing: true)
         #expect(g.trackRadius == g.minTrackRadius)
-        #expect(g.hubDiameter == 108)
+        #expect(abs(g.hubDiameter - 117.6) < 1e-9)
         #expect(g.innerItemDiameter == 29)
     }
 

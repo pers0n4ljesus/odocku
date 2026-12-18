@@ -36,6 +36,18 @@ import Testing
         }
     }
 
+    @Test func formatPartsSplitsValueAndUnit() {
+        #expect(NetworkSpeed.formatParts(-10) == FormattedSpeed(value: "0", unit: "KB/s"))
+        #expect(NetworkSpeed.formatParts(.nan) == FormattedSpeed(value: "0", unit: "KB/s"))
+        #expect(NetworkSpeed.formatParts(.infinity) == FormattedSpeed(value: "0", unit: "KB/s"))
+        #expect(NetworkSpeed.formatParts(0) == FormattedSpeed(value: "0", unit: "KB/s"))
+        #expect(NetworkSpeed.formatParts(420) == FormattedSpeed(value: "420", unit: "B/s"))
+        #expect(NetworkSpeed.formatParts(180_000) == FormattedSpeed(value: "180", unit: "KB/s"))
+        #expect(NetworkSpeed.formatParts(4_200_000) == FormattedSpeed(value: "4.2", unit: "MB/s"))
+        #expect(NetworkSpeed.formatParts(142_000_000) == FormattedSpeed(value: "142", unit: "MB/s"))
+        #expect(NetworkSpeed.formatParts(1_250_000_000) == FormattedSpeed(value: "1.25", unit: "GB/s"))
+    }
+
     @Test func formatCoversAllUnits() {
         #expect(NetworkSpeed.format(-10) == "0 KB/s")
         #expect(NetworkSpeed.format(.nan) == "0 KB/s")

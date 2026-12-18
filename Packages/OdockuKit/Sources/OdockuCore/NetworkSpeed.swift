@@ -11,6 +11,17 @@ public struct NetworkCounters: Equatable, Sendable {
     }
 }
 
+/// Formatted network throughput split into numeric value and unit (`"4.2"`, `"MB/s"`).
+public struct FormattedSpeed: Equatable, Sendable {
+    public let value: String
+    public let unit: String
+
+    public init(value: String, unit: String) {
+        self.value = value
+        self.unit = unit
+    }
+}
+
 /// Instantaneous network throughput (bytes per second) for the hub monitor.
 public struct NetworkSpeed: Equatable, Sendable {
     public let downloadBytesPerSec: Double
@@ -36,22 +47,37 @@ public struct NetworkSpeed: Equatable, Sendable {
         matchesPrefix(name, "en") || matchesPrefix(name, "pdp_ip")
     }
 
-    /// Compact human-readable throughput string (`0 KB/s`, `512 B/s`, `42 KB/s`, `12.4 MB/s`, `1.25 GB/s`).
-    public static func format(_ bytesPerSec: Double) -> String {
-        guard bytesPerSec.isFinite, bytesPerSec >= 1 else { return "0 KB/s" }
+    /// Compact human-readable throughput split into value and unit (`"0"` + `"KB/s"`, `"420"` + `"B/s"`,
+    /// `"180"` + `"KB/s"`, `"4.2"` + `"MB/s"`, `"142"` + `"MB/s"`, `"1.25"` + `"GB/s"`).
+    public static func formatParts(_ bytesPerSec: Double) -> FormattedSpeed {
+        guard bytesPerSec.isFinite, bytesPerSec >= 1 else {
+            return FormattedSpeed(value: "0", unit: "KB/s")
+        }
         if bytesPerSec < 999.5 {
-            return "\(Int(bytesPerSec.rounded())) B/s"
+            return FormattedSpeed(value: "\(Int(bytesPerSec.rounded()))", unit: "B/s")
         }
         if bytesPerSec < 999_500 {
-            return "\(Int((bytesPerSec / 1_000).rounded())) KB/s"
+            return FormattedSpeed(value: "\(Int((bytesPerSec / 1_000).rounded()))", unit: "KB/s")
         }
         if bytesPerSec < 99_950_000 {
-            return String(format: "%.1f MB/s", locale: posixLocale, bytesPerSec / 1_000_000)
+            return FormattedSpeed(
+                value: String(format: "%.1f", locale: posixLocale, bytesPerSec / 1_000_000),
+                unit: "MB/s"
+            )
         }
         if bytesPerSec < 999_500_000 {
-            return "\(Int((bytesPerSec / 1_000_000).rounded())) MB/s"
+            return FormattedSpeed(value: "\(Int((bytesPerSec / 1_000_000).rounded()))", unit: "MB/s")
         }
-        return String(format: "%.2f GB/s", locale: posixLocale, bytesPerSec / 1_000_000_000)
+        return FormattedSpeed(
+            value: String(format: "%.2f", locale: posixLocale, bytesPerSec / 1_000_000_000),
+            unit: "GB/s"
+        )
+    }
+
+    /// Compact human-readable throughput string (`0 KB/s`, `512 B/s`, `42 KB/s`, `12.4 MB/s`, `1.25 GB/s`).
+    public static func format(_ bytesPerSec: Double) -> String {
+        let parts = formatParts(bytesPerSec)
+        return "\(parts.value) \(parts.unit)"
     }
 
     /// Reads `SettingsKey.showHubNetworkSpeed`; missing → `true`.

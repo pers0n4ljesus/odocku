@@ -92,28 +92,46 @@ public enum GlassTokens {
         public static let sampleInterval: Double = 1
         /// Delay before the second CPU/network sample, so the first readings show quickly.
         public static let firstCPUSampleDelay: Double = 0.3
-        /// Plain-text stats: preferred font size as a fraction of the hub diameter, clamped to a range.
-        public static let textFontRatio: CGFloat = 0.13
-        public static let textFontMin: CGFloat = 10
-        public static let textFontMax: CGFloat = 16
+        /// Box the complication block must fit, as fractions of the hub diameter (stays inside the circle).
+        public static let textWidthRatio: CGFloat = 0.84
+        public static let textHeightRatio: CGFloat = 0.72
+        /// Primary metric number size as a fraction of the hub diameter, clamped to a range.
+        public static let textFontRatio: CGFloat = 0.135
+        public static let textFontMin: CGFloat = 11
+        public static let textFontMax: CGFloat = 18
+        /// Slightly larger sizing when CPU/GPU/RAM appear alone without network speed below.
+        public static let textSoloFontRatio: CGFloat = 0.155
+        public static let textSoloFontMax: CGFloat = 20
         /// Smallest size tried when even `textFontMin` doesn't fit a tiny hub (text is never truncated).
-        public static let textFontFloor: CGFloat = 7
-        public static let textRowSpacing: CGFloat = 1
-        public static let textColumnGap: CGFloat = 5
-        /// Box the text block must fit, as fractions of the hub diameter (stays inside the circle).
-        public static let textWidthRatio: CGFloat = 0.78
-        public static let textHeightRatio: CGFloat = 0.76
-        /// Divider and spacing between CPU/GPU/RAM and network throughput sections.
-        public static let dividerOpacity: Double = 0.25
+        public static let textFontFloor: CGFloat = 8
+        /// Top zone: 3-column CPU · GPU · RAM equator styling.
+        public static let metricLabelRatio: CGFloat = 0.60
+        public static let metricLabelMin: CGFloat = 6.5
+        public static let metricLabelTracking: CGFloat = 0.4
+        public static let metricStackSpacing: CGFloat = 1
+        public static let metricColumnSpacing: CGFloat = 8
+        /// Bottom zone: compact `↓`/`↑` network speed rows.
+        public static let networkFontScale: CGFloat = 0.84
+        public static let networkUnitScale: CGFloat = 0.80
+        public static let networkArrowScale: CGFloat = 0.76
+        public static let networkRowSpacing: CGFloat = 2
+        public static let networkColumnGap: CGFloat = 4
+        public static let networkUnitGap: CGFloat = 2
+        /// Hairline capsule divider and vertical spacing between top and bottom zones.
+        public static let sectionSpacing: CGFloat = 6
+        public static let dividerWidthRatio: CGFloat = 0.36
+        public static let dividerOpacity: Double = 0.18
         public static let dividerHeight: CGFloat = 0.75
-        public static let sectionSpacing: CGFloat = 3
-        /// Network throughput font scale when paired below CPU/GPU/RAM.
-        public static let networkFontScale: CGFloat = 0.92
-        /// White text on the clear glass: labels slightly dimmer than values.
-        public static let textLabelOpacity: Double = 0.85
-        /// Shadow that keeps white text readable over bright wallpaper seen through the clear glass.
-        public static let textShadowOpacity: Double = 0.55
-        public static let textShadowRadius: CGFloat = 2
+        /// Muted micro-labels and units on the clear glass disc.
+        public static let textLabelOpacity: Double = 0.56
+        public static let unitOpacity: Double = 0.68
+        /// Subtle tinted arrows for download (`↓`) and upload (`↑`).
+        public static let downloadArrowColor = SwiftUI.Color(red: 0.45, green: 0.84, blue: 1.0)
+        public static let uploadArrowColor = SwiftUI.Color(red: 0.54, green: 0.92, blue: 0.72)
+        /// Subtle drop shadow keeping white text legible over bright wallpaper without a muddy halo.
+        public static let textShadowOpacity: Double = 0.34
+        public static let textShadowRadius: CGFloat = 1.5
+        public static let textShadowY: CGFloat = 0.5
         /// Level changes ease over this long.
         public static let levelDuration: Double = 0.8
         /// Fade when a slot is hovered / un-hovered.

@@ -14,7 +14,7 @@ public struct RingGeometry: Sendable, Equatable {
     /// The Dock's default `tilesize` when the preference is missing.
     public static let defaultSlot: Double = 48
     public static let itemGap: Double = 6
-    public static let hubDiameterInSlots: Double = 2.25
+    public static let hubDiameterInSlots: Double = 2.45
     public static let innerDiameterInSlots: Double = 0.6
     /// See-through gap between neighbouring glass bands (and between the hub and the band around it).
     public static let bandGap: Double = 6
