@@ -13,7 +13,7 @@ struct RingPageDots: View {
         HStack(spacing: R.pageDotSpacing) {
             ForEach(0..<count, id: \.self) { index in
                 Circle()
-                    .fill(.white.opacity(index == current ? R.pageDotActiveOpacity : R.pageDotOpacity))
+                    .fill(.primary.opacity(index == current ? R.pageDotActiveOpacity : R.pageDotOpacity))
                     .frame(width: R.pageDot, height: R.pageDot)
             }
         }

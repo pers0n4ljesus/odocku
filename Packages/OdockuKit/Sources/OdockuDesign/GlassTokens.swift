@@ -5,7 +5,7 @@ public enum GlassTokens {
     public enum Color {
         public static let labelPrimary = SwiftUI.Color(red: 0x1D / 255, green: 0x1D / 255, blue: 0x1F / 255)
         public static let labelSecondary = SwiftUI.Color(red: 0x6E / 255, green: 0x6E / 255, blue: 0x73 / 255)
-        public static let separator = SwiftUI.Color.white.opacity(0.40)
+        public static let separator = SwiftUI.Color.primary.opacity(0.24)
         public static let danger = SwiftUI.Color(red: 1, green: 0x3B / 255, blue: 0x30 / 255)
         public static let success = SwiftUI.Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
         /// Desktop dim behind the open ring (General › Dim the desktop); was 0.18 with the old full-screen scrim.
@@ -52,6 +52,7 @@ public enum GlassTokens {
         public static let chipFill: Double = 0.12
         public static let chipStroke: Double = 0.20
         public static let tintedChipFill: Double = 0.28
+        public static let tintedChipFillLight: Double = 0.82
         public static let tintedChipStroke: Double = 0.55
         public static let tintedGlyphShadowOpacity: Double = 0.35
         public static let tintedGlyphShadowRadius: CGFloat = 1.5
@@ -128,6 +129,8 @@ public enum GlassTokens {
         /// Subtle tinted arrows for download (`↓`) and upload (`↑`).
         public static let downloadArrowColor = SwiftUI.Color(red: 0.45, green: 0.84, blue: 1.0)
         public static let uploadArrowColor = SwiftUI.Color(red: 0.54, green: 0.92, blue: 0.72)
+        public static let downloadArrowLightColor = SwiftUI.Color(red: 0.0, green: 0.48, blue: 0.85)
+        public static let uploadArrowLightColor = SwiftUI.Color(red: 0.12, green: 0.62, blue: 0.34)
         /// Subtle drop shadow keeping white text legible over bright wallpaper without a muddy halo.
         public static let textShadowOpacity: Double = 0.34
         public static let textShadowRadius: CGFloat = 1.5

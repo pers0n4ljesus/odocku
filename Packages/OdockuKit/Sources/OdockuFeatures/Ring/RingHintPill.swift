@@ -17,7 +17,7 @@ struct RingHintPill: View {
                         .font(.callout.weight(.semibold))
                         .padding(.horizontal, H.keyPaddingH)
                         .padding(.vertical, H.keyPaddingV)
-                        .background(RoundedRectangle(cornerRadius: H.keyCorner).fill(.white.opacity(R.chipFill)))
+                        .background(RoundedRectangle(cornerRadius: H.keyCorner).fill(.primary.opacity(R.chipFill)))
                     Text(hint.action).font(.callout)
                 }
             }

@@ -14,10 +14,15 @@ private struct RingSurface<S: Shape>: ViewModifier {
     let shape: S
     let role: RingSurfaceRole
     @AppStorage(SettingsKey.ringBackground) private var background: RingBackground = .glass
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         switch (background, role) {
-        case (.glass, _):
+        case (.glass, .platter):
+            // `.clear` glass works over dark backdrops with white text, but in Light Mode dark text needs
+            // `.regular` frosted glass so labels and icons stay legible over any wallpaper.
+            content.glassEffect(colorScheme == .light ? .regular : glass, in: shape)
+        case (.glass, .panel):
             content.glassEffect(glass, in: shape)
         case (.solid, _):
             content.background {

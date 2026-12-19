@@ -9,6 +9,7 @@ struct RingHubStatsTextView: View {
     let gauges: HubGaugeModel
     let diameter: CGFloat
 
+    @Environment(\.colorScheme) private var colorScheme
     private typealias G = GlassTokens.Gauge
 
     var body: some View {
@@ -17,8 +18,12 @@ struct RingHubStatsTextView: View {
                 block(fontSize: size).fixedSize()
             }
         }
-        .foregroundStyle(.white)
-        .shadow(color: .black.opacity(G.textShadowOpacity), radius: G.textShadowRadius, y: G.textShadowY)
+        .foregroundStyle(.primary)
+        .shadow(
+            color: colorScheme == .dark ? .black.opacity(G.textShadowOpacity) : .clear,
+            radius: G.textShadowRadius,
+            y: G.textShadowY
+        )
         .frame(width: diameter * G.textWidthRatio, height: diameter * G.textHeightRatio)
         .frame(width: diameter, height: diameter)
         .accessibilityElement()
@@ -47,20 +52,20 @@ struct RingHubStatsTextView: View {
             }
             if showSystem && showNetwork {
                 Capsule()
-                    .fill(.white.opacity(G.dividerOpacity))
+                    .fill(Color.primary.opacity(G.dividerOpacity))
                     .frame(width: diameter * G.dividerWidthRatio, height: G.dividerHeight)
             }
             if showNetwork {
                 Grid(alignment: .leading, horizontalSpacing: G.networkColumnGap, verticalSpacing: G.networkRowSpacing) {
                     networkRow(
                         symbol: "arrow.down",
-                        color: G.downloadArrowColor,
+                        color: colorScheme == .dark ? G.downloadArrowColor : G.downloadArrowLightColor,
                         bytesPerSec: gauges.network?.downloadBytesPerSec,
                         size: netSize
                     )
                     networkRow(
                         symbol: "arrow.up",
-                        color: G.uploadArrowColor,
+                        color: colorScheme == .dark ? G.uploadArrowColor : G.uploadArrowLightColor,
                         bytesPerSec: gauges.network?.uploadBytesPerSec,
                         size: netSize
                     )
@@ -73,13 +78,13 @@ struct RingHubStatsTextView: View {
         VStack(spacing: G.metricStackSpacing) {
             Text(value.map { "\(Int(($0 * 100).rounded()))%" } ?? "–")
                 .font(.system(size: size, weight: .semibold, design: .rounded).monospacedDigit())
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
             Text(label)
                 .font(
                     .system(size: max(G.metricLabelMin, size * G.metricLabelRatio), weight: .medium, design: .rounded)
                 )
                 .tracking(G.metricLabelTracking)
-                .foregroundStyle(.white.opacity(G.textLabelOpacity))
+                .foregroundStyle(.primary.opacity(G.textLabelOpacity))
         }
     }
 
@@ -100,15 +105,15 @@ struct RingHubStatsTextView: View {
             HStack(alignment: .firstTextBaseline, spacing: G.networkUnitGap) {
                 Text(parts.value)
                     .font(.system(size: size, weight: .semibold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                 Text(parts.unit)
                     .font(.system(size: size * G.networkUnitScale, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(G.unitOpacity))
+                    .foregroundStyle(.primary.opacity(G.unitOpacity))
             }
         } else {
             Text("–")
                 .font(.system(size: size, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
         }
     }
 }

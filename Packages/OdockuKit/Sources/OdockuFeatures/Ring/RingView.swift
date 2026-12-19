@@ -200,7 +200,7 @@ struct RingView: View {
         return icon()
             .frame(width: slotSize, height: slotSize)
             .overlay(alignment: .bottom) {
-                Circle().fill(.white).frame(width: R.runningDot, height: R.runningDot)
+                Circle().fill(.primary).frame(width: R.runningDot, height: R.runningDot)
                     .offset(y: R.runningDot + R.runningDotGap)
                     .opacity(isRunning && model.showsRunningDots ? 1 : 0)
             }

@@ -43,7 +43,8 @@ struct PreviewPanelView: View {
                             onHover: { controller.tileHoverChanged($0, id: window.id) },
                             onTap: { controller.activate(window) },
                             tile: target.tile,
-                            onClose: controller.closeEnabled ? { controller.close(window) } : nil)
+                            onClose: controller.closeEnabled ? { controller.close(window) } : nil
+                        )
                         .id(window.id)
                     }
                 }
@@ -68,7 +69,7 @@ struct PreviewPanelView: View {
         HStack(spacing: P.dotSpacing) {
             ForEach(target.windows) { window in
                 Circle()
-                    .fill(.white)
+                    .fill(.primary)
                     .frame(width: P.dotSize, height: P.dotSize)
                     .opacity(controller.selectedWindow == window.id ? 1 : P.dotDimOpacity)
             }
