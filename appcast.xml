@@ -3,6 +3,23 @@
     <channel>
         <title>Odocku</title>
         <item>
+            <title>0.5.1</title>
+            <pubDate>Sat, 19 Dec 2026 16:26:40 +0530</pubDate>
+            <link>https://github.com/pers0n4ljesus/odocku</link>
+            <sparkle:version>8</sparkle:version>
+            <sparkle:shortVersionString>0.5.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<h2>Odocku 0.5.1</h2>
+<p>Fixes Light Mode visibility across the ring and refreshes Launch at Login registration.</p>
+<ul>
+<li><b>Light Mode:</b> adaptive text, icons, dividers, dots, richer tinted chips, and frosted Liquid Glass on the ring platter.</li>
+<li><b>Launch at login:</b> refreshes the <code>/Applications/Odocku.app</code> login item registration so macOS starts Odocku reliably at login.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/pers0n4ljesus/odocku/releases/download/v0.5.1/Odocku-0.5.1.dmg" length="4936014" type="application/octet-stream" sparkle:edSignature="1azsuZImjzNb89oByHVpULkEc1JqqUM6bfxbeLIjneZ0nCs9zgK/p3XFS4mXalO1im0ovSYOSsuovvDQE/6TAg=="/>
+        </item>
+        <item>
             <title>0.5.0</title>
             <pubDate>Sat, 19 Dec 2026 13:31:02 +0530</pubDate>
             <link>https://github.com/pers0n4ljesus/odocku</link>
@@ -35,26 +52,6 @@
 <p>Odocku could crash when another app launched or quit, for example when you installed or opened a new app. It no longer watches running apps in the way that triggered it.</p>
 ]]></description>
             <enclosure url="https://github.com/pers0n4ljesus/odocku/releases/download/v0.4.1/Odocku-0.4.1.dmg" length="4423440" type="application/octet-stream" sparkle:edSignature="4nW0XvNfP4pMAeP9+vqobOSHqVdXT8rNs5QEu0UdfPh9NUbnq7wg1EhBCpGDrAeI/QRmwcxzRTXuj4NRiKI9Dg=="/>
-        </item>
-        <item>
-            <title>0.4.0</title>
-            <pubDate>Sun, 13 Dec 2026 22:02:55 +0530</pubDate>
-            <link>https://github.com/pers0n4ljesus/odocku</link>
-            <sparkle:version>5</sparkle:version>
-            <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<h2>Odocku 0.4.0</h2>
-<p>Tidier ring and settings, and the Applications stack now includes your own Applications folder.</p>
-<ul>
-<li><b>Applications</b> lists apps from both /Applications and ~/Applications.</li>
-<li><b>Fan stacks scroll</b> when a folder has more items than fit.</li>
-<li><b>Hub:</b> the fluid gauges are gone; show CPU, GPU and RAM percentages, or nothing.</li>
-<li><b>Ring background:</b> “None” is removed (Liquid Glass or Solid only).</li>
-<li>The Minimised windows button is removed, and the Recent apps picker is aligned.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/pers0n4ljesus/odocku/releases/download/v0.4.0/Odocku-0.4.0.dmg" length="4422384" type="application/octet-stream" sparkle:edSignature="UGwTZahC+4VucLrW+Gw56NLOBSxXlewjF7B9iOHs7b4TecFoaHAV+hpT4PoU3WfGTa/gd1UZC41wUb6RIZ5wBw=="/>
         </item>
     </channel>
 </rss>
