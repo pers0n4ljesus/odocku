@@ -36,8 +36,8 @@ struct StackGridView: View {
                     ScrollView {
                         LazyVGrid(
                             columns: Array(
-                                repeating: GridItem(.fixed(cellWidth), spacing: 0), count: columns),
-                            alignment: .leading,
+                                repeating: GridItem(.flexible(minimum: cellWidth), spacing: 0), count: columns),
+                            alignment: .center,
                             spacing: 0
                         ) {
                             ForEach(target.entries) { entry in
@@ -77,7 +77,6 @@ struct StackGridView: View {
             StackResizeHandle(currentSize: CGSize(width: p.width, height: p.height), side: p.side) { size in
                 actions.onResizeStack(size)
             }
-            .padding(S.gridPadding * 0.5)
         }
         .overlay {
             if isPanelDropTargeted {

@@ -99,7 +99,6 @@ struct StackQuickLookView: View {
                 side: side,
                 onResize: onResize
             )
-            .padding(S.quickLookPadding * 0.5)
         }
         .contentShape(Rectangle())
         .onTapGesture {}  // clicks inside never dismiss the ring
