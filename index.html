@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odocku — Your Dock, in a ring.</title>
+  <meta name="description" content="A circular Liquid Glass Dock replacement for macOS 26 Tahoe. Press ⌥Space or middle-click for your apps, live window previews, folder stacks, Quick Look, and system vitals around the pointer.">
+  <meta property="og:title" content="Odocku — Your Dock, in a ring.">
+  <meta property="og:description" content="Circular Liquid Glass Dock replacement for macOS 26 Tahoe on Apple Silicon. Free & open source.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pers0n4ljesus.github.io/odocku/">
+  <meta name="theme-color" content="#07080D">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/ring.css">
+</head>
+<body>
+  <div class="page-aura" aria-hidden="true"></div>
+
+  <!-- Floating Frosted Header -->
+  <header class="site-header">
+    <nav class="nav-pill" aria-label="Primary">
+      <a class="nav-brand" href="#top">
+        <img src="./assets/favicon.svg" alt="" width="24" height="24">
+        <span>Odocku</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#playground">Playground</a>
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle Light and Dark theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <a class="icon-btn" href="https://github.com/pers0n4ljesus/odocku" target="_blank" rel="noopener noreferrer" aria-label="Odocku on GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.35.78 1.05.78 2.12v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        </a>
+
+        <a class="btn btn-primary btn-sm" data-download-dmg href="https://github.com/pers0n4ljesus/odocku/releases/download/v0.5.1/Odocku-0.5.1.dmg">
+          Download
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- ── Hero + Full Interactive Ring Playground ── -->
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>macOS 26 Tahoe · Apple Silicon · Free &amp; Open Source</span>
+        </div>
+
+        <h1>Your Dock, <span class="gradient-text">in a ring.</span></h1>
+
+        <p class="hero-sub">
+          A circular Liquid Glass Dock that opens right around your pointer — with live window previews, folder stacks, Quick Look, and system vitals. Zero clutter when closed.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-primary btn-lg" data-download-dmg href="https://github.com/pers0n4ljesus/odocku/releases/download/v0.5.1/Odocku-0.5.1.dmg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download for macOS</span>
+          </a>
+          <a class="btn btn-secondary btn-lg" href="#features">Explore features</a>
+        </div>
+
+        <p class="hero-meta">
+          Latest <span data-release-version>v0.5.1</span> · <span data-release-size>4.9 MB</span> DMG · Press <kbd>⌥Space</kbd> or click anywhere below
+        </p>
+
+        <!-- Simulated macOS Desktop Stage -->
+        <div class="stage-wrap" id="playground">
+          <div class="desktop-stage" id="desktop-stage" aria-label="Interactive Odocku ring playground">
+            <!-- macOS Menu Bar -->
+            <div class="mac-menubar">
+              <div class="menubar-left">
+                <svg width="13" height="15" viewBox="0 0 14 17" fill="currentColor" aria-hidden="true"><path d="M11.6 8.9c0-1.9 1.6-2.9 1.6-2.9-.9-1.3-2.3-1.5-2.8-1.5-1.2-.1-2.3.7-2.9.7-.6 0-1.5-.7-2.5-.7-1.3 0-2.5.8-3.1 1.9-1.4 2.3-.3 5.8 1 7.7.6.9 1.4 2 2.4 1.9.9 0 1.3-.6 2.5-.6 1.1 0 1.5.6 2.5.6 1 0 1.7-.9 2.3-1.9.7-1.1 1-2.1 1-2.1-.1 0-2-.8-2-3.1zM9.6 3.2c.5-.6.9-1.5.8-2.4-.8 0-1.7.5-2.2 1.2-.5.5-.9 1.4-.8 2.3.9.1 1.7-.4 2.2-1.1z"/></svg>
+                <strong>Finder</strong>
+                <span>File</span>
+                <span>Edit</span>
+                <span>View</span>
+                <span>Window</span>
+              </div>
+              <div class="menubar-right">
+                <span class="menubar-odocku" title="Odocku menu bar extra">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>
+                </span>
+                <svg width="14" height="12" viewBox="0 0 16 12" fill="currentColor" opacity="0.9" aria-hidden="true"><path d="M8 9.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zm0-3.7c1.6 0 3 .6 4.1 1.6l-1.3 1.3a3.9 3.9 0 0 0-5.6 0L3.9 7.1A5.8 5.8 0 0 1 8 5.5zm0-3.7c2.6 0 5 1 6.7 2.8l-1.3 1.3a7.6 7.6 0 0 0-10.8 0L1.3 4.6A9.5 9.5 0 0 1 8 1.8z"/></svg>
+                <span class="menubar-clock" id="menubar-clock">Mon 10:24</span>
+              </div>
+            </div>
+
+            <!-- Background Desktop Windows -->
+            <div class="desktop-windows" aria-hidden="true">
+              <div class="bg-window win-notes">
+                <div class="bg-window-bar">
+                  <i class="tl tl-r"></i><i class="tl tl-y"></i><i class="tl tl-g"></i>
+                  <span class="bg-window-title">Ring motion spec</span>
+                </div>
+                <div class="bg-window-body">
+                  <div class="skeleton-heading"></div>
+                  <div class="skeleton-line" style="width:92%"></div>
+                  <div class="skeleton-line" style="width:78%"></div>
+                  <div class="skeleton-line" style="width:86%"></div>
+                  <div class="skeleton-line" style="width:62%"></div>
+                </div>
+              </div>
+              <div class="bg-window win-browser">
+                <div class="bg-window-bar">
+                  <i class="tl tl-r"></i><i class="tl tl-y"></i><i class="tl tl-g"></i>
+                  <span class="bg-window-title">odocku.app</span>
+                </div>
+                <div class="bg-window-body">
+                  <div class="skeleton-banner"></div>
+                  <div class="skeleton-line" style="width:84%"></div>
+                  <div class="skeleton-line" style="width:66%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-dim" aria-hidden="true"></div>
+            <div class="stage-toast" id="stage-toast" role="status" aria-live="polite"></div>
+            <div class="stage-closed-prompt">Click anywhere or press ⌥Space to open the ring</div>
+
+            <!-- True Liquid Glass Ring Anchor -->
+            <div class="ring-anchor" id="ring-anchor">
+              <div class="ring-band ring-interactive" id="ring-band"></div>
+              <svg class="ring-rims" id="ring-rims" aria-hidden="true"></svg>
+              <div class="ring-slots-layer" id="ring-slots-layer"></div>
+              <div class="ring-inner-layer" id="ring-inner-layer"></div>
+
+              <div class="ring-hub ring-interactive" id="ring-hub">
+                <div class="hub-pane hub-stats" id="hub-stats-values"></div>
+                <div class="hub-pane hub-label" id="hub-label"></div>
+              </div>
+            </div>
+
+            <!-- Dynamic Floating Overlays -->
+            <div class="preview-panel" id="preview-panel"></div>
+            <div class="stack-panel" id="stack-panel"></div>
+            <div class="ql-panel" id="ql-panel"></div>
+
+            <!-- Bottom Hint Pill -->
+            <div class="ring-hint-pill" aria-hidden="true">
+              <span class="hint-pair"><kbd>Click</kbd> invoke / open</span>
+              <span class="hint-pair"><kbd>Hover</kbd> previews</span>
+              <span class="hint-pair hide-mobile"><kbd>Folder</kbd> stacks</span>
+              <span class="hint-pair hide-mobile"><kbd>Space</kbd> Quick Look</span>
+              <span class="hint-pair"><kbd>esc</kbd> close</span>
+            </div>
+          </div>
+
+          <!-- Compact Interactive Mode Bar -->
+          <div class="stage-toolbar">
+            <button type="button" class="toolbar-chip active" id="toggle-inner-ring">
+              <i class="toolbar-dot" aria-hidden="true"></i>
+              <span>Inner Ring</span>
+            </button>
+            <button type="button" class="toolbar-chip active" id="toggle-glass-mode">
+              <i class="toolbar-dot" aria-hidden="true"></i>
+              <span>Liquid Glass</span>
+            </button>
+            <button type="button" class="toolbar-chip" id="btn-invoke-center">
+              <span>Re-invoke at center</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Feature Deep-Dives ── -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-label">Designed for macOS Tahoe</span>
+          <h2>Everything the Dock does. Closer to your cursor.</h2>
+          <p>Built from the ground up in Swift 6 and native Liquid Glass. No background bloat, no compromises.</p>
+        </div>
+
+        <div class="feature-grid">
+          <!-- Feature 1: Live Window Previews -->
+          <article class="feature-card reveal">
+            <div class="feature-visual">
+              <div class="demo-preview-stage">
+                <div class="mini-segmented" role="tablist" aria-label="Switch preview app">
+                  <button type="button" class="active" data-demo-app="safari">Safari</button>
+                  <button type="button" data-demo-app="xcode">Xcode</button>
+                  <button type="button" data-demo-app="terminal">Terminal</button>
+                </div>
+                <div class="demo-preview-row" id="demo-preview-row"></div>
+                <div class="demo-preview-meta">
+                  <div class="demo-dots" id="demo-preview-dots"></div>
+                  <span id="demo-preview-caption">3 windows · faded = minimised</span>
+                </div>
+              </div>
+            </div>
+            <div class="feature-body">
+              <div class="feature-kicker">Window Previews</div>
+              <h3>See every window before you switch.</h3>
+              <p>Hover any running app for bare ScreenCaptureKit thumbnails right beside the ring — across Spaces, hidden apps, and minimised windows. Close stray windows with a single click or steer with arrow keys.</p>
+            </div>
+          </article>
+
+          <!-- Feature 2: Mini File Explorer Stacks & Quick Look -->
+          <article class="feature-card reveal">
+            <div class="feature-visual">
+              <div class="demo-stack-stage">
+                <div class="mini-segmented" role="tablist" aria-label="Stack view mode">
+                  <button type="button" data-stack-mode="fan">Fan</button>
+                  <button type="button" class="active" data-stack-mode="grid">Grid</button>
+                  <button type="button" data-stack-mode="list">List</button>
+                </div>
+                <div class="demo-stack-workspace">
+                  <div class="demo-stack-panel">
+                    <div class="demo-breadcrumb">
+                      <button type="button" id="demo-stack-root">Downloads</button>
+                      <span id="demo-stack-sub" style="display:none"><span style="opacity:0.4">›</span> <span class="current">Design</span></span>
+                    </div>
+                    <div class="demo-stack-items mode-grid" id="demo-stack-items"></div>
+                  </div>
+                  <div class="demo-ql-panel">
+                    <div class="demo-ql-header">
+                      <span id="demo-ql-name">tokens.css</span>
+                      <div class="demo-ql-zoom">
+                        <button type="button" data-demo-ql-zoom="-0.2" aria-label="Zoom out">−</button>
+                        <button type="button" data-demo-ql-zoom="0.2" aria-label="Zoom in">+</button>
+                      </div>
+                    </div>
+                    <div class="demo-ql-body">
+                      <pre class="demo-ql-content" id="demo-ql-body" style="margin:0;font-family:var(--font-mono);font-size:10px;line-height:1.5;color:#E2E8F0;white-space:pre-wrap"></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="feature-body">
+              <div class="feature-kicker">Stacks &amp; Quick Look</div>
+              <h3>Browse, drop, and preview — without Finder.</h3>
+              <p>Applications, Downloads, Documents, and up to five custom folders live right inside the ring. Open multiple stacks side by side, navigate subfolders with breadcrumbs, drag files between them, and hit Space for inline Quick Look.</p>
+            </div>
+          </article>
+
+          <!-- Feature 3: Live Hub Monitor -->
+          <article class="feature-card reveal">
+            <div class="feature-visual">
+              <div class="demo-hub-stage">
+                <div class="mini-segmented" role="tablist" aria-label="Ring state">
+                  <button type="button" class="active" data-hub-state="open">Ring Open</button>
+                  <button type="button" data-hub-state="closed">Ring Closed</button>
+                </div>
+                <div class="demo-hub-disc" id="demo-hub-disc">
+                  <div class="demo-hub-top">
+                    <div class="demo-hub-metric"><strong id="demo-cpu">16%</strong><small>CPU</small></div>
+                    <div class="demo-hub-metric"><strong id="demo-gpu">9%</strong><small>GPU</small></div>
+                    <div class="demo-hub-metric"><strong id="demo-ram">52%</strong><small>RAM</small></div>
+                  </div>
+                  <div class="demo-hub-divider"></div>
+                  <div class="demo-hub-net">
+                    <span class="down" id="demo-down">↓ 2.4 MB/s</span>
+                    <span class="up" id="demo-up">↑ 0.60 MB/s</span>
+                  </div>
+                </div>
+                <div class="demo-hub-caption" id="demo-hub-caption">Sampling at 1 Hz · 35 MB RAM</div>
+              </div>
+            </div>
+            <div class="feature-body">
+              <div class="feature-kicker">Hub Monitor</div>
+              <h3>Vitals at a glance. Zero cost when closed.</h3>
+              <p>The center hub tracks live CPU, GPU, memory, and network throughput at 1 Hz while the ring is visible — and crossfades cleanly to the hovered app's name and window count. Close the ring and every timer stops.</p>
+            </div>
+          </article>
+
+          <!-- Feature 4: DockGuard Crash Protection -->
+          <article class="feature-card reveal">
+            <div class="feature-visual">
+              <div class="demo-guard-stage">
+                <div class="demo-guard-status">
+                  <div class="guard-badge">
+                    <i class="guard-dot" id="guard-dot" aria-hidden="true"></i>
+                    <span id="guard-status-text">Native Dock hidden</span>
+                  </div>
+                  <button type="button" class="guard-action-btn" id="simulate-kill-btn">Simulate kill -9</button>
+                </div>
+                <div class="demo-guard-desktop">
+                  <div class="demo-guard-log" id="guard-log">DockGuard LaunchAgent armed (~1 MB)</div>
+                  <div class="demo-fake-dock" id="demo-fake-dock" aria-hidden="true">
+                    <span style="background:linear-gradient(135deg,#38BDF8,#1D7AF3)"></span>
+                    <span style="background:linear-gradient(135deg,#32ADE6,#0A84FF)"></span>
+                    <span style="background:linear-gradient(135deg,#5EEB73,#1FB844)"></span>
+                    <span style="background:linear-gradient(135deg,#FFD43B,#F5B400)"></span>
+                    <span style="background:linear-gradient(135deg,#FF5E7E,#FA233B)"></span>
+                    <span style="background:linear-gradient(135deg,#343844,#15171E)"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="feature-body">
+              <div class="feature-kicker">DockGuard Safety</div>
+              <h3>Hide the native Dock. Never lose it.</h3>
+              <p>Odocku backs up your exact Dock settings before hiding it and registers a lightweight DockGuard LaunchAgent. Quit normally, crash, or run <code>kill -9</code> — your native macOS Dock comes right back automatically.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Compact Craft Highlights Row -->
+        <div class="highlights-grid reveal">
+          <div class="highlight-card">
+            <div class="highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <h4>Flexible Activation</h4>
+            <p>Global shortcut (⌥Space), Hold-to-peek, middle-click, extra mouse buttons, or hot corners — disabled per app.</p>
+          </div>
+
+          <div class="highlight-card">
+            <div class="highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="5"/></svg>
+            </div>
+            <h4>In-Place Editing &amp; Overflow</h4>
+            <p>Drag to reorder, drop apps from Finder to pin, or sync with your macOS Dock. Overflow to a second ring or scroll pages.</p>
+          </div>
+
+          <div class="highlight-card">
+            <div class="highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            </div>
+            <h4>Bin &amp; Drag-and-Drop</h4>
+            <p>Live empty/full Bin with item count, Empty Bin, drag files straight to trash, or drag disks to eject.</p>
+          </div>
+
+          <div class="highlight-card">
+            <div class="highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            </div>
+            <h4>Sparkle Auto-Updates</h4>
+            <p>EdDSA-signed daily checks with zero silent installs. Consistent code signing keeps your permissions intact across updates.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Performance Strip & Download Band ── -->
+    <section class="download-section" id="download">
+      <div class="container">
+        <div class="spec-strip reveal">
+          <div class="spec-item">
+            <strong>0%</strong>
+            <span>Idle CPU usage</span>
+          </div>
+          <div class="spec-item">
+            <strong>19 MB</strong>
+            <span>Idle memory footprint</span>
+          </div>
+          <div class="spec-item">
+            <strong>~34 ms</strong>
+            <span>Trigger to first frame</span>
+          </div>
+          <div class="spec-item">
+            <strong data-release-size>4.9 MB</strong>
+            <span>Apple Silicon DMG</span>
+          </div>
+        </div>
+
+        <div class="download-card reveal">
+          <img class="download-icon" src="./assets/favicon.svg" alt="Odocku app icon" width="78" height="78">
+          <h2>Ready to replace your Dock?</h2>
+          <p class="download-sub">
+            Free, open source, and crafted exclusively for macOS 26 Tahoe on Apple Silicon.
+          </p>
+
+          <div class="download-cta-row">
+            <a class="btn btn-primary btn-lg" data-download-dmg href="https://github.com/pers0n4ljesus/odocku/releases/download/v0.5.1/Odocku-0.5.1.dmg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download Odocku <span data-release-version>v0.5.1</span></span>
+            </a>
+
+            <div class="download-links">
+              <span>macOS 26.0+ · Apple Silicon (arm64) · GPL-3.0</span>
+              <span class="sep" aria-hidden="true">•</span>
+              <a href="https://github.com/pers0n4ljesus/odocku/releases" target="_blank" rel="noopener noreferrer">All Releases</a>
+              <span class="sep" aria-hidden="true">•</span>
+              <a href="https://github.com/pers0n4ljesus/odocku" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+              <span class="sep" aria-hidden="true">•</span>
+              <a href="https://github.com/pers0n4ljesus/odocku/issues/new" target="_blank" rel="noopener noreferrer">Report an Issue</a>
+            </div>
+          </div>
+
+          <!-- Compact 3-step First Launch & Gatekeeper Tip -->
+          <div class="install-steps">
+            <div class="install-step">
+              <span class="step-num">1</span>
+              <div>
+                <h4>Move to Applications</h4>
+                <p>Open the DMG and drag <strong>Odocku</strong> into your Applications folder.</p>
+              </div>
+            </div>
+            <div class="install-step">
+              <span class="step-num">2</span>
+              <div>
+                <h4>Allow first launch</h4>
+                <p>Self-signed (not notarized). Go to <strong>System Settings › Privacy &amp; Security › Open Anyway</strong> once.</p>
+              </div>
+            </div>
+            <div class="install-step">
+              <span class="step-num">3</span>
+              <div>
+                <h4>Grant permissions</h4>
+                <p>Enable <strong>Accessibility</strong> (and optional <strong>Screen Recording</strong> for live previews). Preserved across updates.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/favicon.svg" alt="" width="18" height="18">
+        <span>Odocku · GPL-3.0</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/pers0n4ljesus/odocku" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/pers0n4ljesus/odocku/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/pers0n4ljesus/odocku/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="https://sparkle-project.org" target="_blank" rel="noopener noreferrer">Updates by Sparkle</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

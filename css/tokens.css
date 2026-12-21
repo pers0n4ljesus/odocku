@@ -1,0 +1,161 @@
+/* Odocku Design Tokens — Dark (.clear Liquid Glass) default & Light (.regular frosted glass) */
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Brand & Semantic (exact Odocku tokens) */
+  --brand-cyan: #5AC8FA;
+  --brand-blue: #0A84FF;
+  --brand-violet: #7D5CFF;
+  --brand-gradient: linear-gradient(135deg, #5AC8FA 0%, #0A84FF 50%, #7D5CFF 100%);
+  --accent: #0A84FF;
+  --accent-hover: #3395FF;
+  --danger: #FF3B30;
+  --success: #30D158;
+
+  /* Hub network arrows (dark mode) */
+  --net-down: rgb(115, 214, 255);
+  --net-up: rgb(138, 235, 184);
+
+  /* Page surfaces */
+  --bg: #07080D;
+  --bg-elevated: #0E1019;
+  --bg-card: rgba(255, 255, 255, 0.04);
+  --bg-card-hover: rgba(255, 255, 255, 0.065);
+  --bg-nav: rgba(10, 12, 19, 0.68);
+
+  /* Text hierarchy */
+  --text-primary: #F5F6FA;
+  --text-secondary: rgba(235, 238, 248, 0.68);
+  --text-tertiary: rgba(235, 238, 248, 0.45);
+  --text-on-glass: #FFFFFF;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --specular-edge: rgba(255, 255, 255, 0.28);
+  --ring-divider: rgba(255, 255, 255, 0.32);
+
+  /* Liquid Glass Surfaces (Dark = .clear translucent) */
+  --glass-ring-bg: rgba(255, 255, 255, 0.06);
+  --glass-hub-bg: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.06) 62%, rgba(0, 0, 0, 0.14) 100%);
+  --glass-panel-bg: rgba(24, 26, 36, 0.56);
+  --glass-chip-bg: rgba(255, 255, 255, 0.12);
+  --glass-chip-border: rgba(255, 255, 255, 0.22);
+  --glass-solid-bg: rgba(28, 30, 38, 0.94);
+  --glass-solid-border: rgba(255, 255, 255, 0.14);
+  --glass-blur: blur(26px) saturate(185%);
+  --glass-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), 0 4px 16px rgba(0, 0, 0, 0.32);
+
+  /* Desktop Stage Wallpaper (rich dusk atmospheric macOS gradient) */
+  --wallpaper-bg:
+    radial-gradient(ellipse 85% 65% at 14% 18%, rgba(42, 86, 178, 0.68) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 60% at 88% 22%, rgba(110, 62, 188, 0.56) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 55% at 72% 88%, rgba(186, 98, 72, 0.48) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 55% at 22% 82%, rgba(36, 134, 158, 0.42) 0%, transparent 60%),
+    linear-gradient(155deg, #0D1228 0%, #19142B 45%, #1E1928 100%);
+  --menubar-bg: rgba(14, 16, 26, 0.42);
+  --desktop-win-bg: rgba(34, 36, 46, 0.62);
+  --desktop-win-border: rgba(255, 255, 255, 0.12);
+  --desktop-win-bar: rgba(255, 255, 255, 0.08);
+  --desktop-dim: rgba(0, 0, 0, 0.28);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+
+  /* Shadows */
+  --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --shadow-stage: 0 36px 96px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --shadow-pill: 0 8px 24px rgba(0, 0, 0, 0.28);
+
+  /* Z-layers */
+  --z-stage-bg: 1;
+  --z-stage-dim: 5;
+  --z-ring: 20;
+  --z-stack: 30;
+  --z-preview: 35;
+  --z-quicklook: 40;
+  --z-hint: 45;
+  --z-menubar: 50;
+  --z-header: 100;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Hub network arrows (light mode) */
+  --net-down: rgb(0, 122, 217);
+  --net-up: rgb(31, 158, 87);
+
+  /* Page surfaces */
+  --bg: #F6F7FA;
+  --bg-elevated: #FFFFFF;
+  --bg-card: rgba(255, 255, 255, 0.82);
+  --bg-card-hover: rgba(255, 255, 255, 0.96);
+  --bg-nav: rgba(246, 247, 250, 0.78);
+
+  /* Text hierarchy */
+  --text-primary: #1D1D1F;
+  --text-secondary: #5A5A60;
+  --text-tertiary: #86868B;
+  --text-on-glass: #1D1D1F;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(29, 29, 31, 0.08);
+  --border-strong: rgba(29, 29, 31, 0.15);
+  --specular-edge: rgba(255, 255, 255, 0.92);
+  --ring-divider: rgba(29, 29, 31, 0.24);
+
+  /* Liquid Glass Surfaces (Light = .regular frosted) */
+  --glass-ring-bg: rgba(255, 255, 255, 0.44);
+  --glass-hub-bg: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.86), rgba(248, 249, 252, 0.62) 65%, rgba(232, 236, 245, 0.56) 100%);
+  --glass-panel-bg: rgba(250, 251, 254, 0.78);
+  --glass-chip-bg: rgba(29, 29, 31, 0.09);
+  --glass-chip-border: rgba(29, 29, 31, 0.15);
+  --glass-solid-bg: rgba(245, 246, 249, 0.94);
+  --glass-solid-border: rgba(29, 29, 31, 0.12);
+  --glass-blur: blur(28px) saturate(190%);
+  --glass-shadow: 0 20px 56px rgba(20, 28, 56, 0.16), 0 4px 14px rgba(20, 28, 56, 0.08);
+
+  /* Desktop Stage Wallpaper (airy Tahoe daylight gradient) */
+  --wallpaper-bg:
+    radial-gradient(ellipse 80% 65% at 15% 15%, rgba(122, 186, 255, 0.75) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 60% at 88% 20%, rgba(178, 152, 255, 0.58) 0%, transparent 60%),
+    radial-gradient(ellipse 75% 60% at 74% 88%, rgba(255, 194, 158, 0.62) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 55% at 22% 84%, rgba(154, 224, 236, 0.60) 0%, transparent 60%),
+    linear-gradient(155deg, #DCEAFF 0%, #ECE6FF 48%, #FDEEE2 100%);
+  --menubar-bg: rgba(255, 255, 255, 0.54);
+  --desktop-win-bg: rgba(255, 255, 255, 0.70);
+  --desktop-win-border: rgba(29, 29, 31, 0.10);
+  --desktop-win-bar: rgba(29, 29, 31, 0.06);
+  --desktop-dim: rgba(15, 22, 42, 0.12);
+
+  /* Shadows */
+  --shadow-card: 0 12px 36px rgba(20, 28, 56, 0.08);
+  --shadow-stage: 0 32px 84px rgba(24, 34, 68, 0.16), 0 0 0 1px rgba(29, 29, 31, 0.08);
+  --shadow-pill: 0 8px 24px rgba(20, 28, 56, 0.10);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 120ms;
+    --dur-base: 150ms;
+    --dur-slow: 180ms;
+  }
+}
