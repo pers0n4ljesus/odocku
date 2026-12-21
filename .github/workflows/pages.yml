@@ -1,0 +1,74 @@
+name: Deploy Website to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          path: _main
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: _gh_pages
+
+      - name: Sync site while preserving Sparkle appcast.xml
+        run: |
+          set -euo pipefail
+          BACKUP="$(mktemp -d)"
+
+          # Preserve Sparkle feed and optional custom domain (fail fast if appcast.xml is missing)
+          if [ ! -s "_gh_pages/appcast.xml" ]; then
+            echo "::error::appcast.xml is missing or empty on gh-pages — aborting to protect Sparkle updates."
+            exit 1
+          fi
+          cp "_gh_pages/appcast.xml" "$BACKUP/appcast.xml"
+          [ -f "_gh_pages/CNAME" ] && cp "_gh_pages/CNAME" "$BACKUP/CNAME"
+
+          # Replace published site contents (keep .git directory intact)
+          find _gh_pages -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -R _main/site/. _gh_pages/
+
+          # Restore preserved files and ensure Jekyll stays disabled
+          cp "$BACKUP/appcast.xml" "_gh_pages/appcast.xml"
+          [ -f "$BACKUP/CNAME" ] && cp "$BACKUP/CNAME" "_gh_pages/CNAME"
+          touch _gh_pages/.nojekyll
+          rm -rf "$BACKUP"
+
+          # Sanity check
+          test -s "_gh_pages/appcast.xml"
+          test -s "_gh_pages/index.html"
+
+      - name: Commit and push to gh-pages
+        working-directory: _gh_pages
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to deploy."
+            exit 0
+          fi
+          SHORT_SHA="$(git -C ../_main rev-parse --short HEAD)"
+          git commit -m "site: deploy from ${SHORT_SHA}"
+          git push origin gh-pages
