@@ -38,9 +38,9 @@ function initClock() {
 /* ── 3. Dynamic Latest Release DMG Hydration (with v0.5.1 fallback) ── */
 async function hydrateLatestRelease() {
   const FALLBACK = {
-    version: "0.5.1",
-    size: "4.9 MB",
-    url: "https://github.com/pers0n4ljesus/odocku/releases/download/v0.5.1/Odocku-0.5.1.dmg",
+    version: "0.6.0",
+    size: "5.0 MB",
+    url: "https://github.com/pers0n4ljesus/odocku/releases/download/v0.6.0/Odocku-0.6.0.dmg",
   };
 
   try {
@@ -55,7 +55,7 @@ async function hydrateLatestRelease() {
     if (!dmg || !dmg.browser_download_url) return;
 
     const version = String(data.tag_name || FALLBACK.version).replace(/^v/, "");
-    // Decimal MB (matches macOS Finder display, e.g. 4.9 MB)
+    // Decimal MB (matches macOS Finder display, e.g. 5.0 MB)
     const size = `${(dmg.size / 1_000_000).toFixed(1)} MB`;
 
     document.querySelectorAll("[data-download-dmg]").forEach((a) => {
@@ -184,7 +184,7 @@ function initStackFeatureDemo() {
 
   const rootItems = [
     { id: "design", name: "Design", folder: true, ext: "▸", color: "#5E5CE6" },
-    { id: "dmg", name: "Odocku.dmg", ext: "DMG", color: "#0A84FF", preview: "Odocku 0.5.1\n4.9 MB · arm64\nmacOS 26 Tahoe" },
+    { id: "dmg", name: "Odocku.dmg", ext: "DMG", color: "#0A84FF", preview: "Odocku 0.6.0\n5.0 MB · arm64\nmacOS 14+ (M1–M4)" },
     { id: "spec", name: "tokens.css", ext: "CSS", color: "#14B8A6", preview: "--accent: #0A84FF;\n--violet: #7D5CFF;\n--blur: 26px;" },
     { id: "md", name: "README.md", ext: "MD", color: "#64748B", preview: "# Odocku\nYour Dock,\nin a ring." },
   ];
