@@ -2,7 +2,7 @@
 
 A circular ring Dock for macOS. Press **⌥Space** (or middle-click) and your Dock appears as a Liquid Glass ring around the pointer — with live window previews, the Bin and the Dock's right-hand stacks — while the native Dock stays hidden.
 
-Requires macOS 26+ on Apple silicon. Free and open source.
+Requires macOS 14+ (Sonoma or later) on Apple silicon (Liquid Glass on macOS 26+, frosted translucency on macOS 14–15). Free and open source.
 
 ## Install
 1. Download `Odocku-<version>.dmg` from [Releases](https://github.com/pers0n4ljesus/odocku/releases) and drag Odocku to Applications.

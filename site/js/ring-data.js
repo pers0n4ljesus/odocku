@@ -294,7 +294,7 @@ Open: ~34 ms first frame</div></div></div>`,
         markup: `<div class="mock-win term"><div class="mock-bar"><i></i><i></i><i></i></div><div class="mock-body"><div class="mock-code-text" style="color:#9AE6B4">$ scripts/test.sh
 Test Suite passed (0.4s)
 $ scripts/release.sh
-RELEASE OK → 4.9 MB</div></div></div>`,
+RELEASE OK → 5.0 MB</div></div></div>`,
       },
     ],
   },
@@ -382,7 +382,7 @@ export const INNER_FOLDERS = [
         { id: "d-icon", name: "icon.svg", kind: "file", ext: "SVG", color: "#0A84FF", size: "1.2 KB", previewType: "ring", previewTitle: "icon.svg", previewBody: "#5AC8FA → #0A84FF → #7D5CFF" },
         { id: "d-spec", name: "tokens.css", kind: "file", ext: "CSS", color: "#14B8A6", size: "4.8 KB", previewType: "code", previewTitle: "tokens.css", previewBody: "--brand-blue: #0A84FF;\n--brand-violet: #7D5CFF;\n--glass-blur: blur(26px);" },
       ]},
-      { id: "d-dmg", name: "Odocku.dmg", kind: "file", ext: "DMG", color: "#0A84FF", size: "4.9 MB", previewType: "ring", previewTitle: "Odocku-0.5.1.dmg", previewBody: "macOS 26+ · Apple Silicon" },
+      { id: "d-dmg", name: "Odocku.dmg", kind: "file", ext: "DMG", color: "#0A84FF", size: "5.0 MB", previewType: "ring", previewTitle: "Odocku-0.6.0.dmg", previewBody: "macOS 14+ · Apple Silicon" },
       { id: "d-notes", name: "notes.md", kind: "file", ext: "MD", color: "#64748B", size: "2.4 KB", previewType: "code", previewTitle: "notes.md", previewBody: "# v0.5.1\n- Inline Quick Look zoom\n- Multi-open stacks\n- 1 Hz hub monitor" },
       { id: "d-shots", name: "shot.png", kind: "file", ext: "PNG", color: "#F59E0B", size: "362 KB", previewType: "card", previewTitle: "shot.png", previewBody: "2560 × 1440 · Liquid Glass" },
       { id: "d-swift", name: "Ring.swift", kind: "file", ext: "SW", color: "#F97316", size: "6.1 KB", previewType: "code", previewTitle: "Ring.swift", previewBody: "struct RingView: View {\n  @State var hovered: Slot?\n  var body: some View { … }\n}" },

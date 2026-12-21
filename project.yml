@@ -2,14 +2,14 @@ name: Odocku
 options:
   bundleIdPrefix: app.odocku
   deploymentTarget:
-    macOS: "26.0"
+    macOS: "14.0"
   createIntermediateGroups: true
   generateEmptyDirectories: true
 settings:
   base:
     SWIFT_VERSION: "6.0"
     ARCHS: arm64
-    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
     DEVELOPMENT_TEAM: 5RGYZWDBKL
     CODE_SIGN_STYLE: Automatic
     CODE_SIGN_IDENTITY: "Apple Development"
@@ -54,8 +54,8 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Odocku
-        CFBundleShortVersionString: "0.5.1"
-        CFBundleVersion: "8"
+        CFBundleShortVersionString: "0.6.0"
+        CFBundleVersion: "9"
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: ""

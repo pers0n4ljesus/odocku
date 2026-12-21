@@ -1,3 +1,4 @@
+import CoreGraphics
 import OdockuCore
 import OdockuDesign
 import SwiftUI
@@ -14,6 +15,27 @@ enum PreviewMetrics {
 
     static func thumbnailMaxPoints(_ tile: CGSize) -> (width: Double, height: Double) {
         (Double(tile.width), Double(tile.height))
+    }
+
+    /// Fitted display width for `window`, preferring the captured image's exact aspect ratio.
+    static func tileWidth(for window: WindowInfo, image: CGImage?, tile: CGSize) -> Double {
+        let maxPoints = thumbnailMaxPoints(tile)
+        let sourceSize: (width: Double, height: Double)?
+        if let image {
+            sourceSize = (Double(image.width), Double(image.height))
+        } else if window.frame.width > 0, window.frame.height > 0 {
+            sourceSize = (window.frame.width, window.frame.height)
+        } else {
+            sourceSize = nil
+        }
+        return ThumbnailSizing.tileWidth(for: sourceSize, in: maxPoints)
+    }
+
+    static func grid(
+        windows: [WindowInfo], thumbnails: [UInt32: CGImage], tile: CGSize, availableWidth: Double = .infinity
+    ) -> PreviewGrid {
+        let widths = windows.map { tileWidth(for: $0, image: thumbnails[$0.id], tile: tile) }
+        return PreviewGrid(tileWidths: widths, availableWidth: availableWidth, spacing: P.tileSpacing)
     }
 
     static func grid(count: Int, tile: CGSize, availableWidth: Double = .infinity) -> PreviewGrid {

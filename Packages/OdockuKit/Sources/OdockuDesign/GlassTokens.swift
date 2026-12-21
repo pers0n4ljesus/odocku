@@ -2,6 +2,11 @@ import SwiftUI
 
 /// Design tokens from the "Glass" variable collection in odocku UI.fig. See docs/design/DESIGN.md.
 public enum GlassTokens {
+    /// True on macOS 26+ where native Liquid Glass APIs are available.
+    public static var supportsLiquidGlass: Bool {
+        if #available(macOS 26.0, *) { true } else { false }
+    }
+
     public enum Color {
         public static let labelPrimary = SwiftUI.Color(red: 0x1D / 255, green: 0x1D / 255, blue: 0x1F / 255)
         public static let labelSecondary = SwiftUI.Color(red: 0x6E / 255, green: 0x6E / 255, blue: 0x73 / 255)
@@ -13,6 +18,8 @@ public enum GlassTokens {
         /// Ring surfaces when Liquid Glass is off (General › Liquid Glass ring): near-opaque, adapts to light/dark.
         public static let solidSurface = SwiftUI.Color(nsColor: .windowBackgroundColor).opacity(0.94)
         public static let solidSurfaceStroke = SwiftUI.Color.primary.opacity(0.12)
+        /// Subtle rim stroke for macOS 14–15 frosted material fallbacks.
+        public static let materialStroke = SwiftUI.Color.primary.opacity(0.18)
     }
 
     /// Ring open/close motion: a small swirl that grows out of the pointer. Reduce Motion keeps only the fade.

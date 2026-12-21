@@ -34,6 +34,7 @@ struct PreviewPanelView: View {
         let grid = target.grid
         let columns = HStack(alignment: .center, spacing: P.tileSpacing) {
             ForEach(0..<grid.columns, id: \.self) { column in
+                let colWidth = CGFloat(grid.width(ofColumn: column))
                 VStack(spacing: P.tileSpacing) {
                     ForEach(grid.indices(inColumn: column), id: \.self) { index in
                         let window = target.windows[index]
@@ -43,11 +44,13 @@ struct PreviewPanelView: View {
                             onHover: { controller.tileHoverChanged($0, id: window.id) },
                             onTap: { controller.activate(window) },
                             tile: target.tile,
+                            columnWidth: colWidth,
                             onClose: controller.closeEnabled ? { controller.close(window) } : nil
                         )
                         .id(window.id)
                     }
                 }
+                .frame(width: colWidth)
             }
         }
         if grid.scrolls {

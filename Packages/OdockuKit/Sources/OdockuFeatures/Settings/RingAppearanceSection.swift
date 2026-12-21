@@ -1,4 +1,5 @@
 import OdockuCore
+import OdockuDesign
 import SwiftUI
 
 /// Settings › General › Ring: how the ring looks, with what each look costs, so people can trade looks for
@@ -13,7 +14,7 @@ struct RingAppearanceSection: View {
             Picker("Background", selection: $background) {
                 ForEach(RingBackground.allCases, id: \.self) { Text($0.displayName).tag($0) }
             }
-            if background == .glass {
+            if background == .glass && GlassTokens.supportsLiquidGlass {
                 Picker("Glass animation", selection: $glassAnimation) {
                     ForEach(GlassAnimation.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 }
@@ -28,6 +29,8 @@ struct RingAppearanceSection: View {
 
     private var costNote: String {
         switch background {
+        case .glass where !GlassTokens.supportsLiquidGlass:
+            "Translucent glass adapts to your wallpaper and Light or Dark Mode."
         case .glass where glassAnimation == .grow:
             "Growing glass briefly uses about 100 MB more memory each time the ring opens or closes."
         case .glass:
@@ -41,7 +44,7 @@ struct RingAppearanceSection: View {
 extension RingBackground {
     var displayName: String {
         switch self {
-        case .glass: "Liquid Glass"
+        case .glass: GlassTokens.supportsLiquidGlass ? "Liquid Glass" : "Translucent"
         case .solid: "Solid"
         }
     }

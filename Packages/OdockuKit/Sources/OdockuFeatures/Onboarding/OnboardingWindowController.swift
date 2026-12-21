@@ -18,19 +18,36 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         UserDefaults.standard.set(true, forKey: SettingsKey.onboardingSeen)
-        window = nil // a fresh guide starts at the first page next time
+        window = nil  // a fresh guide starts at the first page next time
     }
 
     private func makeWindow(coordinator: AppCoordinator) -> NSWindow {
-        let hosting = NSHostingController(rootView: OnboardingView(coordinator: coordinator) { [weak self] in
-            self?.window?.close()
-        })
+        let hosting = NSHostingController(
+            rootView: OnboardingView(coordinator: coordinator) { [weak self] in
+                self?.window?.close()
+            })
         hosting.sizingOptions = []
-        let glass = NSGlassEffectView()
-        glass.cornerRadius = GlassTokens.Onboarding.cornerRadius
-        glass.contentView = hosting.view
         let controller = NSViewController()
-        controller.view = glass
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView()
+            glass.cornerRadius = GlassTokens.Onboarding.cornerRadius
+            glass.contentView = hosting.view
+            controller.addChild(hosting)
+            controller.view = glass
+        } else {
+            let effect = NSVisualEffectView()
+            effect.material = .hudWindow
+            effect.blendingMode = .behindWindow
+            effect.state = .active
+            effect.wantsLayer = true
+            effect.layer?.cornerRadius = GlassTokens.Onboarding.cornerRadius
+            effect.layer?.masksToBounds = true
+            hosting.view.frame = effect.bounds
+            hosting.view.autoresizingMask = [.width, .height]
+            effect.addSubview(hosting.view)
+            controller.addChild(hosting)
+            controller.view = effect
+        }
         let window = NSWindow(contentViewController: controller)
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titleVisibility = .hidden

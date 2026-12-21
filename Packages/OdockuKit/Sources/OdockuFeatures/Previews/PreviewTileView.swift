@@ -4,7 +4,8 @@ import OdockuSystem
 import SwiftUI
 
 /// One window: its thumbnail alone (the app icon while there is none). Faded = minimised, on another Space
-/// or hidden. The title is only a tooltip and accessibility label; the hover stroke is on the thumbnail.
+/// or hidden. The title is only a tooltip and accessibility label; the hover stroke and close button sit
+/// directly on the fitted thumbnail itself so square/tall/wide windows keep the × snugly inside.
 struct PreviewTileView: View {
     let window: WindowInfo
     let app: AppItem
@@ -13,6 +14,7 @@ struct PreviewTileView: View {
     let onHover: (Bool) -> Void
     let onTap: () -> Void
     let tile: CGSize
+    let columnWidth: CGFloat
     /// Nil hides the × (Close windows from preview is off).
     let onClose: (() -> Void)?
 
@@ -23,7 +25,7 @@ struct PreviewTileView: View {
 
     var body: some View {
         thumbnail
-            .frame(width: tile.width, height: tile.height)
+            .frame(width: columnWidth, height: tile.height)
             .opacity(window.isFaded ? P.fadedOpacity : 1)
             .contentShape(Rectangle())
             .onHover { inside in
@@ -31,9 +33,6 @@ struct PreviewTileView: View {
                 onHover(inside)
             }
             .onTapGesture(perform: onTap)
-            .overlay(alignment: .topLeading) {
-                if let onClose, pointerInside { closeButton(onClose) }
-            }
             .help(title)
             .accessibilityElement()
             .accessibilityLabel(title)
@@ -45,7 +44,7 @@ struct PreviewTileView: View {
             Image(systemName: "xmark")
                 .font(.system(size: P.closeGlyphSize, weight: .bold))
                 .frame(width: P.closeButtonSize, height: P.closeButtonSize)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .glassControlSurface(in: .circle)
         }
         .buttonStyle(.plain)
         .padding(P.closeButtonInset)
@@ -62,6 +61,9 @@ struct PreviewTileView: View {
                 .scaledToFit()
                 .clipShape(shape)
                 .overlay { shape.strokeBorder(.white, lineWidth: P.hoverStrokeWidth).opacity(isHovered ? 1 : 0) }
+                .overlay(alignment: .topLeading) {
+                    if let onClose, pointerInside { closeButton(onClose) }
+                }
                 .shadow(color: .black.opacity(P.shadowOpacity), radius: P.shadowRadius, y: P.shadowY)
         } else {
             Image(nsImage: IconCache.shared.icon(for: app, pointSize: P.iconSize))
@@ -69,6 +71,10 @@ struct PreviewTileView: View {
                 .frame(width: P.iconSize, height: P.iconSize)
                 .scaleEffect(isHovered ? GlassTokens.Ring.hoverScale : 1)
                 .animation(GlassTokens.Ring.hoverSpring, value: isHovered)
+                .frame(width: P.iconSize + 24, height: P.iconSize + 24)
+                .overlay(alignment: .topLeading) {
+                    if let onClose, pointerInside { closeButton(onClose) }
+                }
         }
     }
 }

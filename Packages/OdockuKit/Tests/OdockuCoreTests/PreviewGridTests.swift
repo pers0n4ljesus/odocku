@@ -1,4 +1,5 @@
 import Testing
+
 @testable import OdockuCore
 
 struct PreviewGridTests {
@@ -44,5 +45,23 @@ struct PreviewGridTests {
     @Test func emptyGrid() {
         let g = grid(0)
         #expect(g.columns == 0 && g.visibleWidth == 0 && !g.scrolls)
+    }
+
+    @Test func variableWidthsTightenSquareFinderWindows() {
+        let g = PreviewGrid(tileWidths: [125, 125, 125], availableWidth: 10_000, spacing: 12)
+        #expect(g.rows == 1 && g.columns == 3 && !g.scrolls)
+        #expect(g.columnWidths == [125, 125, 125])
+        #expect(g.visibleWidth == 399)
+    }
+
+    @Test func variableWidthsUseColumnMaxAndScrollWhenNarrow() {
+        // 6 windows → 2 rows, 3 columns: [max(125,200)=200, max(125,90)=125, max(180,100)=180]
+        let g = PreviewGrid(tileWidths: [125, 200, 125, 90, 180, 100], availableWidth: 360, spacing: 12)
+        #expect(g.rows == 2 && g.columns == 3)
+        #expect(g.columnWidths == [200, 125, 180])
+        #expect(g.visibleColumns == 2)  // 200 + 12 + 125 = 337 <= 360 < 529
+        #expect(g.scrolls)
+        #expect(g.visibleWidth == 337)
+        #expect(g.width(ofColumn: 1) == 125)
     }
 }

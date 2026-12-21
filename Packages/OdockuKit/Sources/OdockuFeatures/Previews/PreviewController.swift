@@ -41,7 +41,8 @@ final class PreviewController {
     @ObservationIgnored private var screenSize = CGSize.zero
     @ObservationIgnored private var ringCenter = CGPoint.zero
     @ObservationIgnored private var scale = 2.0
-    @ObservationIgnored private var tile = CGSize(width: ThumbnailSize.defaultWidth, height: ThumbnailSize.height(forWidth: ThumbnailSize.defaultWidth))
+    @ObservationIgnored private var tile = CGSize(
+        width: ThumbnailSize.defaultWidth, height: ThumbnailSize.height(forWidth: ThumbnailSize.defaultWidth))
     @ObservationIgnored private(set) var closeEnabled = true
     @ObservationIgnored private var slotHovered = false
     @ObservationIgnored private var panelHovered = false
@@ -164,7 +165,8 @@ final class PreviewController {
     }
 
     private static var hoverDelay: Double {
-        let value = UserDefaults.standard.object(forKey: SettingsKey.previewHoverDelay) as? Double ?? P.defaultHoverDelay
+        let value =
+            UserDefaults.standard.object(forKey: SettingsKey.previewHoverDelay) as? Double ?? P.defaultHoverDelay
         return min(max(value, 0), 1)
     }
 
@@ -200,12 +202,12 @@ final class PreviewController {
         app: AppItem, windows: [WindowInfo], slot knownSlot: (centre: CGPoint, halfExtent: Double)? = nil
     ) -> Target? {
         guard let slot = knownSlot ?? slotGeometry(for: app.id) else { return nil }
-        var grid = PreviewMetrics.grid(count: windows.count, tile: tile)
+        var grid = PreviewMetrics.grid(windows: windows, thumbnails: thumbnails, tile: tile)
         var size = PreviewMetrics.panelSize(grid: grid, tile: tile, windowCount: windows.count)
         var placement = layout(slot: slot, size: size)
         if placement.isNarrowed {  // no room on either side: shrink the grid to fit and scroll
             grid = PreviewMetrics.grid(
-                count: windows.count, tile: tile,
+                windows: windows, thumbnails: thumbnails, tile: tile,
                 availableWidth: PreviewMetrics.gridWidth(forPanelWidth: placement.width))
             size = PreviewMetrics.panelSize(grid: grid, tile: tile, windowCount: windows.count)
             placement = layout(slot: slot, size: size)
@@ -216,12 +218,14 @@ final class PreviewController {
     /// Shows `next` unless it was dismissed or replaced meanwhile.
     private func reveal(_ next: Target) {
         guard target == nil, pending?.app.id == next.app.id else { return }
-        let p = next.placement
+        // Rebuild once thumbnails have landed so column widths match exact captured aspect ratios.
+        let finalTarget = makeTarget(app: next.app, windows: next.windows) ?? next
+        let p = finalTarget.placement
         onShow(CGRect(x: p.x, y: p.y, width: p.width, height: p.height))
-        target = next
+        target = finalTarget
         // Windows are listed front to back (this Space first), so the first is the most recently active.
-        selectedWindow = next.windows.first?.id
-        model.previewCount = (next.app.id, next.windows.count)
+        selectedWindow = finalTarget.windows.first?.id
+        model.previewCount = (finalTarget.app.id, finalTarget.windows.count)
     }
 
     private func layout(slot: (centre: CGPoint, halfExtent: Double), size: (width: Double, height: Double))
@@ -261,11 +265,23 @@ final class PreviewController {
             defer { fallback.cancel() }
             await withTaskGroup(of: (UInt32, CGImage?).self) { group in
                 for window in next.windows where !window.isMinimized {
-                    group.addTask { (window.id, await service.thumbnail(for: window, maxPoints: max, scale: scale, session: session)) }
+                    group.addTask {
+                        (
+                            window.id,
+                            await service.thumbnail(for: window, maxPoints: max, scale: scale, session: session)
+                        )
+                    }
                 }
                 for await (id, image) in group {
                     guard !Task.isCancelled else { return }
-                    if let image { self?.thumbnails[id] = image }
+                    if let image {
+                        self?.thumbnails[id] = image
+                        if let self, let current = self.target, current.app.id == next.app.id,
+                            let updated = self.makeTarget(app: current.app, windows: current.windows)
+                        {
+                            self.target = updated
+                        }
+                    }
                 }
             }
             guard !Task.isCancelled else { return }

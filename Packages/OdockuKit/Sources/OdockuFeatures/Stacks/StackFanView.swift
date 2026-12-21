@@ -28,7 +28,7 @@ struct StackFanView: View {
         let anchorY = p.y + p.height - Double(S.fanStep) / 2
         // The icon column hugs the edge facing the ring.
         let baseX = p.side == .trailing ? p.x + Double(S.iconSize / 2) : p.x + p.width - Double(S.iconSize / 2)
-        GlassEffectContainer(spacing: 0) {
+        RingGlassContainer(spacing: 0) {
             ZStack {
                 ForEach(fan.items, id: \.index) { item in
                     let isChip = item.index == entries.count
